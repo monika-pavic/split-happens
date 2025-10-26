@@ -19,16 +19,17 @@
 1. [Introduction](#-introduction)
 2. [Features](#-features)
 3. [Dependencies](#-dependencies)
-4. [Installation](#-installation)
-5. [Building](#-building)
-6. [Usage](#-usage)
-7. [Contributing](#-contributing)
-8. [Roadmap](#-roadmap)
-9. [Wiki](#-wiki)
-10. [FAQ](#-faq)
-11. [Credits](#-credits)
-12. [Donate](#-donate)
-13. [License](#-license)
+4. [Development](#-development)
+5. [Installation](#-installation)
+6. [Building](#-building)
+7. [Usage](#-usage)
+8. [Contributing](#-contributing)
+9. [Roadmap](#-roadmap)
+10. [Wiki](#-wiki)
+11. [FAQ](#-faq)
+12. [Credits](#-credits)
+13. [Donate](#-donate)
+14. [License](#-license)
 
 ## :wave: Introduction
 
@@ -45,6 +46,10 @@ More detailed description of the project. Maybe include its history, motivation,
 
 - Dependency 1
 - Dependency 2
+
+## :compouter: Development
+### Getting Started
+See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for a Quickstart Guide
 
 ## :floppy_disk: Installation
 
