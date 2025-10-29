@@ -1,14 +1,14 @@
 <div align="center">
 
 # :rocket: Split Happens
-
+h
 ![Project logo](path/to/logo.png)
 
-"Makes your life easier - split the bill, keep the squad."
+"Split the bill, keep the squad."
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/your-username/your-repo/total.svg)](https://github.com/your-username/your-repo)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-0.0.1-blue)
 
 ![DemoGif](path/to/demo.gif)
 
@@ -16,40 +16,31 @@
 
 ## :books: Table of Contents
 
-1. [Introduction](#-introduction)
-2. [Features](#-features)
-3. [Dependencies](#-dependencies)
-4. [Development](#-development)
-5. [Installation](#-installation)
-6. [Building](#-building)
-7. [Usage](#-usage)
-8. [Contributing](#-contributing)
-9. [Roadmap](#-roadmap)
-10. [Wiki](#-wiki)
-11. [FAQ](#-faq)
-12. [Credits](#-credits)
-13. [Donate](#-donate)
-14. [License](#-license)
+1. [Introduction](#wave-introduction)
+2. [Features](#art-features)
+3. [Installation](#floppi_disk-installation)
+4. [Usage](#rocket-usage)
+5. [Dependencies](#package-dependencies)
+6. [Development](#computer-development)
+7. [Contributing](#handshake-contributing)
+8. [Building](#hammer_and_wrench-building)
+9. [Roadmap](#world_map-roadmap)
+10. [Wiki](#book-wiki)
+11. [FAQ](#question-faq)
+12. [Credits](#clap-credits)
+13. [Donate](#gift_heart-donate)
+14. [License](#scroll-license)
 
 ## :wave: Introduction
 
-More detailed description of the project. Maybe include its history, motivation, etc.
+Group activities are fun until the math starts. With Split-Happens, logging expenses takes seconds and results are instantly clear: who paid, who owes, and exactly how much. Use it for holiday trips, shared household costs, club funds, or casual outings. Built for anyone who wants fair, transparent money‑sharing without the hassle — less friction, more fun. Split the bill, keep the squad.
 
 ## :art: Features
 
-- Feature 1
-- Feature 2
-- Feature 3
-- A joke feature, maybe? :smile:
-
-## :package: Dependencies
-
-- Dependency 1
-- Dependency 2
-
-## :compouter: Development
-### Getting Started
-See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for a Quickstart Guide
+- User Login
+- Multiple Groups
+- Simple Web UI
+- Efficient calculation
 
 ## :floppy_disk: Installation
 
@@ -71,6 +62,59 @@ See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for a Quickstart Guide
 # Your installation steps for macOS
 ```
 
+## :rocket: Usage
+
+```bash
+# How to use the project, examples
+```
+
+
+## :package: Dependencies
+
+- FastApi
+- Flet
+- Numpy
+
+## :computer: Development
+### Getting Started
+See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for a Quickstart Guide
+
+## :handshake: Contributing
+
+Want to contribute? Awesome! :tada:
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started.
+
+### :file_folder: Project Structure
+
+```text
+.
+├── docs
+│   └── DEVELOPMENT.md
+├── justfile
+├── pyproject.toml
+├── README.md
+├── src
+│   ├── app
+│   │   ├── main.py
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   └── server
+│       ├── main.py
+│       ├── pyproject.toml
+│       └── README.md
+└── uv.lock
+
+
+```
+
+Contributors:
+- Maya Palmer
+- Johannes Fischer
+- Monika Pavic
+- Sonja Ebel
+- Polidefkis Dimoglidis
+
 ## :hammer_and_wrench: Building
 
 ### :penguin: Linux
@@ -91,45 +135,6 @@ See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for a Quickstart Guide
 # Your build steps for macOS
 ```
 
-## :rocket: Usage
-
-```bash
-# How to use the project, examples
-```
-
-## :handshake: Contributing
-
-Want to contribute? Awesome! :tada:
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started.
-
-### :file_folder: Project Structure
-
-```text
-my_project/                            # Root directory
-├── src/                               # Source code
-│   ├── main.py                        # Main application script
-│   └── utils/                         # Utility modules
-│       └── helper.py                  
-├── tests/                             # Test cases
-│   ├── unit_tests.py                 
-│   └── integration_tests.py           
-├── config/                            # Configuration files
-│   └── config.json                    
-├── data/                              # Data files (if applicable)
-│   └── sample_data.csv                
-├── docs/                              # Documentation
-│   ├── README.md                     
-│   └── CHANGELOG.md                   
-├── scripts/                           # Build or utility scripts
-│   └── setup.sh                       
-├── .gitignore                         # Files to ignore in git
-├── setup.py                           # Setup script for pip package
-├── requirements.txt                   # Required packages list
-└── README.md                          # Project description
-```
-
-Contributors:
 
 ## :world_map: Roadmap
 
@@ -148,8 +153,11 @@ Check out our [Wiki](your-wiki-link) for more in-depth details about this projec
 
 ## :clap: Credits
 
-- Name 1
-- Name 2
+- Maya Palmer
+- Johannes Fischer
+- Monika Pavic
+- Sonja Ebel
+- Polidefkis Dimoglidis
 
 ## :gift_heart: Donate
 
@@ -161,4 +169,4 @@ If you found this project helpful, consider buying me a coffee (or tea):
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-Made with :heart: and maybe some :tea: by [Your Name](your-profile-link).
+Made with :heart: and :coffee: by [HdM Students](https://hdm-stuttgart.de).
