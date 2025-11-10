@@ -8,7 +8,7 @@ install:
   uv sync
 
 run target:
-  uv run {{target}}/main.py
+  uv run {{target}}/app/main.py
 
 serve:
   # Run flask server
