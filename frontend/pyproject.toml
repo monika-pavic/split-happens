@@ -1,0 +1,7 @@
+[project]
+name = "frontend"
+version = "0.1.0"
+description = "Flet frontend for Split Happens"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []

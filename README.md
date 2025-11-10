@@ -1,7 +1,7 @@
 <div align="center">
 
 # :rocket: Split Happens
-h
+
 ![Project logo](path/to/logo.png)
 
 "Split the bill, keep the squad."

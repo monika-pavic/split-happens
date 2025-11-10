@@ -7,8 +7,8 @@ dependencies = [
 
 [tool.uv.workspace]
 members = [
-    "src/app",
-    "src/server",
+    "frontend",
+    "backend",
 ]
 
 [dependency-groups]
