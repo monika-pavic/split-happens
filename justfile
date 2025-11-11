@@ -1,6 +1,8 @@
 default:
   just --list
 
+set windows-shell := ["powershell", "-c"]
+
 python-version:= "$(cat .python-version)"
 
 # Run a specific file
