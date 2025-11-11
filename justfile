@@ -3,15 +3,32 @@ default:
 
 python-version:= "$(cat .python-version)"
 
-install:
-  uv python install {{python-version}}
-  uv sync
-
-run target:
+# Run a specific file
+run target: venv
   uv run {{target}}/app/main.py
 
-serve:
-  # Run flask server
+# Run the backend server
+serve: venv
+  uv run fastapi dev backend/app/main.py
 
-test:
+# Run tests
+test: venv
   # Execute tests
+
+# Sync all packages installed with uv
+sync:
+  uv sync --all-packages --refresh
+
+# Setup the environment
+install:
+  uv python install {{python-version}}
+  uv sync --all-packages --refresh
+
+# Activate venvs
+[unix]
+venv:
+  source .venv/bin/activate
+
+[windows]
+venv:
+  .\venv\Scripts\activate
