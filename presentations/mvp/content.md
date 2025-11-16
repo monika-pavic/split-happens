@@ -11,32 +11,39 @@
 ### Benutzerkonten
 - Registrierung/Login (E‑Mail, Passwort)
 - Benutzerprofil (Name, Foto)
+- Rollen/Verwaltungsrechte (Admin, Mitglied)
 
 #### Gruppenmanagement
 - Erstellen/Beitreten von Gruppen
-- Rollen/Verwaltungsrechte (Admin, Mitglied)
-- Einladungslinks / QR‑Codes
-- Ausgabenverwaltung
-- Hinzufügen von Ausgaben mit Betrag, Beschreibung, Kategorie, Datum
+- Einladungslinks
 - Mehrere Teilnehmende pro Ausgabe; verschiedene Aufteilungsarten (gleich, prozentual, benutzerdefiniert)
+
+#### Ausgabenverwaltung
+- Abrechnung und Smarte Kalkulation
+- Hinzufügen von Ausgaben mit Betrag, Beschreibung, Kategorie, Datum
+
+#### Optional
+- Speicherung der von Wiederholdenden Ausgaben (Templates)
+- Paypal Email
 - Anhänge (Belegfoto)
-- Abrechnung und Smarte Kalkulation 
+- QR‑Codes
+
+
 
 ## Nicht Funktionale Anforderungen
-
 - Simples User Interface
-- Minimale Features ( Do one thing and do it well )
+- Intuitive / einfache Bedienbarkeit
 - Portabilität ( Cross Plattform )
-- Skalierbarkeit ( Modulare Architektur )
-- Performance
+- Modulare Architektur
+- Performance (Keine Wartezeiten)
 - Einfache Entwicklung (Python)
 
-# Priorisierung
 
-1. Modulare Architektur
-2. Einfachheit
-3. Performance
-4. Usability
+# Priorisierung
+- Usability
+- Portabilität
+- Fokus auf Kernfunktionen
+
 
 # Codebase
 
@@ -45,13 +52,24 @@
 Git Flow
 
 # Clean Code Prinzipien
-- Single Responsibility Principle (SRP) -  Eine Klasse sollte nur einen Grund zur Änderung haben — also nur eine Verantwortlichkeit besitzen.
-- Interface Segregation Principle (ISP) - Spezifische Schnittstellen
-- Dependency Inversion Principle (DIP) - High‑Level‑Module sollen nicht von Low‑Level‑Modulen abhängen
+
+SOLID
+
 - KISS: Halte Lösungen so einfach wie möglich - unnötige Komplexität vermeiden.
 - DRY: Vermeide Wiederholungen im Code, indem du gemeinsame Logik an einer Stelle zentralisierst.
-- Explizite Schnittstellen 
+- SOLID Prinzip
+- Single Responsibility Principle (SRP) -  Eine Klasse sollte nur einen Grund zur Änderung haben — also nur eine Verantwortlichkeit besitzen.
+- Open / Closed Principle - Offen für Erweiterung geschlossen für Modifikation
+- Liskov's Substitution Principle
+- Interface Segregation Principle (ISP) - Spezifische Schnittstellen
+- Dependency Inversion Principle (DIP) - High‑Level‑Module sollen nicht von Low‑Level‑Modulen abhängen
+
 
 # Aktueller Stand
+- Techstack 
+- Python
+- flet
+- Fastapi
+- SQLAlchemy
 
 - Beginn mit der Entwicklung
