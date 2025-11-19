@@ -2,10 +2,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Tabl
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-
-from db.config import engine
-
-Base = declarative_base()
+from . import Base
 
 group_members = Table('group_members', Base.metadata,
     Column('user_id', Integer, ForeignKey('users.id')),
@@ -24,6 +21,3 @@ class Group(Base):
     password = Column(Text, nullable=False)
     group_member = relationship('User', secondary=group_members, back_populates='groups')
     transaction_group = relationship('Transaction', secondary=transaction_groups, back_populates='group')
-
-
-Base.metadata.create_all(engine)

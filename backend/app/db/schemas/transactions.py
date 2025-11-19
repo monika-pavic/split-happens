@@ -2,10 +2,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Tabl
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-
-from db.config import engine
-
-Base = declarative_base()
+from . import Base
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -16,4 +13,3 @@ class Transaction(Base):
     user_id = Column(Integer, ForeignKey('users.id'))
     category_id = Column(Integer, ForeignKey('categories.id'))
 
-    Base.metadata.create_all(engine)
