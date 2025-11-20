@@ -1,6 +1,6 @@
 import contextlib
 from typing import Any, AsyncIterator
-
+from sqlalchemy import create_engine
 from app.core.settings import settings
 from sqlalchemy.ext.asyncio import (
     AsyncConnection,
@@ -61,3 +61,5 @@ __sessionmanager__ = DatabaseSessionManager(settings.db_url, {"echo": settings.d
 async def get_db_session():
     async with __sessionmanager__.session() as session:
         yield session
+
+engine = create_engine(settings.db_url)
