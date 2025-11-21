@@ -26,6 +26,7 @@ class TestBook(BaseModel):
 
 Base.metadata.create_all(engine)
 
+
 app = FastAPI()
 
 def get_db():
