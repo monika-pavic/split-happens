@@ -2,7 +2,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Tabl
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from . import Base
+from db.schemas.base import Base
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -12,4 +12,3 @@ class Transaction(Base):
     datum = Column(DateTime, nullable=False)
     user_id = Column(Integer, ForeignKey('users.id'))
     category_id = Column(Integer, ForeignKey('categories.id'))
-

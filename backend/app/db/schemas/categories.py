@@ -1,8 +1,6 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
-from . import Base
+from sqlalchemy import Column, DateTime, Integer, String
+from db.schemas.base import Base
+
 
 
 class Category(Base):

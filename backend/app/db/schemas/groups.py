@@ -1,23 +1,14 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
+from sqlalchemy import Column, Integer, String, Text
 from sqlalchemy.orm import relationship
-from . import Base
-
-group_members = Table('group_members', Base.metadata,
-    Column('user_id', Integer, ForeignKey('users.id')),
-    Column('group_id', Integer, ForeignKey('groups.id'))
-)
-
-transaction_groups = Table('transaction_groups', Base.metadata,
-    Column('transaction_id', Integer, ForeignKey('transactions.id')),
-    Column('group_id', Integer, ForeignKey('groups.id'))
-)
+from db.schemas.base import Base
+from db.schemas.association_tables import group_members, transaction_groups
 
 class Group(Base):
     __tablename__ = "groups"
-    id = Column(Integer, primary_key=True, index=True, autoincrement="auto")
+
+    id = Column(Integer, primary_key=True, autoincrement="auto")
     title = Column(String(255), nullable=False)
     password = Column(Text, nullable=False)
-    group_member = relationship('User', secondary=group_members, back_populates='groups')
-    transaction_group = relationship('Transaction', secondary=transaction_groups, back_populates='group')
+
+    group_member = relationship("User", secondary=group_members, back_populates="groups")
+    group = relationship("Transaction", secondary=transaction_groups, back_populates="transaction_group")
