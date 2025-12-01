@@ -1,14 +1,14 @@
 from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table, Numeric
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship , mapped_column , Mapped
 from db.schemas.base import Base
 
 class Transaction(Base):
     __tablename__ = "transactions"
-    id = Column(Integer, primary_key=True, index=True, autoincrement="auto")
-    purpose = Column(String(255), nullable=False)
-    amount = Column(Numeric(precision=10, scale=2), nullable=False)
-    datum = Column(DateTime, nullable=False)
-    user_id = Column(Integer, ForeignKey('users.id'))
-    category_id = Column(Integer, ForeignKey('categories.id'))
+    id : Mapped[int] = mapped_column(Integer, primary_key=True, index=True, autoincrement="auto")
+    purpose : Mapped[str] = mapped_column(String(255))
+    amount : Mapped[Numeric] = mapped_column(Numeric(precision=10, scale=2))
+    datum : Mapped[DateTime]= mapped_column(DateTime)
+    user_id : Mapped[int]= mapped_column(Integer, ForeignKey('users.id'))
+    category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
