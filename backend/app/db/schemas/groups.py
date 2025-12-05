@@ -1,6 +1,4 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
+from sqlalchemy import Integer, String, Text, ForeignKey, Table
 from sqlalchemy.orm import relationship , mapped_column , Mapped
 from . import Base , User , Transaction
 from config import engine

@@ -1,7 +1,7 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text 
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
+from sqlalchemy import Integer, String, Text 
 from sqlalchemy.orm import relationship, mapped_column , Mapped
+from backend.app.db.schemas.groups import group_members
+from backend.app.db.schemas.groups import Group
 from . import Base , Debit
 from config import engine
 
@@ -14,5 +14,6 @@ class User(Base):
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
     debit : Mapped[list["Debit"]] = relationship("Debit", back_populates='users')
+    groups: Mapped[list["Group"]] = relationship("Group", secondary=group_members, back_populates="members")
 
 Base.metadata.create_all(engine)
