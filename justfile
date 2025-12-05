@@ -33,4 +33,4 @@ venv:
 
 [windows]
 venv:
-  .\venv\Scripts\activate
+  .\.venv\Scripts\activate
