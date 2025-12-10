@@ -1,9 +1,10 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text 
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
+from sqlalchemy import Integer, String, Text 
 from sqlalchemy.orm import relationship, mapped_column , Mapped
-from db.schemas.base import Base
-from db.schemas.association_tables import group_members
+import db.schemas as schema
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from db.schemas.base import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -13,4 +14,4 @@ class User(Base):
     email : Mapped[str]= mapped_column(String(255), unique=True)
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
-    debit : Mapped[list["Debit"]] = relationship("Debit", back_populates='users')
+    debit : Mapped[list["schema.Debit"]] = relationship("Debit", back_populates='users')

@@ -1,7 +1,12 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table, Numeric 
+from sqlalchemy import Integer, ForeignKey, Numeric 
 from sqlalchemy.orm import relationship
-from db.schemas.base import Base
-from sqlalchemy.orm import relationship , mapped_column , Mapped 
+from sqlalchemy.orm import  mapped_column , Mapped
+import db.schemas as schema
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from db.schemas.base import Base
+
+
 
 
 
@@ -11,5 +16,5 @@ class Debit(Base):
     amount : Mapped[Numeric] = mapped_column(Numeric(precision=10, scale=2))
     transaction_id : Mapped[int] = mapped_column(Integer, ForeignKey('transactions.id'))
     user_id : Mapped[int] = mapped_column(ForeignKey("users.id"))
-    user : Mapped["User"] = relationship("User", back_populates='debits')
+    user : Mapped["schema.User"] = relationship("User", back_populates='debits')
     

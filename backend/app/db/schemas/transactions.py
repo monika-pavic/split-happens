@@ -1,8 +1,9 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey, Table, Numeric
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship , mapped_column , Mapped
-from db.schemas.base import Base
+from sqlalchemy import DateTime, Integer, String, ForeignKey, Numeric
+from sqlalchemy.orm import mapped_column , Mapped
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from db.schemas.base import Base
+
 
 class Transaction(Base):
     __tablename__ = "transactions"
