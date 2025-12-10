@@ -2,9 +2,7 @@ from sqlalchemy import Integer, ForeignKey, Numeric
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import  mapped_column , Mapped
 import db.schemas as schema
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from db.schemas.base import Base
+from db.schemas.base import Base
 
 
 

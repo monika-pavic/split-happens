@@ -1,8 +1,7 @@
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import mapped_column , Mapped
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from db.schemas.base import Base
+
+from db.schemas.base import Base
 
 
 class Category(Base):

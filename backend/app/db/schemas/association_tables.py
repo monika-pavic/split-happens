@@ -1,8 +1,5 @@
 from sqlalchemy import Table, Column, Integer, ForeignKey
-
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from db.schemas.base import Base
+from db.schemas.base import Base
 
 group_members = Table(
     "group_members",

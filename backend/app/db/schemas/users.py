@@ -1,9 +1,7 @@
 from sqlalchemy import Integer, String, Text 
 from sqlalchemy.orm import relationship, mapped_column , Mapped
 import db.schemas as schema
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from db.schemas.base import Base
+from db.schemas.base import Base
 
 
 class User(Base):
