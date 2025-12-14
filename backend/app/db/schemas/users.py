@@ -12,4 +12,9 @@ class User(Base):
     email : Mapped[str]= mapped_column(String(255), unique=True)
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
-    debit : Mapped[list["schema.Debit"]] = relationship("Debit", back_populates='users')
+    debits : Mapped[list["schema.Debit"]] = relationship("Debit", back_populates="user")
+    groups : Mapped[list["schema.Group"]] = relationship(
+        "Group",
+        secondary="group_members",
+        back_populates="group_members",
+    )

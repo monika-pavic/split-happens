@@ -14,5 +14,5 @@ class Debit(Base):
     amount : Mapped[Numeric] = mapped_column(Numeric(precision=10, scale=2))
     transaction_id : Mapped[int] = mapped_column(Integer, ForeignKey('transactions.id'))
     user_id : Mapped[int] = mapped_column(ForeignKey("users.id"))
-    user : Mapped["schema.User"] = relationship("User", back_populates='debits')
+    user : Mapped["schema.User"] = relationship("User", back_populates="debits")
     
