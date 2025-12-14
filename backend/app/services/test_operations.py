@@ -1,4 +1,4 @@
-import models.categories
+import models.category_model
 from db.operations.categories import get_category_by_id
 from sqlalchemy.orm import Session
 

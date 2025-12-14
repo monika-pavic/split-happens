@@ -1,14 +1,13 @@
 from pydantic import BaseModel
 
-
 class CategoryBase(BaseModel):
     name: str
+    class Config:
+            from_attributes = True
+            validate_by_name = True
 
 class CategoryCreate(CategoryBase):
-    pass  # später erweitert, jetzt reicht name
+    pass 
 
 class CategoryResponse(CategoryBase):
     id: int
-
-    class Config:
-        from_attributes = True
