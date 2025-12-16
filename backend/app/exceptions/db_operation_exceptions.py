@@ -5,3 +5,6 @@ class DatabaseOperationException(Exception):
 class FailedToGetCategoriesException(DatabaseOperationException):
     """Raised when fetching categories from the database fails."""
     pass
+class FailedToConvertTransactionsException(DatabaseOperationException):
+    """Raised when fetching categories from the database fails."""
+    pass
