@@ -10,7 +10,7 @@ from exceptions import APIServiceException, DatabaseOperationException, Category
 router = APIRouter(prefix="/categories")
 
 @router.get("/", response_model=list[CategoryResponse])
-def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryBase]:
+def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryResponse]:
     # Create service instance
     service = CategoryService(db)
     try:
@@ -30,7 +30,7 @@ def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryBa
 def get_category_by_id(
     category_id: int,
     db: Session = Depends(get_db_session)
-) -> CategoryBase:
+) -> CategoryResponse:
     service = CategoryService(db)
 
     try:
