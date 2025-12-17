@@ -1,2 +1,3 @@
 from .category_operations import CategoryOperations
 from .transaction_operations import TransactionOperations
+from .group_operations import GroupOperations
