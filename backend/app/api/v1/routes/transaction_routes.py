@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
-from models import TransactionBase
+from models import TransactionResponse
 from services import TransactionService
 from exceptions import APIServiceException, DatabaseOperationException
 
 router = APIRouter(prefix="/transactions")
 
-@router.get("/all", response_model=list[TransactionBase])
-def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionBase]:
+@router.get("/" , response_model=list[TransactionResponse])
+def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
     service = TransactionService(db)
     try: 
         transactions =service.get_all_transactions()
@@ -21,3 +21,14 @@ def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[Transact
         raise HTTPException(status_code=404, detail="No transactions found")
 
     return transactions
+
+@router.get("/{transaction_id}", response_model=TransactionResponse)
+def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session)):
+    service = TransactionService(db)
+
+    transaction = service.get_transaction_by_id(transaction_id)
+
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    return transaction
