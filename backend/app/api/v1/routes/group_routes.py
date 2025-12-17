@@ -13,7 +13,7 @@ def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
     # Create service instance
     service = GroupService(db)
     try:
-        # Call service method to get all categories
+        # Call service method to get all groups
         groups = service.get_all_groups()
     except APIServiceException as e:
         raise HTTPException(status_code=500, detail=str(e))
