@@ -8,3 +8,6 @@ class FailedToGetCategoriesException(DatabaseOperationException):
 class FailedToConvertTransactionsException(DatabaseOperationException):
     """Raised when fetching categories from the database fails."""
     pass
+class CategoryNotFoundException(Exception):
+    """Raised when a category is not found in the database"""
+    pass

@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 class CategoryBase(BaseModel):
+    id: int
     name: str
     class Config:
             from_attributes = True
@@ -10,4 +11,4 @@ class CategoryCreate(CategoryBase):
     pass 
 
 class CategoryResponse(CategoryBase):
-    id: int
+    pass

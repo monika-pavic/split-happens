@@ -1,14 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
-from models import CategoryBase
+from models import CategoryResponse
 from services import CategoryService
-from exceptions import APIServiceException, DatabaseOperationException
+from exceptions import APIServiceException, DatabaseOperationException, CategoryNotFoundException
+
 
 
 router = APIRouter(prefix="/categories")
 
-@router.get("/all", response_model=list[CategoryBase])
+@router.get("/", response_model=list[CategoryResponse])
 def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryBase]:
     # Create service instance
     service = CategoryService(db)
@@ -24,3 +25,24 @@ def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryBa
         raise HTTPException(status_code=404, detail="No categories found")
 
     return categories
+
+@router.get("/{category_id}", response_model=CategoryResponse)
+def get_category_by_id(
+    category_id: int,
+    db: Session = Depends(get_db_session)
+) -> CategoryBase:
+    service = CategoryService(db)
+
+    try:
+        category = service.get_category_by_id(category_id)
+    except CategoryNotFoundException:
+        raise HTTPException(status_code=404, detail="Category not found")
+    except APIServiceException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except DatabaseOperationException as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve category from database"
+        ) from e
+
+    return category
