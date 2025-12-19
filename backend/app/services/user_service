@@ -8,15 +8,12 @@ class UserService:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_all_Users(self) -> list[UserResponse]:
+    def get_all_users(self) -> list[UserResponse]:
         database_users = UserOperations.get_all_users(self.db)
         try:
-            # Convert database category objects to pydantic models
-            users: list[UserResponse] = [UserResponse.from_orm(c) for c in database_users]
+            return [UserResponse.from_orm(u) for u in database_users]
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failed to convert database categories to pydantic model") from e
-
-        return users
+            raise FailedToConvertUsersException("Failed to convert database users to response model") from e
 
     def get_user_by_id(self, user_id: int) -> UserResponse:
         user = UserOperations.get_user_by_id(self.db, user_id)
@@ -27,7 +24,7 @@ class UserService:
         except PydanticValidationError as e:
             raise FailedToConvertUsersException("Failes to convert database users to pydantic model") from e#
         
-    def create_user(self, user_data: UserCreate) -> UserResponse:
+    def create_new_user(self, user_data: UserCreate) -> UserResponse:
         try:
             new_user = UserOperations.create_new_user(self.db, user_data)
             return UserResponse.from_orm(new_user)
@@ -37,6 +34,28 @@ class UserService:
         
         except Exception as e:
             raise DatabaseOperationException( "Failed to create user") from e
+        
+    def update_user(self, user_id: int, user_data: UserCreate) -> UserResponse:
+        user = UserOperations.get_user_by_id(self.db, user_id)
+
+        if not user:
+            raise UserNotFoundException(f"User with id {user_id} not found")
+
+        user.name = user_data.name
+        user.email = user_data.email
+        user.password = user_data.password
+
+        try:
+            self.db.commit()
+            self.db.refresh(user)
+            return UserResponse.from_orm(user)
+
+        except PydanticValidationError as e:
+            raise FailedToConvertUsersException("Failed to convert updated user to response model") from e
+
+        except Exception as e:
+            raise DatabaseOperationException("Failed to update user") from e
+
         
     def delete_user(self, user_id: int) -> None:
         deleted = UserOperations.delete_user(self.db, user_id)
