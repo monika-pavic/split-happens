@@ -13,6 +13,7 @@ router = APIRouter(prefix="/users")
 @router.get("/", response_model=list[UserResponse])
 def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
   
+  
     service = UserService(db)
     try:
         
@@ -21,8 +22,10 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
     #   raise HTTPException(status_code=500, detail=str(e))
     except DatabaseOperationException as e:
         raise HTTPException(status_code=500, detail="Failed to retrieve users from database") from e
+        raise HTTPException(status_code=500, detail="Failed to retrieve users from database") from e
 
     if not users:
+        raise HTTPException(status_code=404, detail="No users found")
         raise HTTPException(status_code=404, detail="No users found")
 
     return users

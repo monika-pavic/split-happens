@@ -9,10 +9,13 @@ class UserService:
         self.db = db
 
     def get_all_users(self) -> list[UserResponse]:
+    def get_all_users(self) -> list[UserResponse]:
         database_users = UserOperations.get_all_users(self.db)
         try:
             return [UserResponse.from_orm(u) for u in database_users]
+            return [UserResponse.from_orm(u) for u in database_users]
         except PydanticValidationError as e:
+            raise FailedToConvertUsersException("Failed to convert database users to response model") from e
             raise FailedToConvertUsersException("Failed to convert database users to response model") from e
 
     def get_user_by_id(self, user_id: int) -> UserResponse:
@@ -25,6 +28,7 @@ class UserService:
             raise FailedToConvertUsersException("Failes to convert database users to pydantic model") from e
 
         
+    def create_new_user(self, user_data: UserCreate) -> UserResponse:
     def create_new_user(self, user_data: UserCreate) -> UserResponse:
         try:
             new_user = UserOperations.create_new_user(self.db, user_data)
