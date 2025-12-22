@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
-from models import GroupBase
+from models import GroupBase, GroupResponse
 from services import GroupService
 from exceptions import APIServiceException, DatabaseOperationException
 
@@ -24,3 +24,14 @@ def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
         raise HTTPException(status_code=404, detail="No groups found")
 
     return groups
+
+@router.get("/{group_id}", response_model=GroupResponse)
+def get_group_by_id(group_id: int,db: Session = Depends(get_db_session)):
+    service = GroupService(db)
+
+    group = service.get_group_by_id(group_id)
+
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+
+    return group

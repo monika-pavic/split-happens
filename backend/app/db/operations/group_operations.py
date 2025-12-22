@@ -11,3 +11,10 @@ class GroupOperations:
             return db.execute(select(Group)).scalars().all()
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
+        
+    @staticmethod
+    def get_group_by_id(db: Session, group_id: int) -> Group | None:
+        try:
+            return db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
+        except Exception as e:
+            raise DatabaseOperationException("Failed to execute query") from e

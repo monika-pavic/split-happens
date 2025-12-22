@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from db.operations import GroupOperations
-from models import GroupBase
+from models import GroupBase, GroupResponse
 from exceptions import FailedToConvertGroupsException
 from pydantic import ValidationError as PydanticValidationError
 
@@ -16,3 +16,10 @@ class GroupService:
             raise FailedToConvertGroupsException("Failed to convert database groups to pydantic model") from e
 
         return groups
+    
+    def get_group_by_id(self, group_id: int)-> GroupResponse | None:
+        group = GroupOperations.get_group_by_id(self.db, group_id)
+        if not group:
+            return None
+
+        return GroupResponse.from_orm(group)

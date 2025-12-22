@@ -4,8 +4,9 @@ class GroupBase(BaseModel):
     id: int
     title: str
     password: str
-    group_members: list
-    transaction_group: list
+    #commented out for creating test data!!!
+    #group_members: list
+    #transaction_group: list
     class Config:
        from_attributes = True
        validate_by_name = True
