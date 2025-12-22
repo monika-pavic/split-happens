@@ -5,7 +5,7 @@ from pydantic import BaseModel
 class TransactionBase(BaseModel):
     purpose: str
     amount: Decimal
-    datum: datetime
+    date: datetime
     user_id : int
     category_id: int
     #group_id: int
@@ -16,17 +16,11 @@ class TransactionBase(BaseModel):
         validate_by_name = True
 
 class TransactionCreate(TransactionBase):
-    
-   # Not defined will be for creating transaction
-
     pass
 
-class TransactionDelete(TransactionBase):
-    pass
+class TransactionDelete(BaseModel):
+    id: int
 
 
 class TransactionResponse(TransactionBase):
-    
-    # Not defined will be for responses with ID
-    
     id: int

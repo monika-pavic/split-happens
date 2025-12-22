@@ -1,10 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
-from models import TransactionResponse
+from models import TransactionResponse, TransactionCreate
 from services import TransactionService
-from exceptions import APIServiceException, DatabaseOperationException
-
+from exceptions import *
 router = APIRouter(prefix="/transactions")
 
 @router.get("/" , response_model=list[TransactionResponse])
@@ -32,3 +31,35 @@ def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_sessi
         raise HTTPException(status_code=404, detail="Transaction not found")
 
     return transaction
+
+@router.post("/create",response_model=TransactionResponse)
+def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
+    service = TransactionService(db)
+
+    try:
+        return service.create_transaction(transaction_data)
+
+    except FailedToConvertTransactionsException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500,detail="Failed to create transaction")
+
+@router.delete("/{transaction_id}", status_code=204)
+def delete_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db_session)
+):
+    service = TransactionService(db)
+
+    try:
+        service.delete_transaction(transaction_id)
+
+    except TransactionNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete transaction"
+        )
