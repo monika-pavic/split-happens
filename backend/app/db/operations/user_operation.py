@@ -2,10 +2,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from db.schemas.users import User
-from models.user_model import UserCreate
+from models import UserCreate, UserUpdate
 from exceptions import (
     DatabaseOperationException,
-    FailedToGetUsersException,
+    FailedToGetUsersException
 )
 
 class UserOperations:
@@ -34,9 +34,13 @@ class UserOperations:
     def create_new_user(db: Session, user_data: UserCreate) -> User:
         try:
             new_user = User(
-                name=user_data.name,
+                username=user_data.username,
                 email=user_data.email,
                 password=user_data.password,
+                first_name=user_data.firstname,
+                last_name = user_data.lastname,
+                debits = [],
+                groups = []
             )
 
             db.add(new_user)
@@ -47,6 +51,33 @@ class UserOperations:
         except Exception as e:
             raise DatabaseOperationException(
                 "Failed to create new user"
+            ) from e
+
+
+    @staticmethod
+    def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
+        try:
+            user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
+            if not user:
+                return None
+
+            # nur Felder setzen, die nicht None sind
+            if user_data.email is not None:
+                user.email = user_data.email
+            if user_data.firstname is not None:
+                user.first_name = user_data.firstname
+            if user_data.lastname is not None:
+                user.last_name = user_data.lastname
+            if user_data.password is not None:
+                user.password = user_data.password
+
+            db.commit()
+            db.refresh(user)
+            return user
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to update user"
             ) from e
 
     @staticmethod
