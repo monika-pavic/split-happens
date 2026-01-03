@@ -8,3 +8,8 @@ class FailedToGetCategoriesException(DatabaseOperationException):
 class FailedToConvertTransactionsException(DatabaseOperationException):
     """Raised when fetching categories from the database fails."""
     pass
+
+class FailedToGetDebitsException(DatabaseOperationException):
+     """Raised when fetching debits from the database fails."""
+     pass
+
