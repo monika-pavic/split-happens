@@ -1,13 +1,22 @@
+from typing import Optional
 from pydantic import BaseModel, EmailStr
 class UserBase(BaseModel):
-    name: str
     email: EmailStr
     class Config:
             from_attributes = True
             validate_by_name = True
 
 class UserCreate(UserBase):
+    username: str
     password: str
+    firstname: str
+    lastname: str
+
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    firstname: Optional[str] = None
+    lastname: Optional[str] = None
+    password: Optional[str] = None
 
 class UserResponse(UserBase):
     id: int
