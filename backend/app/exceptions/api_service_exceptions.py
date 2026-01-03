@@ -17,3 +17,11 @@ class UserNotFoundException(APIServiceException):
 class UserAlreadyExistsException(APIServiceException):
     """Raised when user with given data already exists."""
     pass
+
+class DebitNotFoundException(APIServiceException):
+    """Raised when debit with given data isn't found"""
+    pass
+
+class FailedToConvertDebitsException(APIServiceException):
+    """Raised when fetching debit from database fails"""
+    pass

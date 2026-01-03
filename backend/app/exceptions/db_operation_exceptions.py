@@ -9,3 +9,8 @@ class FailedToGetCategoriesException(DatabaseOperationException):
 class FailedToGetUsersException(DatabaseOperationException):
     """Raised when fetching users from the database fails."""
     pass
+
+class FailedToGetDebitsException(DatabaseOperationException):
+     """Raised when fetching debits from the database fails."""
+     pass
+
