@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from db.operations import UserOperations
-from models import UserResponse, UserCreate
+from db.operations.user_operation import UserOperations
+from models.user_model import UserResponse, UserCreate, UserUpdate
 from exceptions import FailedToConvertUsersException, UserNotFoundException, DatabaseOperationException
 from pydantic import ValidationError as PydanticValidationError
 
@@ -22,7 +22,8 @@ class UserService:
         try:
             return UserResponse.from_orm(user)
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failes to convert database users to pydantic model") from e#
+            raise FailedToConvertUsersException("Failes to convert database users to pydantic model") from e
+
         
     def create_new_user(self, user_data: UserCreate) -> UserResponse:
         try:
@@ -35,28 +36,18 @@ class UserService:
         except Exception as e:
             raise DatabaseOperationException( "Failed to create user") from e
         
-    def update_user(self, user_id: int, user_data: UserCreate) -> UserResponse:
-        user = UserOperations.get_user_by_id(self.db, user_id)
-
-        if not user:
+    def update_user(self, user_id: int, user_data: UserUpdate) -> UserResponse:
+        updated_user = UserOperations.update_user(self.db, user_id, user_data)
+        if not updated_user:
             raise UserNotFoundException(f"User with id {user_id} not found")
 
-        user.name = user_data.name
-        user.email = user_data.email
-        user.password = user_data.password
-
         try:
-            self.db.commit()
-            self.db.refresh(user)
-            return UserResponse.from_orm(user)
-
+            return UserResponse.from_orm(updated_user)
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failed to convert updated user to response model") from e
+            raise FailedToConvertUsersException("Failed to convert updated user") from e
 
-        except Exception as e:
-            raise DatabaseOperationException("Failed to update user") from e
 
-        
+
     def delete_user(self, user_id: int) -> None:
         deleted = UserOperations.delete_user(self.db, user_id)
 
