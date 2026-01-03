@@ -1,2 +1,3 @@
 from .category_operations import CategoryOperations
 from .user_operation import UserOperations
+from .debit_operation import DebitOperations
