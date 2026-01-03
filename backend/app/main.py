@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from db.init_db import init_db
 from db.session import get_db_session
 from api.v1.routes.category_routes import router as category_router
+from api.v1.routes.user_routes import router as user_router
 
 app = FastAPI()
 
@@ -20,6 +21,11 @@ app.include_router(
     prefix="/api/v1",
     router=category_router
 )
+app.include_router(
+    prefix="/api/v1",
+    router=user_router
+)
+
 
 
 if __name__ == "__main__":

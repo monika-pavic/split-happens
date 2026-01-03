@@ -1,12 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from backend.app.db.operations.user_operation import UserOperations
-from backend.app.models.user_model import UserCreate
+from models.user_model import UserCreate, UserUpdate
 from db.session import get_db_session
 from models import UserResponse
 from services import UserService
-from exceptions import APIServiceException, DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToConvertUsersException
-from pydantic import ValidationError as PydanticValidationError
+from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToConvertUsersException
 
 
 
@@ -18,9 +16,9 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
     service = UserService(db)
     try:
         
-        users = service.get_all_user()
-    except APIServiceException as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        users = service.get_all_users()
+    #except APIServiceException as e:
+    #   raise HTTPException(status_code=500, detail=str(e))
     except DatabaseOperationException as e:
         raise HTTPException(status_code=500, detail="Failed to retrieve users from database") from e
 
@@ -38,13 +36,13 @@ def get_user_by_id(user_id: int, db: Session = Depends(get_db_session)):
     except UserNotFoundException as e:
         raise HTTPException(status_code=404, detail="User not found")
 
-@router.post("/", response_model=UserResponse)
+@router.post("/create", response_model=UserResponse)
 def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
     service = UserService(db)
     try:
         return service.create_new_user(user_data)
     
-    except UserAlreadyExistsException as e:
+    except UserAlreadyExistsException:
         raise HTTPException(status_code=409, detail="User with this email already exists")
 
     except DatabaseOperationException:
@@ -53,27 +51,25 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
     except FailedToConvertUsersException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.put("/{user_id}", response_model=UserResponse)
-def update_user(self, user_id: int, user_data: UserCreate) -> UserResponse:
-    user = UserOperations.get_user_by_id(self.db, user_id)
-
-    if not user:
-        raise UserNotFoundException(f"User with id {user_id} not found")
-
-    user.name = user_data.name
-    user.email = user_data.email
-    user.password = user_data.password
-
+@router.patch("/{user_id}", response_model=UserResponse)
+def update_user(
+    user_id: int,
+    user_data: UserUpdate,
+    db: Session = Depends(get_db_session)
+):
+    service = UserService(db)
     try:
-        self.db.commit()
-        self.db.refresh(user)
-        return UserResponse.from_orm(user)
+        return service.update_user(user_id, user_data)
 
-    except PydanticValidationError as e:
-        raise FailedToConvertUsersException("Failed to convert updated user to response model") from e
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
-    except Exception as e:
-        raise DatabaseOperationException("Failed to update user") from e
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500, detail="Failed to update user")
+
+    except FailedToConvertUsersException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 
 
