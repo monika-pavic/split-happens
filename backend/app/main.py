@@ -2,8 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from db.init_db import init_db
 from db.session import get_db_session
-from api.v1.routes.category_routes import router as category_router
-from api.v1.routes.transaction_routes import router as transaction_router
+from api.v1.routes.debit_routes import router as debit_router
 
 app = FastAPI()
 
@@ -19,12 +18,9 @@ def startup() -> None:
 
 app.include_router(
     prefix="/api/v1",
-    router=category_router
+    router=debit_router
 )
-app.include_router(
-    prefix="/api/v1",
-    router=transaction_router,
-)
+
 
 
 if __name__ == "__main__":
