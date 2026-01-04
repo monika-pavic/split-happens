@@ -2,6 +2,10 @@ class APIServiceException(Exception):
     """Base exception for API service errors."""
     pass
 
-class FailedToConvertCategoriesException(APIServiceException):
-    """Raised when fetching categories from the database fails."""
+class UserNotFoundException(APIServiceException):
+    """Raised when user with given data isn't found"""
+    pass
+
+class UserAlreadyExistsException(APIServiceException):
+    """Raised when user with given data already exists."""
     pass

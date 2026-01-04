@@ -1,0 +1,32 @@
+meta {
+  name: Create User
+  type: http
+  seq: 2
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/users/create
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "username": "martingoik",
+    "email": "martingoik@example.com",
+    "password": "freundederkonsole",
+    "firstname": "martin",
+    "lastname": "goik"
+  }
+}
+
+body:multipart-form {
+  name: martin
+  email: martin.goik@web.de
+  passwort: freundederkonsole1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
