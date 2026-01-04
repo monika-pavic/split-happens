@@ -20,6 +20,11 @@ app.include_router(
     prefix="/api/v1",
     router=user_router
 )
+app.include_router(
+    prefix="/api/v1",
+    router=user_router
+)
+
 
 
 
