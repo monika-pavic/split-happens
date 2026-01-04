@@ -4,7 +4,8 @@ from db.session import get_db_session
 from models import GroupBase, GroupResponse
 from services import GroupService
 from exceptions import APIServiceException, DatabaseOperationException
-
+from backend.app.db.operations.group_operation import GroupOperations
+from pydantic import ValidationError as PydanticValidationError
 
 router = APIRouter(prefix="/groups")
 
@@ -35,3 +36,12 @@ def get_group_by_id(group_id: int,db: Session = Depends(get_db_session)):
         raise HTTPException(status_code=404, detail="Group not found")
 
     return group
+
+@router.post("/", response_model=GroupResponse)
+def create_group(group_data: GroupCreate, db: Session = Depends(get_db_session)):
+    service = GroupService(db)
+    try:
+        return service.create_new_group(group_data)
+    
+    except FailedToConvertGroupsException as e: # Exception not implemented yet!
+        raise HTTPException(status_code=500, detail ="Failed to crate group")

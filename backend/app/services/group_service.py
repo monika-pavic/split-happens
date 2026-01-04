@@ -23,3 +23,10 @@ class GroupService:
             return None
 
         return GroupResponse.from_orm(group)
+    
+    def create_new_group(self, user_data: GroupCreate) -> GroupResponse:
+        try: 
+            new_group = GroupOperations.create_new_group(self.db, group_data)
+            return GroupResponse.from_orm(new_group)
+        
+        # not finished !!
