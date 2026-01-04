@@ -1,2 +1,1 @@
-from .category_operations import CategoryOperations
 from .user_operation import UserOperations

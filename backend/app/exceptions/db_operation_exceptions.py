@@ -2,10 +2,6 @@ class DatabaseOperationException(Exception):
     """Raised when a database operation fails."""
     pass
 
-class FailedToGetCategoriesException(DatabaseOperationException):
-    """Raised when fetching categories from the database fails."""
-    pass
-
 class FailedToGetUsersException(DatabaseOperationException):
     """Raised when fetching users from the database fails."""
     pass
