@@ -14,14 +14,15 @@ class GroupBase(BaseModel):
 
 
 class GroupCreate(GroupBase):
-    
-   # Implement me, for creating groups
+    title: str
+    password: str
+
+
+class GroupUpdate(BaseModel):
+    # not implemented yet
 
     pass
 
 
 class GroupResponse(GroupBase):
-    
-    # Implement me, for responses with Group-ID
-    
     id: int

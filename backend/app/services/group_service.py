@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from db.operations import GroupOperations
-from models import GroupBase, GroupResponse
-from exceptions import FailedToConvertGroupsException
+from models import GroupBase, GroupResponse, GroupCreate, GroupUpdate #GroupUpdate not implemented yet
+from exceptions import FailedToConvertGroupsException, DatabaseOperationException
 from pydantic import ValidationError as PydanticValidationError
 
 class GroupService:
@@ -24,9 +24,14 @@ class GroupService:
 
         return GroupResponse.from_orm(group)
     
-    def create_new_group(self, user_data: GroupCreate) -> GroupResponse:
+    def create_new_group(self, group_data: GroupCreate) -> GroupResponse:
         try: 
             new_group = GroupOperations.create_new_group(self.db, group_data)
             return GroupResponse.from_orm(new_group)
+
+        except PydanticValidationError as e:
+            raise FailedToConvertGroupsException("Failed to conver created group to response model") from e
         
-        # not finished !!
+        except Exception as e:
+            raise DatabaseOperationException( "Failed to create group") from e
+        
