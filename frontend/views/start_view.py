@@ -6,6 +6,7 @@ from ui_assets.text_assets import ShowLogo
 def StartView(page: ft.Page):
     return ft.View(
         route="/start",
+        bgcolor="#EAFFFD",
         controls=[
                 ShowLogo(),
                 NavButtons(page),

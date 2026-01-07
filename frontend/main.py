@@ -1,30 +1,12 @@
 import flet as ft
-from flet import View
-from views.start_view import StartView
-from views.login_view import LoginView
-from views.register_view import RegisterView
+from router import Router
+from routes import ROUTES
 
 def main(page: ft.Page):
-    page.theme_mode = 'light'
-    page.bgcolor = "#EAFFFD"
-    
+    page.theme_mode = "light"
+    #page.bgcolor = "#EAFFFD"  define background color in every view , it will be painted over !!!
 
-    def route_change(route):
-        page.views.clear()
-
-        if page.route == "/start":
-            page.views.append(StartView(page))
-
-        elif page.route == "/login":
-            page.views.append(LoginView(page))
-        
-        elif page.route == "/register":
-            page.views.append(RegisterView(page))
-
-        page.update()
-
-    page.on_route_change = route_change
-
+    Router(page, ROUTES)
     page.go("/start")
 
 ft.app(target=main, assets_dir="assets")
