@@ -5,12 +5,20 @@ class DatabaseOperationException(Exception):
 class FailedToGetUsersException(DatabaseOperationException):
     """Raised when fetching users from the database fails."""
     pass
-<<<<<<< HEAD
-=======
+
+class FailedToGetCategoriesException(DatabaseOperationException):
+    """Raised when fetching catgegories from the database fails."""
+    pass
+
 class FailedToConvertTransactionsException(DatabaseOperationException):
-    """Raised when fetching categories from the database fails."""
+    """Raised when fetching transactions from the database fails."""
     pass
 class CategoryNotFoundException(Exception):
     """Raised when a category is not found in the database"""
     pass
->>>>>>> origin/feat/categories
+
+class TransactionNotFoundException(Exception):
+    """Raised when a transaction is not found in the database"""
+    pass
+
+

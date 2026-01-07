@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from db.operations import CategoryOperations
 from models import CategoryResponse
-from exceptions import FailedToConvertCategoriesException, CategoryNotFoundException
+from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
 class CategoryService:
@@ -14,7 +14,7 @@ class CategoryService:
             # Convert database category objects to pydantic models
             categories: list[CategoryResponse] = [CategoryResponse.from_orm(c) for c in database_categories]
         except PydanticValidationError as e:
-            raise FailedToConvertCategoriesException("Failed to convert database categories to pydantic model") from e
+            raise FailedToGetCategoriesException("Failed to convert database categories to pydantic model") from e
 
         return categories
     
@@ -32,7 +32,7 @@ class CategoryService:
         try:
             return CategoryResponse.from_orm(database_category)
         except PydanticValidationError as e:
-            raise FailedToConvertCategoriesException(
+            raise FailedToGetCategoriesException(
                 "Failed to convert database category to pydantic model"
             ) from e
 
