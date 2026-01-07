@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
+from models.group_model import GroupCreate, GroupUpdate
 from services import GroupService
-from exceptions import APIServiceException, DatabaseOperationException
-from backend.app.db.operations.group_operation import GroupOperations
+from exceptions import *
 from pydantic import ValidationError as PydanticValidationError
 
 router = APIRouter(prefix="/groups")
@@ -43,5 +43,5 @@ def create_group(group_data: GroupCreate, db: Session = Depends(get_db_session))
     try:
         return service.create_new_group(group_data)
     
-    except FailedToConvertGroupsException as e: # Exception not implemented yet!
-        raise HTTPException(status_code=500, detail ="Failed to crate group")
+    except FailedToGetGroupsException as e:
+        raise HTTPException(status_code=500, detail ="Failed to create group")

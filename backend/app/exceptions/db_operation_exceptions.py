@@ -9,6 +9,6 @@ class FailedToConvertTransactionsException(DatabaseOperationException):
     """Raised when fetching transactions from the database fails."""
     pass
 
-class FailedToConvertGroupsException(DatabaseOperationException):
+class FailedToGetGroupsException(DatabaseOperationException):
     """Raised when fetching groups from the database fails."""
     pass
