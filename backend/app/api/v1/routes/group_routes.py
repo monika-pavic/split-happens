@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
-from models.group_model import GroupCreate, GroupUpdate
+from models.group_model import GroupCreate #,GroupUpdate
 from services import GroupService
 from exceptions import *
 from pydantic import ValidationError as PydanticValidationError

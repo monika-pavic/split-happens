@@ -4,8 +4,8 @@ class GroupBase(BaseModel):
     id: int
     title: str
     password: str
+    group_members: list
     #commented out for creating test data!!!
-    #group_members: list
     #transaction_group: list
     class Config:
        from_attributes = True
@@ -13,9 +13,10 @@ class GroupBase(BaseModel):
 
 
 
-class GroupCreate(GroupBase):
+class GroupCreate(BaseModel):
     title: str
     password: str
+    group_members: list
 
 
 class GroupUpdate(BaseModel):

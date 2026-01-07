@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from db.schemas.groups import Group
-from models import UserCreate, UserUpdate # UserUpdate not implemented yet
-from exceptions import DatabaseOperationException, FailedToConvertGroupsException
+from models import GroupCreate #,GroupUpdate # UserUpdate not implemented yet
+from exceptions import *
 
 
 class GroupOperations:
@@ -26,8 +26,8 @@ class GroupOperations:
             new_group = Group(
                 title=group_data.title,
                 password=group_data.password,
-                group_members = [],
-                trasaction_group = []
+                group_members = group_data.group_members,
+                transaction_group = [] # empty upon creating new group, no transactions yet
             )
 
             db.add(new_group)
