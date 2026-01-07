@@ -25,7 +25,8 @@ class TransactionOperations:
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
                 amount=transaction_data.amount,
-                datum=transaction_data.date,
+                date=transaction_data.date,
+                group_id=transaction_data.group_id,
                 user_id=transaction_data.user_id,
                 category_id=transaction_data.category_id,
             )
