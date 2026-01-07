@@ -3,6 +3,7 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 class TransactionBase(BaseModel):
+    id: int
     purpose: str
     amount: Decimal
     date: datetime

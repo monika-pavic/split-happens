@@ -5,6 +5,7 @@ from db.session import get_db_session
 from api.v1.routes.user_routes import router as user_router
 from api.v1.routes.category_routes import router as  category_router
 from api.v1.routes.transaction_routes import router as transaction_router
+from api.v1.routes.group_routes import router as group_router
 
 app = FastAPI()
 
@@ -24,11 +25,15 @@ app.include_router(
 )
 app.include_router(
     prefix="/api/v1",
+    router=category_router
+)
+app.include_router(
+    prefix="/api/v1",
     router=transaction_router
 )
 app.include_router(
     prefix="/api/v1",
-    router=category_router
+    router=group_router
 )
 
 
