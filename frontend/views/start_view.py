@@ -1,6 +1,6 @@
 import flet as ft
 from user_controls.nav_buttons import NavButtons, TestButton
-from ui_assets.text_assets import ShowLogo
+from ui_components.logo import ShowLogo
 
 
 def StartView(page: ft.Page):
@@ -8,7 +8,7 @@ def StartView(page: ft.Page):
         route="/start",
         bgcolor="#EAFFFD",
         controls=[
-                ShowLogo(),
+                ShowLogo(width=200, height=200),
                 NavButtons(page),
                 TestButton()
                 ],

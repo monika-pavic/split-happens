@@ -35,10 +35,11 @@ def LoadingView(page: ft.Page):
         vertical_alignment=ft.MainAxisAlignment.CENTER
     )
 
-def ShowLogo():
-    return ft.Image(
-        src=f"frontend/ui_assets/LogoCutted.png",
-        width=200,
-        height=200,
-        fit=ft.ImageFit.CONTAIN,
-) 
+# old function, don't use it :)
+# def ShowLogo():
+#     return ft.Image(
+#         src=f"ui_assets/LogoCutted.png",
+#         width=200,
+#         height=200,
+#         fit=ft.ImageFit.CONTAIN,
+# ) 

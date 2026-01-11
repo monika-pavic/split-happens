@@ -1,5 +1,5 @@
 import flet as ft
-from ui_assets.text_assets import ShowLogo
+from ui_components.logo import ShowLogo
 
 
 BG = "#E7FFFD"
@@ -15,7 +15,7 @@ def LoginView(page: ft.Page):
     content=ft.Column(spacing=14,
     controls=[ft.Row(spacing=12,vertical_alignment=ft.CrossAxisAlignment.CENTER,
                    controls=[
-                    ft.Container(width=56,height=56,content=ShowLogo()),
+                    ft.Container(width=56,height=56,content=ShowLogo(width=40, height=40)),
                     ft.Text("SPLIT HAPPENS",color="white",size=16,weight=ft.FontWeight.W_600,),
                     ],
                 ),
