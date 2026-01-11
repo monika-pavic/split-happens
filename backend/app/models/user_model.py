@@ -1,4 +1,6 @@
 from typing import Optional
+from models.custom_types import Password
+
 from pydantic import BaseModel, EmailStr
 class UserBase(BaseModel):
     email: EmailStr
@@ -8,7 +10,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     username: str
-    password: str
+    password: Password
     firstname: str
     lastname: str
 
@@ -16,7 +18,7 @@ class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     firstname: Optional[str] = None
     lastname: Optional[str] = None
-    password: Optional[str] = None
+    password: Optional[Password] = None
 
 class UserResponse(UserBase):
     id: int
