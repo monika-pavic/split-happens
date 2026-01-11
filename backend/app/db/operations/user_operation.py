@@ -17,6 +17,18 @@ class UserOperations:
         ).scalar_one_or_none()
 
     @staticmethod
+    def get_hashed_password_by_user(db: Session, user_id: int) -> str | None:
+        return db.execute(
+            select(User.password).where(User.id == user_id)
+        ).scalar_one_or_none()
+
+    @staticmethod
+    def get_user_by_email(db: Session, user_email: str) -> User | None:
+        return db.execute(
+            select(User).where(User.email == user_email)
+        ).scalar_one_or_none()
+
+    @staticmethod
     def get_all_users(db: Session) -> list[User]:
         try:
             users = db.execute(select(User)).scalars().all()
