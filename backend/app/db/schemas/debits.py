@@ -6,6 +6,7 @@ from db.schemas.base import Base
 
 
 
+transaction: Mapped["schema.Transaction"] = relationship("Transaction", back_populates="debits")
 
 
 class Debit(Base):

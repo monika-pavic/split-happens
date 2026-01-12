@@ -4,6 +4,7 @@ import db.schemas as schema
 
 from db.schemas.base import Base
 
+debits: Mapped[list["schema.Debit"]] = relationship("Debit", back_populates="transaction")
 
 class Transaction(Base):
     __tablename__ = "transactions"
