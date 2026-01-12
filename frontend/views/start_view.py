@@ -10,7 +10,7 @@ def StartView(page: ft.Page):
         controls=[
                 ShowLogo(width=200, height=200),
                 NavButtons(page),
-                TestButton()
+                TestButton(page)
                 ],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         vertical_alignment=ft.MainAxisAlignment.CENTER

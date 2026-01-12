@@ -13,7 +13,7 @@ def NavButtons(page: ft.Page):
     slogan = ft.Text("Split the bill, keep the squad.", color="#004647")
     login = ft.FilledButton(text="Login", on_click=go_login, bgcolor="#DE7A22")
     register = ft.FilledButton(text="Register", on_click=go_register, bgcolor= "#F4CC70")
-
+   
     return ft.Column(
         controls=[appName, slogan, login, register],
         alignment=ft.MainAxisAlignment.CENTER,
@@ -29,12 +29,14 @@ def BackButtons(page: ft.Page):
         controls=[ft.FilledButton(text="Back", on_click=go_start, bgcolor="#3BBDB3")]
     )
 
-# This section's purpose is to check if the background color is actually changed :)
-def TestButton():
+# # only for testing purposes while creating new views
+def TestButton(page: ft.Page):
 
-    def test_text():
-        return ft.TextField(value="Hallo :)", color="#004647")
+    def go_home(e):
+        page.go("/home")
 
     return ft.Column(
-        controls=[ft.FilledButton(text="TEST", on_click=test_text, bgcolor="#EAFFFD")]
+        controls=[ft.FilledButton(text="Go to home", on_click=go_home, bgcolor="#DE7A22")]
     )
+
+ 
