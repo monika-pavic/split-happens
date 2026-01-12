@@ -1,37 +1,33 @@
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel
+from typing import Optional
 
 class TransactionBase(BaseModel):
-    id: int
     purpose: str
     amount: Decimal
     date: datetime
-    user_id : int
-    category_id: int
-    group_id: int
     #participants : list[int] # change to list of users
     #class config may not be of use
     class Config:
         from_attributes = True
         validate_by_name = True
 
-class TransactionCreate(BaseModel):
-    purpose: str
-    amount: Decimal
-    date: datetime
+class TransactionCreate(TransactionBase):
     user_id : int
     category_id: int
-    group_id: int
-    #participants : list[int] # change to list of users
-    #class config may not be of use
-    class Config:
-        from_attributes = True
-        validate_by_name = True
+    date: datetime
 
-class TransactionDelete(BaseModel):
-    id: int
+class TransactionUpdate(BaseModel):
+    purpose: Optional[str] = None
+    amount: Optional[str] = None
+
 
 
 class TransactionResponse(TransactionBase):
+    id: int
+    category_id: int
+    user_id: int
+
+class TransactionDelete(BaseModel):
     id: int

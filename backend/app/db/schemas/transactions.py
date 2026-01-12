@@ -7,7 +7,7 @@ from db.schemas.base import Base
 
 class Transaction(Base):
     __tablename__ = "transactions"
-    id : Mapped[int] = mapped_column(Integer, primary_key=True, index=True, autoincrement="auto")
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True, autoincrement=True)
     purpose : Mapped[str] = mapped_column(String(255))
     amount : Mapped[Numeric] = mapped_column(Numeric(precision=10, scale=2))
     date : Mapped[DateTime]= mapped_column(DateTime)
