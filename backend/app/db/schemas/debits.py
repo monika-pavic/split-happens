@@ -4,10 +4,6 @@ from sqlalchemy.orm import  mapped_column , Mapped
 import db.schemas as schema
 from db.schemas.base import Base
 
-
-
-
-
 class Debit(Base):
     __tablename__ = "debits"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True, autoincrement="auto")

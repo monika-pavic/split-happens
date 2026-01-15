@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from db.operations import GroupOperations
-from models import GroupBase, GroupResponse, GroupCreate #GroupUpdate #GroupUpdate not implemented yet
-from exceptions import *
+from models import GroupBase, GroupResponse, GroupCreate, GroupUpdate 
+from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
 class GroupService:
@@ -13,7 +13,7 @@ class GroupService:
            
             groups: list[GroupBase] = [GroupBase.from_orm(c) for c in database_groups]
         except PydanticValidationError as e:
-            raise FailedToConvertGroupsException("Failed to convert database groups to pydantic model") from e
+            raise FailedToGetGroupsException("Failed to convert database groups to pydantic model") from e
 
         return groups
     
@@ -30,9 +30,25 @@ class GroupService:
             return GroupResponse.from_orm(new_group)
 
         except PydanticValidationError as e:
-            raise FailedToConvertGroupsException("Failed to convert created group to response model") from e
+            raise FailedToGetGroupsException("Failed to convert created group to response model") from e
         #exception not implemented yet
         
         except Exception as e:
             raise DatabaseOperationException( "Failed to create group") from e
+        
+    def update_group(self, group_id: int, group_data: GroupUpdate) -> GroupResponse:
+        updated_group = GroupOperations.update_group(self.db, group_id, group_data)
+        if not updated_group:
+            raise GroupNotFoundException(f"Group with id {group_id} not found")
+
+        try:
+            return GroupResponse.from_orm(updated_group)
+        except PydanticValidationError as e:
+            raise FailedToGetGroupsException("Failed to convert updated group") from e
+        
+    def delete_group(self, group_id: int) -> None:
+        deleted = GroupOperations.delete_group(self.db, group_id)
+
+        if not deleted:
+            raise GroupNotFoundException(f"Group with id {group_id} not found")
         

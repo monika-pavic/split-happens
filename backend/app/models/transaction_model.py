@@ -17,12 +17,14 @@ class TransactionCreate(TransactionBase):
     user_id : int
     category_id: int
     date: datetime
+    group_id: int
 
 class TransactionUpdate(BaseModel):
     purpose: Optional[str] = None
     amount: Optional[str] = None
-
-
+    date: Optional[datetime] = None
+    user_id: Optional[int] = None
+    category_id: Optional[int] = None
 
 class TransactionResponse(TransactionBase):
     id: int

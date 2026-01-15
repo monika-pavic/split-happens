@@ -2,10 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
-from models.group_model import GroupCreate #,GroupUpdate
+from models.group_model import GroupCreate ,GroupUpdate
 from services import GroupService
-from exceptions import *
-from pydantic import ValidationError as PydanticValidationError
+from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 
 router = APIRouter(prefix="/groups")
 
@@ -43,5 +42,37 @@ def create_group(group_data: GroupCreate, db: Session = Depends(get_db_session))
     try:
         return service.create_new_group(group_data)
     
-    except FailedToGetGroupsException as e:
+    except FailedToGetGroupsException:
         raise HTTPException(status_code=500, detail ="Failed to create group")
+    
+@router.patch("/{group_id}", response_model=GroupResponse)
+def update_group(
+    group_id: int,
+    group_data: GroupUpdate,
+    db: Session = Depends(get_db_session)
+):
+    service = GroupService(db)
+    try:
+        return service.update_group(group_id, group_data)
+
+    except GroupNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500, detail="Failed to update group")
+
+    except FailedToGetGroupsException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.delete("/{group_id}", status_code=204)
+def delete_group(group_id: int, db: Session = Depends(get_db_session)):
+    service = GroupService(db)
+
+    try:
+        service.delete_hroup(group_id)
+
+    except GroupNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500, detail="Failed to delete group")

@@ -6,7 +6,7 @@ class UserNotFoundException(APIServiceException):
     """Raised when user with given data isn't found"""
     pass
 
-class FailedToConvertGroupsException(APIServiceException):
+class FailedToGetGroupsException(APIServiceException):
      """Raised when fetching groups from the database fails."""
      pass
 

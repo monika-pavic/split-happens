@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from db.operations import TransactionOperations
-from models import TransactionResponse, TransactionCreate
+from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from exceptions import FailedToConvertTransactionsException , DatabaseOperationException, TransactionNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
@@ -33,6 +33,28 @@ class TransactionService:
 
         except Exception as e:
             raise DatabaseOperationException("Failed to create transaction") from e
+        
+    def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
+        transaction = TransactionOperations.update_transaction(self.db, transaction_id, transaction_data)
+        if not transaction:
+            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
+
+        try:
+            self.db.commit()
+            self.db.refresh(transaction)
+            return TransactionResponse.from_orm(transaction)
+
+        except PydanticValidationError as e:
+            raise FailedToConvertTransactionsException(
+                "Failed to convert updated transaction"
+            ) from e
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to update transaction"
+            ) from e
+
+            
 
     def delete_transaction(self, transaction_id: int) -> None:
         deleted = TransactionOperations.delete_transaction(self.db,transaction_id)
