@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from db.operations.user_operation import UserOperations
 from models.user_model import UserResponse, UserCreate, UserUpdate
-from exceptions import FailedToConvertUsersException, UserNotFoundException, DatabaseOperationException
+from exceptions import FailedToGetUsersException, UserNotFoundException, DatabaseOperationException
 from pydantic import ValidationError as PydanticValidationError
 
 class UserService:
@@ -13,7 +13,7 @@ class UserService:
         try:
             return [UserResponse.from_orm(u) for u in database_users]
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failed to convert database users to response model") from e
+            raise FailedToGetUsersException("Failed to convert database users to response model") from e
 
     def get_user_by_id(self, user_id: int) -> UserResponse:
         user = UserOperations.get_user_by_id(self.db, user_id)
@@ -22,7 +22,7 @@ class UserService:
         try:
             return UserResponse.from_orm(user)
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failes to convert database users to pydantic model") from e
+            raise FailedToGetUsersException("Failes to convert database users to pydantic model") from e
 
         
     def create_new_user(self, user_data: UserCreate) -> UserResponse:
@@ -31,7 +31,7 @@ class UserService:
             return UserResponse.from_orm(new_user)
         
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failed to conver created user to response model") from e
+            raise FailedToGetUsersException("Failed to conver created user to response model") from e
         
         except Exception as e:
             raise DatabaseOperationException( "Failed to create user") from e
@@ -44,7 +44,7 @@ class UserService:
         try:
             return UserResponse.from_orm(updated_user)
         except PydanticValidationError as e:
-            raise FailedToConvertUsersException("Failed to convert updated user") from e
+            raise FailedToGetUsersException("Failed to convert updated user") from e
 
 
 

@@ -1,19 +1,13 @@
 meta {
-  name: Update User
+  name: Delete User
   type: http
-  seq: 4
+  seq: 5
 }
 
-patch {
+delete {
   url: 127.0.0.1:8000/api/v1/users/1
-  body: json
+  body: none
   auth: inherit
-}
-
-body:json {
-  {
-    "username": "martingoiiiik"
-  }
 }
 
 settings {

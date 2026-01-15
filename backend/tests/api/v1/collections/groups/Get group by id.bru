@@ -1,11 +1,11 @@
 meta {
-  name: Delete User
+  name: Get group by id
   type: http
-  seq: 3
+  seq: 2
 }
 
-delete {
-  url: 127.0.0.1:8000/api/v1/users/1
+get {
+  url: 127.0.0.1:8000/api/v1/groups
   body: none
   auth: inherit
 }

@@ -1,0 +1,22 @@
+meta {
+  name: Update User
+  type: http
+  seq: 4
+}
+
+patch {
+  url: 127.0.0.1:8000/api/v1/users/1
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "password": "freundederkonsole1"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
