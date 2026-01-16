@@ -1,9 +1,9 @@
 from __future__ import annotations
 from typing import Dict, List
+from typing import Iterable
+#from core.logger import get_logger
 
-from app.core.logger import get_logger
-
-logger = get_logger(__name__)
+#logger = get_logger(__name__)
 
 
 def _to_cents(amount) -> int:
@@ -12,22 +12,21 @@ def _to_cents(amount) -> int:
 
 
 def compute_balances(transactions) -> Dict[int, int]:
-    """
-    Returns balances in cents:
-      + -> user should receive money
-      - -> user should pay money
-    """
     balances: Dict[int, int] = {}
 
     for tx in transactions:
+        if tx.amount is None:
+            continue
+
         payer_id = tx.user_id
         tx_amount_cents = _to_cents(tx.amount)
 
-        # payer bekommt den Gesamtbetrag gutgeschrieben
         balances[payer_id] = balances.get(payer_id, 0) + tx_amount_cents
 
-        # jeder Debit wird beim jeweiligen User abgezogen
-        for debit in tx.debits:
+        for debit in (tx.debits or []):
+            if debit.amount is None:
+                continue
+
             uid = debit.user_id
             debit_cents = _to_cents(debit.amount)
             balances[uid] = balances.get(uid, 0) - debit_cents
@@ -35,7 +34,8 @@ def compute_balances(transactions) -> Dict[int, int]:
     return balances
 
 
-def settle(balances: Dict[int, int], eps_cents: int = 1) -> List[dict]:
+
+def settle(balances: Dict[int, int], eps_cents: int = 0) -> List[dict]:
     """
     Create settlement payments from balances (in cents).
     Returns list of {from, to, amount_cents}.
@@ -76,10 +76,10 @@ class SettlementService:
         pass
 
     def calculate_settlements(self, transactions) -> List[dict]:
-        logger.info("Settlement: calculate_settlements started (tx_count=%d)", len(transactions))
+        #logger.info("Settlement: calculate_settlements started (tx_count=%d)", len(transactions))
 
         balances = compute_balances(transactions)
         payments = settle(balances)
 
-        logger.info("Settlement: finished (payments=%d)", len(payments))
+        #logger.info("Settlement: finished (payments=%d)", len(payments))
         return payments
