@@ -1,10 +1,12 @@
 from sqlalchemy import DateTime, Integer, String, ForeignKey, Numeric
 from sqlalchemy.orm import relationship, mapped_column , Mapped
 import db.schemas as schema
-
+from typing import List
 from db.schemas.base import Base
+from typing import TYPE_CHECKING
 
-debits: Mapped[list["schema.Debit"]] = relationship("Debit", back_populates="transaction")
+if TYPE_CHECKING:
+    from db.schemas.debits import Debit
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -15,6 +17,15 @@ class Transaction(Base):
     user_id : Mapped[int]= mapped_column(Integer, ForeignKey('users.id'))
     category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
 
+    debits: Mapped[List["Debit"]] = relationship(
+        "Debit",
+        back_populates="transaction",
+        cascade="all, delete-orphan",
+    )
+
+    user: Mapped["schema.User"] = relationship("User")    
+
+    
     groups : Mapped[list["schema.Group"]] = relationship(
         "Group",
         secondary="transaction_groups",
