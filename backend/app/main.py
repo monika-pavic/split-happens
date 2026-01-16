@@ -3,9 +3,7 @@ from fastapi import FastAPI
 from db.init_db import init_db
 from db.session import get_db_session
 from api.v1.routes.user_routes import router as user_router
-from api.v1.routes.category_routes import router as  category_router
-from api.v1.routes.transaction_routes import router as transaction_router
-from api.v1.routes.group_routes import router as group_router
+from api.v1.routes.expense_routes import router as expense_router
 
 app = FastAPI()
 
@@ -25,21 +23,13 @@ app.include_router(
 )
 app.include_router(
     prefix="/api/v1",
-    router=category_router
+    router=user_router
 )
 app.include_router(
     prefix="/api/v1",
-    router=transaction_router
+    router=expense_router,
 )
-app.include_router(
-    prefix="/api/v1",
-    router=group_router
-)
-
-
-
-
 
 if __name__ == "__main__":
-
+    
     uvicorn.run(app, host="127.0.0.1", port=8000)
