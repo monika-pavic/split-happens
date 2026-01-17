@@ -39,7 +39,22 @@ class DebitOperations:
             raise DatabaseOperationException("Failed to get debits for transaction") from e
 
     @staticmethod
-    def create_debits(db: Session, debits_data: list[DebitCreate]) -> list[Debit]:
+    def get_total_debt_for_user(
+        db: Session,
+        user_id: int) -> list[Debit]:
+        try:
+            result = db.execute(
+                select(Debit).where(Debit.user_id == user_id)
+            )
+            return result.scalars().all()
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to retrieve debits for user"
+            ) from e
+        
+    @staticmethod
+    def create_debit(db: Session, debits_data: list[DebitCreate]) -> list[Debit]:
         try:
             debits = [
                 Debit(

@@ -18,3 +18,7 @@ class DebitResponse(DebitBase):
     id: int
     transaction_id: int
     user_id: int
+
+class TotalDebtResponse(BaseModel):
+    user_id: int
+    total_debt: Decimal
