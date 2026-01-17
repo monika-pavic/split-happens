@@ -5,8 +5,6 @@ from models import CategoryResponse
 from services import CategoryService
 from exceptions import APIServiceException, DatabaseOperationException, CategoryNotFoundException
 
-
-
 router = APIRouter(prefix="/categories")
 
 @router.get("/", response_model=list[CategoryResponse])

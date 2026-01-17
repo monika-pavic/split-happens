@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from db.operations import TransactionOperations
-from models import TransactionResponse, TransactionCreate, TransactionUpdate
-from exceptions import FailedToConvertTransactionsException , DatabaseOperationException, TransactionNotFoundException
+from models import TransactionResponse, TransactionCreate
+from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
 class TransactionService:
@@ -13,7 +13,7 @@ class TransactionService:
            
             transactions: list[TransactionResponse] = [TransactionResponse.from_orm(c) for c in database_transactions]
         except PydanticValidationError as e:
-            raise FailedToConvertTransactionsException("Failed to convert database categories to pydantic model") from e
+            raise FailedToGetTransactionsException("Failed to convert database categories to pydantic model") from e
 
         return transactions
     def get_transaction_by_id(self, transaction_id: int) -> TransactionResponse | None:
@@ -29,7 +29,7 @@ class TransactionService:
             return TransactionResponse.from_orm(new_transaction)
 
         except PydanticValidationError as e:
-            raise FailedToConvertTransactionsException("Failed to convert created transaction to response model") from e
+            raise FailedToGetTransactionsException("Failed to convert created transaction to response model") from e
 
         except Exception as e:
             raise DatabaseOperationException("Failed to create transaction") from e
@@ -45,7 +45,7 @@ class TransactionService:
             return TransactionResponse.from_orm(transaction)
 
         except PydanticValidationError as e:
-            raise FailedToConvertTransactionsException(
+            raise FailedToGetTransactionsException(
                 "Failed to convert updated transaction"
             ) from e
 
