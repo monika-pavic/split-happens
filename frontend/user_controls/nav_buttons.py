@@ -38,5 +38,13 @@ def TestButton(page: ft.Page):
     return ft.Column(
         controls=[ft.FilledButton(text="Go to home", on_click=go_home, bgcolor="#DE7A22")]
     )
+def TestButton1(page: ft.Page):
+
+    def go_home1(e):
+        page.go("/home1")
+    
+    return ft.Column(
+        controls=[ft.FilledButton(text="Go to settle up screen", on_click=go_home1)]
+    )
 
  
