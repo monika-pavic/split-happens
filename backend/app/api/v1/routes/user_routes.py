@@ -4,7 +4,7 @@ from models.user_model import UserCreate, UserUpdate
 from db.session import get_db_session
 from models import UserResponse
 from services import UserService
-from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToConvertUsersException
+from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToGetUsersException
 
 
 
@@ -48,7 +48,7 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to create user")
 
-    except FailedToConvertUsersException as e:
+    except FailedToGetUsersException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.patch("/{user_id}", response_model=UserResponse)
@@ -67,7 +67,7 @@ def update_user(
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to update user")
 
-    except FailedToConvertUsersException as e:
+    except FailedToGetUsersException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 

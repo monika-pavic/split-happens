@@ -1,0 +1,65 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from db.session import get_db_session
+from models import TransactionResponse, TransactionCreate
+from services import TransactionService
+from exceptions import *
+router = APIRouter(prefix="/transactions")
+
+@router.get("/" , response_model=list[TransactionResponse])
+def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
+    service = TransactionService(db)
+    try: 
+        transactions =service.get_all_transactions()
+    except APIServiceException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500,detail="Failed to retrieve transactions from database")
+    
+    if not transactions:
+        raise HTTPException(status_code=404, detail="No transactions found")
+
+    return transactions
+
+@router.get("/{transaction_id}", response_model=TransactionResponse)
+def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session)):
+    service = TransactionService(db)
+
+    transaction = service.get_transaction_by_id(transaction_id)
+
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    return transaction
+
+@router.post("/create",response_model=TransactionResponse)
+def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
+    service = TransactionService(db)
+
+    try:
+        return service.create_transaction(transaction_data)
+
+    except FailedToConvertTransactionsException as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(status_code=500,detail="Failed to create transaction")
+
+@router.delete("/{transaction_id}", status_code=204)
+def delete_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db_session)
+):
+    service = TransactionService(db)
+
+    try:
+        service.delete_transaction(transaction_id)
+
+    except TransactionNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except DatabaseOperationException:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete transaction"
+        )
