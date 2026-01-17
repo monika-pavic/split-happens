@@ -32,8 +32,8 @@ class UserService:
             raise UserAlreadyExistsException("User with that email already exists")
         else:
             try:
-                # Only save the hashed password!
-                user_data.password = user_data.password.get_hashed()
+                # Overwrite password with it's hash to only save the hash
+                user_data.password = user_data.password.hashed
                 new_user = UserOperations.create_new_user(self.db, user_data)
                 return UserResponse.from_orm(new_user)
             

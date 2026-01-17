@@ -8,8 +8,9 @@ class UserBase(BaseModel):
             from_attributes = True
             validate_by_name = True
 
-class UserCreate(UserBase):
+class UserCreate(BaseModel):
     username: str
+    email: EmailStr
     password: Password
     firstname: str
     lastname: str
