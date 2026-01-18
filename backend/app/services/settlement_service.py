@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import Dict, List
 from typing import Iterable
+from models.transaction_model import Transaction_Calculation
 #from core.logger import get_logger
 
 #logger = get_logger(__name__)
@@ -69,16 +70,14 @@ def settle(balances: Dict[int, int], eps_cents: int = 0) -> List[dict]:
             j += 1
 
     return payments
-
-
 class SettlementService:
     def __init__(self):
         pass
 
-    def calculate_settlements(self, transactions) -> List[dict]:
+    def calculate_settlements(self, transaction: Transaction_Calculation) -> List[dict]:
         #logger.info("Settlement: calculate_settlements started (tx_count=%d)", len(transactions))
 
-        balances = compute_balances(transactions)
+        balances = compute_balances(transaction)
         payments = settle(balances)
 
         #logger.info("Settlement: finished (payments=%d)", len(payments))
