@@ -4,12 +4,24 @@ meta {
   seq: 5
 }
 
-get {
-  url: 127.0.0.1:8000/api/v1/routes/
-  body: none
+post {
+  url: 127.0.0.1:8000/api/v1/expenses/
+  body: json
   auth: inherit
+}
+
+body:json {
+  {
+    "payer_id": 5,
+    "participants": [1, 2, 3, 4, 5],
+    "amount": 110.98,
+    "purpose": "Restaurant",
+    "category_id": 2,
+    "date": "2026-01-15T18:30:00"
+  }
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }
