@@ -8,7 +8,7 @@ from exceptions import DatabaseOperationException, UserNotFoundException, UserAl
 
 
 
-router = APIRouter(prefix="/users")
+router = APIRouter(prefix="/users", tags=["users"])
 
 @router.get("/", response_model=list[UserResponse])
 def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:

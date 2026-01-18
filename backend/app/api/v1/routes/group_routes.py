@@ -6,7 +6,7 @@ from models.group_model import GroupCreate ,GroupUpdate
 from services import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 
-router = APIRouter(prefix="/groups")
+router = APIRouter(prefix="/groups", tags=["groups"])
 
 @router.get("/", response_model=list[GroupBase])
 def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:

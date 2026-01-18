@@ -4,7 +4,7 @@ from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from services import TransactionService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
-router = APIRouter(prefix="/transactions")
+router = APIRouter(prefix="/transactions", tags=["transactions"])
 
 @router.get("/" , response_model=list[TransactionResponse])
 def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
@@ -61,7 +61,7 @@ def update_transaction(
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to update transaction")
 
-    except FailedToConvertTransactionsException as e:
+    except FailedToGetTransactionsException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
