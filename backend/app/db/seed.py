@@ -48,9 +48,6 @@ def seed_groups(db: Session) -> None:
             raise e
         
 
-
-
-
 def seed_database(db: Session) -> None | Exception:
     """Ensure the default expense categories exist"""
     # Check for existing categories by lowercase name

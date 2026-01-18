@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from services import TransactionService
-from exceptions import DatabaseOperationException, APIServiceException, FailedToConvertTransactionsException, TransactionNotFoundException
-router = APIRouter(prefix="/transactions")
+from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
+router = APIRouter(prefix="/transactions", tags=["transactions"])
 
 @router.get("/" , response_model=list[TransactionResponse])
 def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
@@ -39,7 +39,7 @@ def create_transaction(transaction_data: TransactionCreate,db: Session = Depends
     try:
         return service.create_transaction(transaction_data)
 
-    except FailedToConvertTransactionsException as e:
+    except FailedToGetTransactionsException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
     except DatabaseOperationException:
@@ -61,7 +61,7 @@ def update_transaction(
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to update transaction")
 
-    except FailedToConvertTransactionsException as e:
+    except FailedToGetTransactionsException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 

@@ -15,7 +15,7 @@ class GroupBase(BaseModel):
 class GroupCreate(BaseModel):
     title: str
     password: str
-    group_members: list
+    group_members: list[int]
 
 class GroupUpdate(BaseModel):
     title:  Optional[str] = None
