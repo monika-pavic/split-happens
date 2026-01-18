@@ -1,0 +1,15 @@
+meta {
+  name: get total debt
+  type: http
+  seq: 3
+}
+
+get {
+  url: 127.0.0.1:8000/api/v1/debits/user/1/total
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

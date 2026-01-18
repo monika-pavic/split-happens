@@ -6,6 +6,10 @@ class FailedToGetDebitsException(DatabaseOperationException):
      """Raised when fetching debits from the database fails."""
      pass
 
+class FailedToConvertDebitsException(DatabaseOperationException):
+    """Raised when fetching debit from database fails"""
+    pass
+
 class FailedToGetUsersException(DatabaseOperationException):
     """Raised when fetching users from the database fails."""
     pass
@@ -25,5 +29,4 @@ class CategoryNotFoundException(Exception):
 class TransactionNotFoundException(Exception):
     """Raised when a transaction is not found in the database"""
     pass
-
 
