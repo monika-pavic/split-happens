@@ -3,6 +3,8 @@ from decimal import Decimal
 from pydantic import BaseModel
 from typing import Optional
 
+from typing import List, Optional
+
 class TransactionBase(BaseModel):
     purpose: str
     amount: Decimal
@@ -16,8 +18,14 @@ class TransactionBase(BaseModel):
 class TransactionCreate(TransactionBase):
     user_id : int
     category_id: int
-    date: datetime
     group_id: int
+
+class Transaction_Calculation(BaseModel):
+    user_id: int
+    amount: Decimal
+    group_id: int
+    transaction_participants: List[int]
+    transaction_id: int
 
 class TransactionUpdate(BaseModel):
     purpose: Optional[str] = None
