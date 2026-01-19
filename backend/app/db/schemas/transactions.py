@@ -16,6 +16,8 @@ class Transaction(Base):
     date : Mapped[DateTime]= mapped_column(DateTime)
     user_id : Mapped[int]= mapped_column(Integer, ForeignKey('users.id'))
     category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
+    group_id = mapped_column(ForeignKey("groups.id"))
+
 
     debits: Mapped[List["Debit"]] = relationship(
         "Debit",

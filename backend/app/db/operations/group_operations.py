@@ -167,3 +167,21 @@ class GroupOperations:
             raise DatabaseOperationException(
                 "Failed to delete group"
             ) from e
+
+    @staticmethod
+    def get_user_ids_for_group(db: Session, group_id: int) -> list[int]:
+        try:
+            group = db.execute(
+                select(Group).where(Group.id == group_id)
+            ).scalar_one_or_none()
+
+            if not group:
+                return []
+
+            # group_members enthält User-Objekte
+            return [user.id for user in group.group_members]
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to get user ids for group"
+            ) from e

@@ -21,7 +21,7 @@ class TransactionOperations:
             return result.scalars().one_or_none()
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
-        
+
     @staticmethod
     def create_transaction(db: Session,transaction_data: TransactionCreate) -> Transaction:
         try:

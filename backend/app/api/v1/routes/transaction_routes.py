@@ -2,9 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
-from services import TransactionService
+from services import TransactionService, DebitService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
+from models.transaction_model import Transaction_Calculation
 router = APIRouter(prefix="/transactions", tags=["transactions"])
+
 
 @router.get("/" , response_model=list[TransactionResponse])
 def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
@@ -34,16 +36,19 @@ def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_sessi
 
 @router.post("/create",response_model=TransactionResponse)
 def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
-    service = TransactionService(db)
+    debit_service = DebitService(db)
+    service = TransactionService(db, debit_service)
+
 
     try:
-        return service.create_transaction(transaction_data)
+         return service.create_transaction(transaction_data)
 
     except FailedToGetTransactionsException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
     except DatabaseOperationException:
         raise HTTPException(status_code=500,detail="Failed to create transaction")
+
 
 @router.patch("/{transaction_id}", response_model=TransactionResponse)
 def update_transaction(

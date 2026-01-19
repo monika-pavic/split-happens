@@ -1,16 +1,28 @@
 from sqlalchemy.orm import Session
-from db.operations import TransactionOperations
-from models import TransactionResponse, TransactionCreate
-from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
 from pydantic import ValidationError as PydanticValidationError
+from services.debit_service import DebitService
+from db.operations.debit_operations import DebitOperations
+from db.operations.transaction_operations import TransactionOperations
+from decimal import Decimal
+from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
+
+from models.transaction_model import (
+    TransactionCreate,
+    TransactionResponse,
+    TransactionUpdate,
+    Transaction_Calculation,
+)
+
 
 class TransactionService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, debit_service: DebitService):
         self.db = db
+        self.debit_service = debit_service
+
     def get_all_transactions(self) -> list[TransactionResponse]:
         database_transactions = TransactionOperations.get_all_transactions(self.db)
         try:
-           
+
             transactions: list[TransactionResponse] = [TransactionResponse.from_orm(c) for c in database_transactions]
         except PydanticValidationError as e:
             raise FailedToGetTransactionsException("Failed to convert database categories to pydantic model") from e
@@ -26,6 +38,18 @@ class TransactionService:
     def create_transaction(self,transaction_data: TransactionCreate) -> TransactionResponse:
         try:
             new_transaction = TransactionOperations.create_transaction(self.db,transaction_data)
+            # get all group memebers
+
+            transaction_infos = Transaction_Calculation(
+                user_id=transaction_data.user_id, 
+                amount=transaction_data.amount,
+                group_id=transaction_data.group_id,
+                # Hard coded please get all group memebers by operation
+                transaction_participants=[1,2],
+                transaction_id=new_transaction.id
+                )
+            
+            mydebits =self.debit_service.calculate_settlements(transaction_infos)
             return TransactionResponse.from_orm(new_transaction)
 
         except PydanticValidationError as e:
@@ -34,6 +58,7 @@ class TransactionService:
         except Exception as e:
             raise DatabaseOperationException("Failed to create transaction") from e
         
+    
     def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
         transaction = TransactionOperations.update_transaction(self.db, transaction_id, transaction_data)
         if not transaction:
