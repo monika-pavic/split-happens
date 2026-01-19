@@ -6,6 +6,8 @@ BG = "#EAFFFD"
 
 def HomeView(page: ft.Page):
 
+    page.bgcolor = BG
+
     def go_profile(e):
         page.go("/profile")
 
@@ -21,14 +23,14 @@ def HomeView(page: ft.Page):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("1500€", color=DARK, size=24, weight="bold"), # get value from backend
+                        ft.Text("1500€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("750€", color=DARK, size=24, weight="bold"), # get value from backend
+                        ft.Text("750€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
             ]
@@ -36,8 +38,13 @@ def HomeView(page: ft.Page):
     )
 
     header = ft.Container(
-        padding=ft.padding.only(top=40),
+        bgcolor=SEA,
+        padding=ft.padding.only(top=40, bottom=25),
         alignment=ft.alignment.top_center,
+        border_radius=ft.border_radius.only(   
+            bottom_left=80,
+            bottom_right=80,
+        ),
         content=ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=15,
@@ -57,7 +64,7 @@ def HomeView(page: ft.Page):
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
                 ft.Text(
-                    "Username", # get username from backend!!
+                    "Username",
                     color="white",
                     size=20,
                     weight=ft.FontWeight.W_400,
@@ -67,31 +74,45 @@ def HomeView(page: ft.Page):
         ),
     )
 
-    body = ft.Container(
-        expand=True,
-        bgcolor=SEA,
-        content=header
-    )
-
     footer = ft.Container(
-        height=300,
+        expand=True,
         bgcolor=BG,
+        padding=ft.padding.only(top=30, left=60, right=60),
         border_radius=ft.border_radius.only(
-            top_left=80,
-            top_right=80,
+            top_left=-80,
+            top_right=-80,
         ),
-        alignment=ft.alignment.center,
+        content=ft.Column(
+            spacing=8,
+            controls=[
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    controls=[
+                        ft.Text(
+                            "GROUPS",
+                            color=DARK,
+                            size=16,
+                            weight=ft.FontWeight.W_500,
+                        ),
+                        ft.Text(
+                            "INDIVIDUAL EXPENSE",
+                            color=DARK,
+                            size=16,
+                            weight=ft.FontWeight.W_500,
+                        ),
+                    ],
+                ),
+                ft.Divider(height=1, color=BG)
+            ],
+        ),
     )
 
-    layout = ft.Stack(
+    layout = ft.Column(
         expand=True,
+        spacing=0,
         controls=[
-            body,  # ebene 0
-            ft.Container(
-                alignment=ft.alignment.bottom_center,
-                content=footer,
-            ),
-            header, # oberste ebene
+            header,
+            footer,
         ],
     )
 
