@@ -55,5 +55,13 @@ def TestButton2(page: ft.Page):
      return ft.Column(
         controls=[ft.FilledButton(text="Go to GroupExpense screen", on_click=go_groupExpense)]
     )
+def TestButton3(page: ft.Page):
+
+     def go_addExpense(e):
+        page.go("/addExpense")
+    
+     return ft.Column(
+        controls=[ft.FilledButton(text="Add an expense", on_click=go_addExpense)]
+    )
 
  
