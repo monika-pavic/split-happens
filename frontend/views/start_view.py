@@ -1,5 +1,5 @@
 import flet as ft
-from user_controls.nav_buttons import NavButtons, TestButton, TestButton1
+from user_controls.nav_buttons import NavButtons, TestButton, TestButton1, TestButton2
 from ui_components.logo import ShowLogo
 
 
@@ -11,7 +11,8 @@ def StartView(page: ft.Page):
                 ShowLogo(width=200, height=200),
                 NavButtons(page),
                 TestButton(page),
-                TestButton1(page)
+                TestButton1(page),
+                TestButton2(page)
                 ],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         vertical_alignment=ft.MainAxisAlignment.CENTER
