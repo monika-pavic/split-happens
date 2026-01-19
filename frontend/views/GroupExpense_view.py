@@ -22,7 +22,7 @@ def GroupExpenseView(page: ft.Page):
                     ft.Text(
                         "You owe",
                         color="white",
-                        size=14,
+                        size=20,
                     ),
                     ft.ElevatedButton(
                         text="Settle up",
@@ -39,7 +39,7 @@ def GroupExpenseView(page: ft.Page):
                     ft.Text(
                         "500€",
                         color="white",
-                        size=14,
+                        size=20,
                     ),
                     ft.ElevatedButton(
                         text="Add new Expense",
@@ -53,7 +53,7 @@ def GroupExpenseView(page: ft.Page):
     )
 
     header = ft.Container(
-        padding=ft.padding.only(top=40),
+        padding=ft.padding.only(top=30, bottom=15),
         alignment=ft.alignment.top_center,
         content=ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,

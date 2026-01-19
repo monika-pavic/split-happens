@@ -6,8 +6,6 @@ BG = "#EAFFFD"
 
 def HomeView(page: ft.Page):
 
-    page.bgcolor = BG
-
     def go_profile(e):
         page.go("/profile")
 
@@ -102,7 +100,6 @@ def HomeView(page: ft.Page):
                         ),
                     ],
                 ),
-                ft.Divider(height=1, color=BG)
             ],
         ),
     )
@@ -119,5 +116,6 @@ def HomeView(page: ft.Page):
     return ft.View(
         route="/home",
         padding=0,
+        bgcolor=BG,
         controls=[layout],
     )

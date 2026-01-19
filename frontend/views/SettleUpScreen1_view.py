@@ -12,7 +12,7 @@ CIRCLES = "#E6E6E6"
 def SettleUp1View(page: ft.Page):
 
     def go_back(e):
-        page.go("/home")
+        page.go("/groupExpense")
 
     def on_settle(e):
         
