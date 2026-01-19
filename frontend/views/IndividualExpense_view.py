@@ -4,47 +4,58 @@ DARK = "#004647"
 SEA = "#3BBDB3"
 BG = "#EAFFFD"
 
-# To do: texte fett machen je nachdme auf welchem view man ist
-
 def IndividualExpenseView(page: ft.Page):
 
-    def go_profile(e):
-        page.go("/profile")
+# to do: Finish me! (only copied from GroupExpenseView for now)
 
-    stats_box = ft.Container(
-        bgcolor=BG,
-        padding=20,
-        border_radius=20,
-        margin=ft.margin.symmetric(horizontal=40),
-        content=ft.Row(
-            alignment=ft.MainAxisAlignment.SPACE_AROUND,
-            controls=[
-                ft.Column(
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("1500€", color=DARK, size=24, weight="bold"),
-                    ]
-                ),
-                ft.Column(
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("750€", color=DARK, size=24, weight="bold"),
-                    ]
-                ),
-            ]
-        )
+    def go_home(e):
+        page.go("/home")
+
+    def go_settleUp1(e):
+        page.go("/settleUp1")
+
+    actions_row = ft.Row(
+        alignment=ft.MainAxisAlignment.SPACE_AROUND,
+        controls=[
+            ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
+                    ft.Text(
+                        "You owe",
+                        color="white",
+                        size=20,
+                    ),
+                    ft.ElevatedButton(
+                        text="Settle up",
+                        bgcolor=DARK,
+                        color="white",
+                        width=160,
+                        on_click=go_settleUp1,
+                    ),
+                ],
+            ),
+            ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
+                    ft.Text(
+                        "500€",
+                        color="white",
+                        size=20,
+                    ),
+                    ft.ElevatedButton(
+                        text="Add new Expense",
+                        bgcolor=DARK,
+                        color="white",
+                        width=160,
+                    ),
+                ],
+            ),
+        ],
     )
 
     header = ft.Container(
-        bgcolor=SEA,
-        padding=ft.padding.only(top=40, bottom=25),
+        padding=ft.padding.only(top=30, bottom=15),
         alignment=ft.alignment.top_center,
-        border_radius=ft.border_radius.only(   
-            bottom_left=80,
-            bottom_right=80,
-        ),
         content=ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=15,
@@ -56,68 +67,53 @@ def IndividualExpenseView(page: ft.Page):
                     weight=ft.FontWeight.W_500,
                 ),
                 ft.IconButton(
-                    icon=ft.Icons.ACCOUNT_CIRCLE,
+                    icon=ft.Icons.FASTFOOD,
                     icon_size=90,
                     bgcolor="white",
-                    on_click=go_profile,
                     tooltip="Profile",
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
                 ft.Text(
-                    "Username",
+                    "Groupname",  # get groupname from backend!!
                     color="white",
                     size=20,
                     weight=ft.FontWeight.W_400,
                 ),
-                stats_box,
+                actions_row,
             ],
         ),
+    )
+
+    body = ft.Container(
+        expand=True,
+        bgcolor=SEA,
+        content=header,
     )
 
     footer = ft.Container(
-        expand=True,
+        height=300,
         bgcolor=BG,
-        padding=ft.padding.only(top=30, left=60, right=60),
         border_radius=ft.border_radius.only(
-            top_left=-80,
-            top_right=-80,
+            top_left=80,
+            top_right=80,
         ),
-        content=ft.Column(
-            spacing=8,
-            controls=[
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    controls=[
-                        ft.Text(
-                            "GROUPS",
-                            color=DARK,
-                            size=16,
-                            weight=ft.FontWeight.W_500,
-                        ),
-                        ft.Text(
-                            "INDIVIDUAL EXPENSE",
-                            color=DARK,
-                            size=16,
-                            weight=ft.FontWeight.W_500,
-                        ),
-                    ],
-                ),
-            ],
-        ),
+        alignment=ft.alignment.center,
     )
 
-    layout = ft.Column(
+    layout = ft.Stack(
         expand=True,
-        spacing=0,
         controls=[
-            header,
-            footer,
+            body,  # Ebene 0
+            ft.Container(
+                alignment=ft.alignment.bottom_center,
+                content=footer,
+            ),
+            header,  # oberste Ebene
         ],
     )
 
     return ft.View(
         route="/individualExpense",
         padding=0,
-        bgcolor=BG,
         controls=[layout],
     )
