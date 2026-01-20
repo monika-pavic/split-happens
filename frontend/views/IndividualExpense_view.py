@@ -10,6 +10,9 @@ def IndividualExpenseView(page: ft.Page):
 
     def go_home(e):
         page.go("/home")
+    
+    def go_profile(e):
+        page.go("/profile")
 
     def go_settleUp1(e):
         page.go("/settleUp1")
@@ -67,10 +70,11 @@ def IndividualExpenseView(page: ft.Page):
                     weight=ft.FontWeight.W_500,
                 ),
                 ft.IconButton(
-                    icon=ft.Icons.FASTFOOD,
+                    icon=ft.Icons.ACCOUNT_CIRCLE,
                     icon_size=90,
                     bgcolor="white",
-                    tooltip="Profile",
+                    on_click=go_profile,
+                    tooltip="View and edit Profile",
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
                 ft.Text(
