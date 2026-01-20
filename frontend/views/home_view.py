@@ -6,10 +6,11 @@ BG = "#EAFFFD"
 
 def HomeView(page: ft.Page):
 
-    page.bgcolor = BG
-
     def go_profile(e):
         page.go("/profile")
+    
+    def go_home2(e):
+        page.go("/home2")
 
     stats_box = ft.Container(
         bgcolor=BG,
@@ -60,7 +61,7 @@ def HomeView(page: ft.Page):
                     icon_size=90,
                     bgcolor="white",
                     on_click=go_profile,
-                    tooltip="Profile",
+                    tooltip="View and edit Profile",
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
                 ft.Text(
@@ -79,8 +80,8 @@ def HomeView(page: ft.Page):
         bgcolor=BG,
         padding=ft.padding.only(top=30, left=60, right=60),
         border_radius=ft.border_radius.only(
-            top_left=-80,
-            top_right=-80,
+            top_left=0,
+            top_right=0,
         ),
         content=ft.Column(
             spacing=8,
@@ -92,17 +93,17 @@ def HomeView(page: ft.Page):
                             "GROUPS",
                             color=DARK,
                             size=16,
-                            weight=ft.FontWeight.W_500,
+                            weight=ft.FontWeight.W_700,
                         ),
-                        ft.Text(
+                        ft.TextButton(
                             "INDIVIDUAL EXPENSE",
-                            color=DARK,
-                            size=16,
-                            weight=ft.FontWeight.W_500,
+                            on_click=go_home2,
+                            style=ft.ButtonStyle(color={"":DARK},
+                            text_style=ft.TextStyle(size=16, weight=ft.FontWeight.W_500),
+                            ),
                         ),
                     ],
                 ),
-                ft.Divider(height=1, color=BG)
             ],
         ),
     )
@@ -119,5 +120,6 @@ def HomeView(page: ft.Page):
     return ft.View(
         route="/home",
         padding=0,
+        bgcolor=BG,
         controls=[layout],
     )
