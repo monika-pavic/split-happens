@@ -10,9 +10,6 @@ def IndividualExpenseView(page: ft.Page):
 
     def go_home(e):
         page.go("/home")
-    
-    def go_profile(e):
-        page.go("/profile")
 
     def go_settleUp1(e):
         page.go("/settleUp1")
@@ -57,65 +54,72 @@ def IndividualExpenseView(page: ft.Page):
     )
 
     header = ft.Container(
-        padding=ft.padding.only(top=30, bottom=15),
-        alignment=ft.alignment.top_center,
-        content=ft.Column(
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=15,
-            controls=[
-                ft.Text(
-                    "SPLIT HAPPENS",
-                    color="white",
-                    size=28,
-                    weight=ft.FontWeight.W_500,
-                ),
-                ft.IconButton(
-                    icon=ft.Icons.ACCOUNT_CIRCLE,
-                    icon_size=90,
-                    bgcolor="white",
-                    on_click=go_profile,
-                    tooltip="View and edit Profile",
-                    style=ft.ButtonStyle(color={"": DARK}),
-                ),
-                ft.Text(
-                    "Groupname",  # get groupname from backend!!
-                    color="white",
-                    size=20,
-                    weight=ft.FontWeight.W_400,
-                ),
-                actions_row,
-            ],
-        ),
-    )
-
-    body = ft.Container(
-        expand=True,
         bgcolor=SEA,
-        content=header,
-    )
-
-    footer = ft.Container(
-        height=300,
-        bgcolor=BG,
+        padding=ft.padding.only(top=30, bottom=20),
         border_radius=ft.border_radius.only(
-            top_left=80,
-            top_right=80,
-        ),
-        alignment=ft.alignment.center,
-    )
-
-    layout = ft.Stack(
-        expand=True,
+        bottom_left=80,
+        bottom_right=80,
+    ),
+        content=ft.Stack(
         controls=[
-            body,  # Ebene 0
-            ft.Container(
-                alignment=ft.alignment.bottom_center,
-                content=footer,
+            ft.IconButton(
+                icon=ft.Icons.ARROW_BACK,
+                icon_color="white",
+                on_click=go_home,
+                left=12,
+                top=0,
             ),
-            header,  # oberste Ebene
-        ],
-    )
+            ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=15,
+                controls=[
+                    ft.Text(
+                        "SPLIT HAPPENS",
+                        color="white",
+                        size=28,
+                        weight=ft.FontWeight.W_500,
+                    ),
+                    ft.Icon(
+                        name=ft.Icons.PUBLIC,
+                        size=90,
+                        color="white",
+                    ),
+                    ft.Text(
+                        "Groupname",
+                        color="white",
+                        size=20,
+                    ),
+                    actions_row,
+                ],
+            ),
+        ]
+    ),
+)
 
+    content = ft.Container(
+    expand=True,
+    padding=ft.padding.only(top=30, left=20, right=20),
+    alignment=ft.alignment.top_center,
+    border_radius=ft.border_radius.only(
+        top_left=80,
+        top_right=80,
+    ),
+    content=ft.Text(
+            ft.Text("Nothing to see here yet :)"), # Implement function to add expenses
+    size=16,
+    color=DARK,
+    ),
+)
+    
+    layout = ft.Column(
+    expand=True,
+    spacing=0,
+    controls=[
+        header,
+        content,
+    ],
+)
+    
     return ft.View(
         route="/individualExpense",
         padding=0,

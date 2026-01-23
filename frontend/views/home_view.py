@@ -12,6 +12,9 @@ def HomeView(page: ft.Page):
     def go_home2(e):
         page.go("/home2")
 
+    def go_createGroup(e):
+        page.go("/createGroup")
+
     stats_box = ft.Container(
         bgcolor=BG,
         padding=20,
@@ -121,5 +124,13 @@ def HomeView(page: ft.Page):
         route="/home",
         padding=0,
         bgcolor=BG,
+        floating_action_button=ft.FloatingActionButton(
+            icon=ft.Icons.ADD,
+            bgcolor=DARK,
+            shape=ft.StadiumBorder(),
+            content=ft.Icon(ft.Icons.ADD, color="white"),
+            tooltip="Create new group",
+            on_click=go_createGroup,
+        ),
         controls=[layout],
     )
