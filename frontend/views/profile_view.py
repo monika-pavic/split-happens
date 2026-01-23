@@ -6,9 +6,18 @@ DARK = "#004647"
 BG = "#EAFFFD"
 
 def ProfileView(page: ft.Page):
-    def update_name_db(new_val): print(f"DB Update Name: {new_val}")  # !! Connect to backend here
-    def update_email_db(new_val): print(f"DB Update Email: {new_val}")
-    def go_home(e): page.go("/home")
+
+    def update_name_db(new_val): 
+        print(f"DB Update Name: {new_val}")  # !! Connect to backend here
+    
+    def update_email_db(new_val): 
+        print(f"DB Update Email: {new_val}")
+    
+    def go_home(e): 
+        page.go("/home")
+
+    def go_start(e):
+         page.go("/start")
 
     name_field = EditableField("Username", "Username", DARK, update_name_db)
     email_field = EditableField("Email", "email@example.com", DARK, update_email_db)
@@ -17,21 +26,39 @@ def ProfileView(page: ft.Page):
         bgcolor=SEA,
         padding=ft.padding.only(top=50, bottom=50),
         border_radius=ft.border_radius.only(bottom_left=90, bottom_right=90),
-        content=ft.Column(
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            controls=[
-                ft.Text("SPLIT HAPPENS", color="white", size=28, weight=ft.FontWeight.W_500),
-                ft.IconButton(
-                    icon=ft.Icons.ACCOUNT_CIRCLE,
-                    icon_size=80,
-                    bgcolor="white",
-                    style=ft.ButtonStyle(color={"": DARK}),
-                ),
-                name_field,
-                email_field,
-            ],
-        ),
-    )
+    content=ft.Stack(
+        controls=[
+            ft.IconButton(
+                icon=ft.Icons.ARROW_BACK,
+                icon_color="white",
+                on_click=go_home,
+                left=10,
+                top=0,
+            ),
+            
+            ft.Row(
+                alignment=ft.MainAxisAlignment.CENTER,
+                controls=[
+                    ft.Column(
+                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=10,
+                        controls=[
+                            ft.Text("SPLIT HAPPENS", color="white", size=28, weight=ft.FontWeight.W_500),
+                            ft.IconButton(
+                                icon=ft.Icons.ACCOUNT_CIRCLE,
+                                icon_size=80,
+                                bgcolor="white",
+                                style=ft.ButtonStyle(color={"": DARK}),
+                            ),
+                            name_field,
+                            email_field,
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    ),
+)
 
     box = ft.Container(
         alignment=ft.alignment.center,
@@ -48,7 +75,7 @@ def ProfileView(page: ft.Page):
                 ft.ElevatedButton("Change Username", color=DARK, width=250, on_click=name_field.edit),
                 ft.ElevatedButton("Change E-Mail", color=DARK, width=250, on_click=email_field.edit),
                 ft.ElevatedButton("Change Password", color=DARK, width=250),
-                ft.ElevatedButton("Back to home", color=DARK, width=250, on_click=go_home),
+                ft.ElevatedButton("Log out", color=DARK, width=250, on_click=go_start),
             ],
         ),
     )
