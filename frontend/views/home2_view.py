@@ -24,14 +24,14 @@ def Home2View(page: ft.Page):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("1500€", color=DARK, size=24, weight="bold"),
+                        ft.Text("300€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("750€", color=DARK, size=24, weight="bold"),
+                        ft.Text("500€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
             ]

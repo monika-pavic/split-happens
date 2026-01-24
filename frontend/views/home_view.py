@@ -15,6 +15,9 @@ def HomeView(page: ft.Page):
     def go_createGroup(e):
         page.go("/createGroup")
 
+    def go_group_expense(e):
+        page.go("/groupExpense")
+
     stats_box = ft.Container(
         bgcolor=BG,
         padding=20,
@@ -27,14 +30,14 @@ def HomeView(page: ft.Page):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("1500€", color=DARK, size=24, weight="bold"),
+                        ft.Text("300€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("750€", color=DARK, size=24, weight="bold"),
+                        ft.Text("500€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
             ]
@@ -82,12 +85,8 @@ def HomeView(page: ft.Page):
         expand=True,
         bgcolor=BG,
         padding=ft.padding.only(top=30, left=60, right=60),
-        border_radius=ft.border_radius.only(
-            top_left=0,
-            top_right=0,
-        ),
         content=ft.Column(
-            spacing=8,
+            spacing=14,
             controls=[
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -101,11 +100,67 @@ def HomeView(page: ft.Page):
                         ft.TextButton(
                             "INDIVIDUAL EXPENSE",
                             on_click=go_home2,
-                            style=ft.ButtonStyle(color={"":DARK},
-                            text_style=ft.TextStyle(size=16, weight=ft.FontWeight.W_500),
+                            style=ft.ButtonStyle(
+                                color={"":DARK},
+                                text_style=ft.TextStyle(size=16, weight=ft.FontWeight.W_500),
                             ),
                         ),
                     ],
+                ),
+
+                #hardcode
+                ft.Container(
+                    bgcolor="white",
+                    border_radius=16,
+                    padding=ft.padding.symmetric(horizontal=16, vertical=14),
+                    border=ft.border.all(1, "#E6F2F1"),
+                    on_click=go_group_expense,
+                    content=ft.Row(
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        controls=[
+                            ft.Row(
+                                spacing=14,
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                controls=[
+                                    ft.Container(
+                                        width=52,
+                                        height=52,
+                                        border_radius=26,
+                                        border=ft.border.all(3, SEA),
+                                        alignment=ft.alignment.center,
+                                        content=ft.Icon(
+                                            ft.Icons.PUBLIC,
+                                            size=28,
+                                            color=DARK,
+                                        ),
+                                    ),
+                                    ft.Column(
+                                        spacing=4,
+                                        controls=[
+                                            ft.Text(
+                                                "Brot Bres",
+                                                color="#4E4E4E",
+                                                size=16,
+                                                weight=ft.FontWeight.W_700,
+                                            ),
+                                            ft.Text(
+                                                "You owe Poli",
+                                                color="#7A8B8B",
+                                                size=12,
+                                            ),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                            ft.Text(
+                                "500€",
+                                color="#4E4E4E",
+                                size=26,
+                                weight=ft.FontWeight.W_700,
+                            ),
+                        ],
+                    ),
                 ),
             ],
         ),
