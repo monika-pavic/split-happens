@@ -1,15 +1,22 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 
-
 BG = "#E7FFFD"
 DARK = "#004647"
 TEXTFIELD = "#ECECEC"
+SEA = "#3BBDB3"
+
 
 def RegisterView(page: ft.Page):
+
+   
     def go_login(e):
         page.go("/login")
 
+    def go_home(e):
+        page.go("/home")
+
+   
     header = ft.Container(
         width=float("inf"),
         height=240,
@@ -23,8 +30,17 @@ def RegisterView(page: ft.Page):
                     spacing=12,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
-                        ft.Container(width=56, height=56, content=ShowLogo(width=40, height=40)),
-                        ft.Text("SPLIT HAPPENS", color="white", size=16, weight=ft.FontWeight.W_600),
+                        ft.Container(
+                            width=56,
+                            height=56,
+                            content=ShowLogo(width=40, height=40),
+                        ),
+                        ft.Text(
+                            "SPLIT HAPPENS",
+                            color="white",
+                            size=16,
+                            weight=ft.FontWeight.W_600,
+                        ),
                     ],
                 ),
                 ft.Row(
@@ -35,25 +51,66 @@ def RegisterView(page: ft.Page):
                             on_click=go_login,
                             style=ft.ButtonStyle(
                                 color={"": "#9F9F9F"},
-                                text_style=ft.TextStyle(size=14, weight=ft.FontWeight.W_600),
-                                padding={"": ft.padding.symmetric(horizontal=6, vertical=2)},
+                                text_style=ft.TextStyle(
+                                    size=14,
+                                    weight=ft.FontWeight.W_600,
+                                ),
+                                padding={
+                                    "": ft.padding.symmetric(
+                                        horizontal=6, vertical=2
+                                    )
+                                },
                             ),
                         ),
-                        ft.Text("SIGN UP", color="white", size=18, weight=ft.FontWeight.W_700),
+                        ft.Text(
+                            "SIGN UP",
+                            color="white",
+                            size=18,
+                            weight=ft.FontWeight.W_700,
+                        ),
                     ],
                 ),
             ],
         ),
     )
+    name_tf = ft.TextField(
+        bgcolor=TEXTFIELD,
+        border=ft.InputBorder.NONE,
+        height=44,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+    )
+
+    firstname_tf = ft.TextField(
+        bgcolor=TEXTFIELD,
+        border=ft.InputBorder.NONE,
+        height=44,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+    )
+
+    username_tf = ft.TextField(
+        bgcolor=TEXTFIELD,
+        border=ft.InputBorder.NONE,
+        height=44,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+    )
+
+    email_tf = ft.TextField(
+        bgcolor=TEXTFIELD,
+        border=ft.InputBorder.NONE,
+        height=44,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+    )
+
     password_tf = ft.TextField(
         bgcolor=TEXTFIELD,
         border=ft.InputBorder.NONE,
         height=44,
         password=True,
-        can_reveal_password=False, 
+        can_reveal_password=False,
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
         expand=True,
     )
+
     def toggle_password(e):
         password_tf.password = not password_tf.password
         e.control.text = "Hide" if not password_tf.password else "Show"
@@ -66,6 +123,7 @@ def RegisterView(page: ft.Page):
             padding={"": ft.padding.symmetric(horizontal=8, vertical=0)},
         ),
     )
+
     box = ft.Container(
         width=340,
         bgcolor="white",
@@ -75,46 +133,49 @@ def RegisterView(page: ft.Page):
             spacing=10,
             tight=True,
             controls=[
-                ft.Text("Name", size=12, color="#000000"),
-                ft.TextField(
-                    bgcolor=TEXTFIELD,
-                    border=ft.InputBorder.NONE,
-                    height=44,
-                    content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
-                ),
-                ft.Text("Firstname", size=12, color="#000000"),
-                ft.TextField(
-                    bgcolor=TEXTFIELD,
-                    border=ft.InputBorder.NONE,
-                    height=44,
-                    content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
-                ),
-                ft.Text("Username", size=12, color="#000000"),
-                ft.TextField(
-                    bgcolor=TEXTFIELD,
-                    border=ft.InputBorder.NONE,
-                    height=44,
-                    content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
-                ),
-                ft.Text("Email Adress", size=12, color="#000000"),
-                ft.TextField(
-                    bgcolor=TEXTFIELD,
-                    border=ft.InputBorder.NONE,
-                    height=44,
-                    content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
-                ),
-                ft.Text("Password", size=12, color="#000000"),
+                ft.Text("Name", size=12),
+                name_tf,
+                ft.Text("Firstname", size=12),
+                firstname_tf,
+                ft.Text("Username", size=12),
+                username_tf,
+                ft.Text("Email Address", size=12),
+                email_tf,
+                ft.Text("Password", size=12),
                 ft.Row(
                     spacing=8,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        password_tf,
-                        show_btn,
-                    ],
+                    controls=[password_tf, show_btn],
                 ),
             ],
         ),
     )
+
+    done_button_bar = ft.Container(
+        left=0,
+        right=0,
+        bottom=40,
+        height=90,
+        alignment=ft.alignment.center,
+        content=ft.Container(
+            height=48,
+            width=220,
+            bgcolor=SEA,
+            border_radius=6,
+            content=ft.TextButton(
+                "Done",
+                on_click=go_home,
+                style=ft.ButtonStyle(
+                    color={"": "white"},
+                    text_style=ft.TextStyle(
+                        size=14,
+                        weight=ft.FontWeight.W_500,
+                    ),
+                ),
+            ),
+        ),
+    )
+
     body = ft.Container(
         expand=True,
         bgcolor=BG,
@@ -122,6 +183,7 @@ def RegisterView(page: ft.Page):
             expand=True,
             controls=[
                 header,
+
                 ft.Container(
                     margin=ft.margin.only(top=140),
                     content=ft.Row(
@@ -129,9 +191,12 @@ def RegisterView(page: ft.Page):
                         controls=[box],
                     ),
                 ),
+
+                done_button_bar,
             ],
         ),
     )
+
     return ft.View(
         route="/register",
         padding=0,

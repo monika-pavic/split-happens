@@ -1,14 +1,20 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 
-
 BG = "#E7FFFD"
 DARK = "#004647"
 TEXTFIELD = "#ECECEC"
+SEA = "#3BBDB3"
+
 
 def LoginView(page: ft.Page):
+
+    
     def go_register(e):
         page.go("/register")
+
+    def go_home(e):
+        page.go("/home")
 
     header = ft.Container(
         width=float("inf"),
@@ -45,15 +51,24 @@ def LoginView(page: ft.Page):
             ],
         ),
     )
+
+    email_tf = ft.TextField(
+        bgcolor=TEXTFIELD,
+        border=ft.InputBorder.NONE,
+        height=44,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+    )
+
     password_tf = ft.TextField(
         bgcolor=TEXTFIELD,
         border=ft.InputBorder.NONE,
         height=44,
-        password=True, 
+        password=True,
         can_reveal_password=False,
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
         expand=True,
     )
+
     def toggle_password(e):
         password_tf.password = not password_tf.password
         e.control.text = "Hide" if not password_tf.password else "Show"
@@ -66,6 +81,7 @@ def LoginView(page: ft.Page):
             padding={"": ft.padding.symmetric(horizontal=8, vertical=0)},
         ),
     )
+
     box = ft.Container(
         width=340,
         bgcolor="white",
@@ -76,24 +92,40 @@ def LoginView(page: ft.Page):
             tight=True,
             controls=[
                 ft.Text("Email Address", size=12, color="#000000"),
-                ft.TextField(
-                    bgcolor=TEXTFIELD,
-                    border=ft.InputBorder.NONE,
-                    height=44,
-                    content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
-                ),
+                email_tf,
                 ft.Text("Password", size=12, color="#000000"),
                 ft.Row(
                     spacing=8,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        password_tf,
-                        show_btn,
-                    ],
+                    controls=[password_tf, show_btn],
                 ),
             ],
         ),
     )
+
+    done_button_bar = ft.Container(
+        left=0,
+        right=0,
+        bottom=40,            
+        height=90,           
+        alignment=ft.alignment.center,
+        content=ft.Container(
+            height=48,
+            width=220,
+            bgcolor=SEA,
+            border_radius=6,
+            content=ft.TextButton(
+                "Done",
+                on_click=go_home,
+                style=ft.ButtonStyle(
+                    color={"": "white"},
+                    text_style=ft.TextStyle(size=14, weight=ft.FontWeight.W_500),
+                ),
+            ),
+        ),
+    )
+
+   
     body = ft.Container(
         expand=True,
         bgcolor=BG,
@@ -101,6 +133,7 @@ def LoginView(page: ft.Page):
             expand=True,
             controls=[
                 header,
+
                 ft.Container(
                     margin=ft.margin.only(top=140),
                     content=ft.Row(
@@ -108,9 +141,11 @@ def LoginView(page: ft.Page):
                         controls=[box],
                     ),
                 ),
+                done_button_bar,
             ],
         ),
     )
+
     return ft.View(
         route="/login",
         padding=0,
