@@ -15,7 +15,7 @@ def addExpenseView(page: ft.Page):
     page.bgcolor = BG
 
     def go_home(e):
-        page.go("/home") 
+        page.go("/groupExpense") 
     
     content_width = min(page.width - 60, 420) if page.width else 420
     content_width = max(280, content_width)
