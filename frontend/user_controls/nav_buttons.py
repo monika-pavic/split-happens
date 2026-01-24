@@ -29,39 +29,37 @@ def BackButtons(page: ft.Page):
         controls=[ft.FilledButton(text="Back", on_click=go_start, bgcolor="#3BBDB3")]
     )
 
-# # only for testing purposes while creating new views
-def TestButton(page: ft.Page):
+# # # only for testing purposes while creating new views
+# def TestButton(page: ft.Page):
 
-    def go_home(e):
-        page.go("/home")
+#     def go_home(e):
+#         page.go("/home")
 
-    return ft.Column(
-        controls=[ft.FilledButton(text="Go to home", on_click=go_home, bgcolor="#DE7A22")]
-    )
-def TestButton1(page: ft.Page):
+#     return ft.Column(
+#         controls=[ft.FilledButton(text="Go to home", on_click=go_home, bgcolor="#DE7A22")]
+#     )
+# def TestButton2(page: ft.Page):
 
-    def go_home1(e):
-        page.go("/settleUp1")
+#      def go_groupExpense(e):
+#         page.go("/groupExpense")
     
-    return ft.Column(
-        controls=[ft.FilledButton(text="Go to settle up screen", on_click=go_home1)]
-    )
+#      return ft.Column(
+#         controls=[ft.FilledButton(text="Go to GroupExpense screen", on_click=go_groupExpense)]
+#     )
+# def TestButton3(page: ft.Page):
 
-def TestButton2(page: ft.Page):
-
-     def go_groupExpense(e):
-        page.go("/groupExpense")
+#      def go_addExpense(e):
+#         page.go("/addExpense")
     
-     return ft.Column(
-        controls=[ft.FilledButton(text="Go to GroupExpense screen", on_click=go_groupExpense)]
-    )
-def TestButton3(page: ft.Page):
+#      return ft.Column(
+#         controls=[ft.FilledButton(text="Add an expense", on_click=go_addExpense)]
+#     )
+# def settleUpWho(page: ft.Page):
 
-     def go_addExpense(e):
-        page.go("/addExpense")
+#     def go_home3(e):
+#         page.go("/settleUpWho")
     
-     return ft.Column(
-        controls=[ft.FilledButton(text="Add an expense", on_click=go_addExpense)]
-    )
-
+#     return ft.Column(
+#         controls=[ft.FilledButton(text="Go to settle up screen", on_click=go_home3)]
+#     )
  
