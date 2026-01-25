@@ -35,7 +35,7 @@ def HomeView(page: ft.Page):
             "amount": 40.00,
         },
         {
-            "icon": ft.Icons.FOOD_BANK,
+            "icon": ft.Icons.BEACH_ACCESS,
             "name": "Ab in den Süden",
             "subtitle": "-",
             "amount": 0.0,

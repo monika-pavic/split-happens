@@ -34,12 +34,12 @@ def HomeView(page: ft.Page):
             "subtitle": "You owe Johannes",
             "amount": 40.00,
         },
-       {
-            "icon": ft.Icons.BEACH_ACCESS,
-            "name": "Ab in den Süden",
-            "subtitle": "-",
-            "amount": 0.0,
-        },
+    #    {
+    #         "icon": ft.Icons.BEACH_ACCESS,
+    #         "name": "Ab in den Süden",
+    #         "subtitle": "-",
+    #         "amount": 0.0,
+    #     },
     ]
 
     def group_card(group: dict):
