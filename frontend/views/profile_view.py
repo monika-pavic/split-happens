@@ -7,20 +7,36 @@ BG = "#EAFFFD"
 
 def ProfileView(page: ft.Page):
 
-    def update_name_db(new_val): 
-        print(f"DB Update Name: {new_val}")  # !! Connect to backend here
-    
-    def update_email_db(new_val): 
-        print(f"DB Update Email: {new_val}")
+    def update_name_db(new_val):
+        page.session.set("username", new_val)
+        print(f"Username updated to: {new_val}")
+
+    def update_email_db(new_val):
+        page.session.set("email", new_val)
+        print(f"Email updated to: {new_val}")
+
     
     def go_home(e): 
+        page.update()
         page.go("/home")
 
     def go_start(e):
          page.go("/start")
 
-    name_field = EditableField("Username", "Username", DARK, update_name_db)
-    email_field = EditableField("Email", "email@example.com", DARK, update_email_db)
+    name_field = EditableField(
+        "Username",
+        page.session.get("username"),
+        DARK,
+        update_name_db
+)
+
+    email_field = EditableField(
+        "Email",
+        page.session.get("email"),
+        DARK,
+        update_email_db
+)
+
 
     header = ft.Container(
         bgcolor=SEA,

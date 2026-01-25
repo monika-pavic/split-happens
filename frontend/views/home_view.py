@@ -18,6 +18,14 @@ def HomeView(page: ft.Page):
     def go_group_expense(e):
         page.go("/groupExpense")
 
+    username_text = ft.Text(
+    page.session.get("username"),
+    color="white",
+    size=20,
+    weight=ft.FontWeight.W_400,
+)
+
+
     stats_box = ft.Container(
         bgcolor=BG,
         padding=20,
@@ -70,12 +78,7 @@ def HomeView(page: ft.Page):
                     tooltip="View and edit Profile",
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
-                ft.Text(
-                    "Maya",
-                    color="white",
-                    size=20,
-                    weight=ft.FontWeight.W_400,
-                ),
+                username_text,
                 stats_box,
             ],
         ),
