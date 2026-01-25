@@ -4,11 +4,12 @@ DARK = "#004647"
 SEA = "#3BBDB3"
 BG = "#EAFFFD"
 
+
 def HomeView(page: ft.Page):
 
     def go_profile(e):
         page.go("/profile")
-    
+
     def go_home2(e):
         page.go("/home2")
 
@@ -19,12 +20,88 @@ def HomeView(page: ft.Page):
         page.go("/groupExpense")
 
     username_text = ft.Text(
-    page.session.get("username"),
-    color="white",
-    size=20,
-    weight=ft.FontWeight.W_400,
-)
+        page.session.get("username"),
+        color="white",
+        size=20,
+        weight=ft.FontWeight.W_400,
+    )
 
+# hardcoded data for presentation
+    groups = [
+        {
+            "icon": ft.Icons.PUBLIC,
+            "name": "Brot Bres",
+            "subtitle": "You owe Johannes",
+            "amount": 40.00,
+        },
+       {
+            "icon": ft.Icons.BEACH_ACCESS,
+            "name": "Ab in den Süden",
+            "subtitle": "-",
+            "amount": 0.0,
+        },
+    ]
+
+    def group_card(group: dict):
+        return ft.Container(
+            bgcolor="white",
+            border_radius=16,
+            padding=ft.padding.symmetric(horizontal=16, vertical=14),
+            border=ft.border.all(1, "#E6F2F1"),
+            on_click=go_group_expense,
+            content=ft.Row(
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
+                    ft.Row(
+                        spacing=14,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        controls=[
+                            ft.Container(
+                                width=52,
+                                height=52,
+                                border_radius=26,
+                                border=ft.border.all(3, SEA),
+                                alignment=ft.alignment.center,
+                                content=ft.Icon(
+                                    group["icon"],
+                                    size=28,
+                                    color=DARK,
+                                ),
+                            ),
+                            ft.Column(
+                                spacing=4,
+                                controls=[
+                                    ft.Text(
+                                        group["name"],
+                                        color="#4E4E4E",
+                                        size=16,
+                                        weight=ft.FontWeight.W_700,
+                                    ),
+                                    ft.Text(
+                                        group["subtitle"],
+                                        color="#7A8B8B",
+                                        size=12,
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                    ft.Text(
+                        f"{abs(group['amount']):.2f}€",
+                        color="#4E4E4E",
+                        size=26,
+                        weight=ft.FontWeight.W_700,
+                    ),
+                ],
+            ),
+        )
+
+    # groups list
+    groups_list = ft.Column(
+        spacing=14,
+        controls=[group_card(g) for g in groups],
+    )
 
     stats_box = ft.Container(
         bgcolor=BG,
@@ -56,7 +133,7 @@ def HomeView(page: ft.Page):
         bgcolor=SEA,
         padding=ft.padding.only(top=40, bottom=25),
         alignment=ft.alignment.top_center,
-        border_radius=ft.border_radius.only(   
+        border_radius=ft.border_radius.only(
             bottom_left=80,
             bottom_right=80,
         ),
@@ -104,67 +181,16 @@ def HomeView(page: ft.Page):
                             "INDIVIDUAL EXPENSE",
                             on_click=go_home2,
                             style=ft.ButtonStyle(
-                                color={"":DARK},
-                                text_style=ft.TextStyle(size=16, weight=ft.FontWeight.W_500),
+                                color={"": DARK},
+                                text_style=ft.TextStyle(
+                                    size=16,
+                                    weight=ft.FontWeight.W_500,
+                                ),
                             ),
                         ),
                     ],
                 ),
-
-                #hardcode
-                ft.Container(
-                    bgcolor="white",
-                    border_radius=16,
-                    padding=ft.padding.symmetric(horizontal=16, vertical=14),
-                    border=ft.border.all(1, "#E6F2F1"),
-                    on_click=go_group_expense,
-                    content=ft.Row(
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                        controls=[
-                            ft.Row(
-                                spacing=14,
-                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                                controls=[
-                                    ft.Container(
-                                        width=52,
-                                        height=52,
-                                        border_radius=26,
-                                        border=ft.border.all(3, SEA),
-                                        alignment=ft.alignment.center,
-                                        content=ft.Icon(
-                                            ft.Icons.PUBLIC,
-                                            size=28,
-                                            color=DARK,
-                                        ),
-                                    ),
-                                    ft.Column(
-                                        spacing=4,
-                                        controls=[
-                                            ft.Text(
-                                                "Brot Bres",
-                                                color="#4E4E4E",
-                                                size=16,
-                                                weight=ft.FontWeight.W_700,
-                                            ),
-                                            ft.Text(
-                                                "You owe Johannes",
-                                                color="#7A8B8B",
-                                                size=12,
-                                            ),
-                                        ],
-                                    ),
-                                ],
-                            ),
-                            ft.Text(
-                                "40.00€",
-                                color="#4E4E4E",
-                                size=26,
-                                weight=ft.FontWeight.W_700,
-                            ),
-                        ],
-                    ),
-                ),
+                groups_list,
             ],
         ),
     )
