@@ -29,7 +29,7 @@ def addExpenseView(page: ft.Page):
             bgcolor=TEXTFIELD,
             border_radius=6,
             border_color="transparent",
-            width=content_width - 140,  
+            width=content_width - 140,
             height=40,
             text_size=13,
             content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
@@ -71,6 +71,74 @@ def addExpenseView(page: ft.Page):
         text_size=13,
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
     )
+
+    categories = [
+        ("food", "Food & Drinks", ft.Icons.RESTAURANT),
+        ("groceries", "Groceries", ft.Icons.SHOPPING_CART),
+        ("transport", "Transport", ft.Icons.DIRECTIONS_CAR),
+        ("travel", "Travel", ft.Icons.HOTEL),
+        ("activities", "Activities", ft.Icons.LOCAL_ACTIVITY),
+        ("shopping", "Shopping", ft.Icons.SHOPPING_BAG),
+        ("bills", "Bills", ft.Icons.RECEIPT_LONG),
+        ("other", "Other", ft.Icons.MORE_HORIZ),
+    ]
+
+    icon_by_key = {k: ic for (k, _, ic) in categories}
+
+    selected_cat_icon = ft.Icon(icon_by_key["food"], size=18, color=DARK)
+
+    def on_category_change(e: ft.ControlEvent):
+        selected_cat_icon.name = icon_by_key.get(e.control.value, ft.Icons.MORE_HORIZ)
+        page.update()
+
+    
+    category_dropdown = ft.Dropdown(
+        value="food",
+        width=content_width - 44,   
+        border_radius=6,
+        border_color="transparent",
+        filled=True,
+        bgcolor=TEXTFIELD,
+        text_size=13,
+        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+        options=[
+            ft.dropdown.Option(
+                key=k,
+                text=label,  
+                content=ft.Row(
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.Icon(ic, size=18, color=DARK),
+                        ft.Text(label, size=13, color=DARK),
+                    ],
+                ),
+            )
+            for (k, label, ic) in categories
+        ],
+        on_change=on_category_change,
+    )
+
+    category_row = ft.Row(
+        spacing=10,
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        controls=[
+            ft.Container(
+                width=34,
+                height=34,
+                alignment=ft.alignment.center,
+                bgcolor=TEXTFIELD,
+                border_radius=6,
+                content=selected_cat_icon,
+            ),
+            ft.Container(
+                height=44,  
+                alignment=ft.alignment.center_left,
+                content=category_dropdown,
+            ),
+        ],
+    )
+  
 
     date_field = ft.TextField(
         value="Today",
@@ -174,6 +242,16 @@ def addExpenseView(page: ft.Page):
                                 ),
 
                                 expense_name,
+
+                                # NEU: Kategorie-Auswahl
+                                ft.Column(
+                                    spacing=6,
+                                    controls=[
+                                        ft.Text("Category", size=12, color=DARK),
+                                        category_row,
+                                    ],
+                                ),
+
                                 date_field,
                                 amount_row,
 
