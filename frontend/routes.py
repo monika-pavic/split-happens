@@ -11,6 +11,7 @@ from views.IndividualExpense_view import IndividualExpenseView
 from views.CreateGroup_view import CreateGroupView
 from views.SettleUpScreen3 import SettleUpWho
 from views.FGrupExpense_view import FGroupExpenseView
+from views.Fhome_view import FHomeView
 
 from views.AddExpense_view import addExpenseView
 ROUTES = {
@@ -27,5 +28,6 @@ ROUTES = {
     "/addExpense": addExpenseView,
     "/createGroup": CreateGroupView,
     "/settleUpWho" : SettleUpWho,
-    "/fake1":FGroupExpenseView
+    "/fake1":FGroupExpenseView,
+    "/fake2":FHomeView
 }

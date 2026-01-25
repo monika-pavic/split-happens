@@ -13,7 +13,7 @@ def FGroupExpenseView(page: ft.Page):
     group_name = "Ab in den Süden"
 
     def go_home(e):
-        page.go("/home")
+        page.go("/fake2")
 
     # def go_settleUp1(e):
     #     page.go("/settleUpWho")

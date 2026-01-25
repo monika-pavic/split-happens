@@ -5,7 +5,7 @@ SEA = "#3BBDB3"
 BG = "#EAFFFD"
 
 
-def HomeView(page: ft.Page):
+def FHomeView(page: ft.Page):
 
     def go_profile(e):
         page.go("/profile")
@@ -179,7 +179,7 @@ def HomeView(page: ft.Page):
                         ),
                         ft.TextButton(
                             "INDIVIDUAL EXPENSE",
-                            on_click=go_home2,
+                            #on_click=go_home2,
                             style=ft.ButtonStyle(
                                 color={"": DARK},
                                 text_style=ft.TextStyle(

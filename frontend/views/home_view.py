@@ -179,7 +179,7 @@ def HomeView(page: ft.Page):
                         ),
                         ft.TextButton(
                             "INDIVIDUAL EXPENSE",
-                            on_click=go_home2,
+                            #on_click=go_home2,
                             style=ft.ButtonStyle(
                                 color={"": DARK},
                                 text_style=ft.TextStyle(
