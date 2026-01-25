@@ -28,7 +28,7 @@ def CreateGroupView(page: ft.Page):
         page.go("/home")
 
     def go_group_expense():
-        page.go("/groupExpense")  
+        page.go("/fake1")  
 
     group_name_tf = ft.TextField(
         hint_text="Create Group",
