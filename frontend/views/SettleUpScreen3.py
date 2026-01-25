@@ -7,6 +7,7 @@ SEA = "#3BBDB3"
 ORANGE = "#DE7A22"
 TEXT = "#000000"
 CIRCLES = "#E6E6E6"
+SANDSTONE ="#F4CC70"
 
 def SettleUpWho(page: ft.Page):
 
@@ -117,20 +118,29 @@ def SettleUpWho(page: ft.Page):
                                 person_card(
                                     initial="S",
                                     initial_color=ORANGE,
-                                    name="Sonja Ebel",
+                                    name="Sonja",
                                     email="sonjaebel@gmail.com",
                                     status="You owe",
-                                    amount="500€",
+                                    amount="5.00€",
                                     amount_color=ORANGE,
                                 ),
                                 person_card(
                                     initial="M",
                                     initial_color=SEA,
-                                    name="Monika Pavic",
+                                    name="Monika",
                                     email="monikapavic@gmail.com",
-                                    status="Owes you",
-                                    amount="300€",
+                                    status="You owe",
+                                    amount="15.00€",
                                     amount_color=DARK,
+                                ),
+                                person_card(
+                                    initial="J",
+                                    initial_color=SANDSTONE,
+                                    name="Johannes",
+                                    email="johannes@gmail.com",
+                                    status="You owe",
+                                    amount="20.00€",
+                                    amount_color=SANDSTONE,
                                 ),
                             ],
                         ),

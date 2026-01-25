@@ -11,13 +11,12 @@ def GroupExpenseView(page: ft.Page):
 
 #hardcode präsi
     group_name = "Brot Bres"
-    members = ["Maya", "Poli", "Sonja", "Moni", "Johannes"]
 
     # Beispiel 
     expenses = [
-        {"icon": ft.Icons.DIRECTIONS_CAR, "title": "Car", "added_by": "Johannes", "date": "November 3, 2019", "amount": 18.50},
-        {"icon": ft.Icons.RESTAURANT, "title": "Food", "added_by": "Maya", "date": "November 3, 2019", "amount": 9.20},
-        {"icon": ft.Icons.RESTAURANT, "title": "Food", "added_by": "Sonja", "date": "November 4, 2019", "amount": 7.30},
+        {"icon": ft.Icons.DIRECTIONS_CAR, "title": "Tank", "added_by": "Johannes", "date": "24.01.2026", "amount": 20.00},
+        {"icon": ft.Icons.RESTAURANT, "title": "15 mit Reis", "added_by": "Moni", "date": "01.01.2026", "amount": 15.00},
+        {"icon": ft.Icons.RESTAURANT, "title": "Sushi Date", "added_by": "Sonja", "date": "14.12.2025", "amount": 5.00},
     ]
 
     def euro(x: float) -> str:

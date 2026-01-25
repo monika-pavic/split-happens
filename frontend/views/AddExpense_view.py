@@ -22,7 +22,7 @@ def addExpenseView(page: ft.Page):
 
    
     members_field = ft.TextField(
-        value="Sonja, Johanni, Poli und Monika ",
+        value="",
         bgcolor=TEXTFIELD,
         border_radius=6,
         border_color="transparent",

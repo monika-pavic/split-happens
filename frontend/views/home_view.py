@@ -30,14 +30,14 @@ def HomeView(page: ft.Page):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("300€", color=DARK, size=24, weight="bold"),
+                        ft.Text("0.00€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("500€", color=DARK, size=24, weight="bold"),
+                        ft.Text("40.00€", color=DARK, size=24, weight="bold"),
                     ]
                 ),
             ]
@@ -71,7 +71,7 @@ def HomeView(page: ft.Page):
                     style=ft.ButtonStyle(color={"": DARK}),
                 ),
                 ft.Text(
-                    "Username",
+                    "Maya",
                     color="white",
                     size=20,
                     weight=ft.FontWeight.W_400,
@@ -145,7 +145,7 @@ def HomeView(page: ft.Page):
                                                 weight=ft.FontWeight.W_700,
                                             ),
                                             ft.Text(
-                                                "You owe Poli",
+                                                "You owe Johannes",
                                                 color="#7A8B8B",
                                                 size=12,
                                             ),
@@ -154,7 +154,7 @@ def HomeView(page: ft.Page):
                                 ],
                             ),
                             ft.Text(
-                                "500€",
+                                "40.00€",
                                 color="#4E4E4E",
                                 size=26,
                                 weight=ft.FontWeight.W_700,

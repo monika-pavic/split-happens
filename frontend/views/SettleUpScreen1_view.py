@@ -53,9 +53,9 @@ def SettleUp1View(page: ft.Page):
                         content=ft.Row(
                             alignment=ft.MainAxisAlignment.CENTER,
                             controls=[
-                                ft.Text("You owe Sonja Ebel ", size=14, color=TEXT),
+                                ft.Text("You owe Sonja", size=14, color=TEXT),
                                 ft.Text(
-                                    "500€",
+                                    "5.00€",
                                     size=14,
                                     color=ORANGE,
                                     weight=ft.FontWeight.W_700,
