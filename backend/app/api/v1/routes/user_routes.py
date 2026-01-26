@@ -1,14 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from core.settings import get_config
 from models.user_model import UserCreate, UserUpdate
 from db.session import get_db_session
+from jose import jwt
 from models import UserResponse
 from services import UserService
 from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToGetUsersException
+from auth.jwt_bearer import validate_jwt_user
+from fastapi.security import OAuth2PasswordBearer
+from auth.jwt_handler import decode_token
 
-
-
-router = APIRouter(prefix="/users", tags=["users"])
+cfg = get_config()
+router = APIRouter(prefix="/users")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{cfg.API_VERSION_PATH}/auth/login")
 
 @router.get("/", response_model=list[UserResponse])
 def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
@@ -26,6 +31,14 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
         raise HTTPException(status_code=404, detail="No users found")
 
     return users
+
+@router.get("/me", response_model=UserResponse)
+def get_user_me(user_id = Depends(validate_jwt_user), db: Session = Depends(get_db_session)):
+    service = UserService(db)
+    try:
+        return service.get_user_by_id(user_id)
+    except UserNotFoundException:
+        raise HTTPException(status_code=404, detail="User not found")
 
 
 @router.get("/{user_id}", response_model=UserResponse)
@@ -48,8 +61,6 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to create user")
 
-    except FailedToGetUsersException as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 @router.patch("/{user_id}", response_model=UserResponse)
 def update_user(
@@ -67,8 +78,6 @@ def update_user(
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to update user")
 
-    except FailedToGetUsersException as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 

@@ -130,11 +130,10 @@ class GroupOperations:
         try:
             group = db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
             if not group:
-                return None
-
+                raise DatabaseOperationException(f"Group with id {group_id} not found")
             # nur Felder setzen, die nicht None sind
             if group_data.title is not None:
-                group.titel = group_data.titel
+                group.title = group_data.title
             if group_data.password is not None:
                 group.password = group_data.password
             if group_data.group_members is not None:

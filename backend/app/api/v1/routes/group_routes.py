@@ -69,7 +69,7 @@ def delete_group(group_id: int, db: Session = Depends(get_db_session)):
     service = GroupService(db)
 
     try:
-        service.delete_hroup(group_id)
+        service.delete_group(group_id)
 
     except GroupNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
