@@ -2,8 +2,9 @@ from __future__ import annotations
 from typing import Dict, List
 from typing import Iterable
 from models.transaction_model import Transaction_Calculation
+from db.schemas.transactions import Transaction
+from collections import defaultdict
 #from core.logger import get_logger
-
 #logger = get_logger(__name__)
 
 
@@ -19,20 +20,24 @@ def compute_balances(transactions) -> Dict[int, int]:
         if tx.amount is None:
             continue
 
-        payer_id = tx.user_id
-        tx_amount_cents = _to_cents(tx.amount)
+        amount_cents = _to_cents(tx.amount)
 
-        balances[payer_id] = balances.get(payer_id, 0) + tx_amount_cents
-
+        # Teilnehmer = Zahler + alle Schuldner
+        participants = {tx.user_id}
         for debit in (tx.debits or []):
-            if debit.amount is None:
-                continue
+            participants.add(debit.user_id)
 
-            uid = debit.user_id
-            debit_cents = _to_cents(debit.amount)
-            balances[uid] = balances.get(uid, 0) - debit_cents
+        share = amount_cents // len(participants)
+
+        # Eigenanteil für ALLE
+        for uid in participants:
+            balances[uid] = balances.get(uid, 0) - share
+
+        # Zahler bekommt Zahlung gutgeschrieben
+        balances[tx.user_id] += amount_cents
 
     return balances
+
 
 
 
@@ -64,9 +69,9 @@ def settle(balances: Dict[int, int], eps_cents: int = 0) -> List[dict]:
         debtors[i] = (debtor_id, debt)
         creditors[j] = (creditor_id, credit)
 
-        if debt <= eps_cents:
+        if debt == 0:
             i += 1
-        if credit <= eps_cents:
+        if credit == 0:
             j += 1
 
     return payments
@@ -74,11 +79,17 @@ class SettlementService:
     def __init__(self):
         pass
 
-    def calculate_settlements(self, transaction: Transaction_Calculation) -> List[dict]:
-        #logger.info("Settlement: calculate_settlements started (tx_count=%d)", len(transactions))
+    def calculate_settlements(self, transactions: Iterable[Transaction]) -> List[dict]:
+        balances = compute_balances(transactions)
+        payments_cents = settle(balances)
 
-        balances = compute_balances(transaction)
-        payments = settle(balances)
+        payments_euro: List[dict] = []
+        for p in payments_cents:
+            payments_euro.append({
+                "from": p["from"],
+                "to": p["to"],
+                "amount": round(p["amount_cents"] / 100, 2)
+            })
 
-        #logger.info("Settlement: finished (payments=%d)", len(payments))
-        return payments
+        return payments_euro
+    

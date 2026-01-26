@@ -13,6 +13,7 @@ class DebitService:
         self,
         transaction: Transaction_Calculation
     ) -> List[DebitCreate]:
+        print("🔥 DebitService.calculate_settlements CALLED")
 
         participants = transaction.transaction_participants
         total_amount = transaction.amount
@@ -30,16 +31,14 @@ class DebitService:
 
         for user_id in participants:
             if user_id == payer_id:
-                amount = total_amount - split_amount
-            else:
-                amount = -split_amount
+                continue
         
 
             debits.append(
                 DebitCreate(
                     transaction_id=transaction.transaction_id,
                     user_id=user_id,
-                    amount=amount
+                    amount=split_amount
                 )
             )
 

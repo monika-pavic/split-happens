@@ -6,6 +6,7 @@ from api.v1.routes.debit_routes import router as debit_router
 from api.v1.routes.user_routes import router as user_router
 from api.v1.routes.expense_routes import router as expense_router
 from api.v1.routes.transaction_routes import router as transaction_router
+from api.v1.routes.group_routes import router as group_router
 
 from sqlalchemy.orm import selectinload
 
@@ -32,6 +33,10 @@ app.include_router(
 app.include_router(
     prefix="/api/v1",
     router=expense_router,
+)
+app.include_router(
+    prefix="/api/v1",
+    router=group_router
 )
 
 if __name__ == "__main__":
