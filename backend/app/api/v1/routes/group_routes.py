@@ -5,8 +5,12 @@ from models import GroupBase, GroupResponse
 from models.group_model import GroupCreate ,GroupUpdate
 from services import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
+from services.settlement_service import invert_settlements
 
 router = APIRouter(prefix="/groups", tags=["groups"])
+
+from db.operations import TransactionOperations
+from services.settlement_service import SettlementService
 
 @router.get("/", response_model=list[GroupBase])
 def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
@@ -76,3 +80,15 @@ def delete_group(group_id: int, db: Session = Depends(get_db_session)):
 
     except DatabaseOperationException:
         raise HTTPException(status_code=500, detail="Failed to delete group")
+    
+@router.get("/{group_id}/settlement")
+def get_group_settlement(
+    group_id: int,
+    db: Session = Depends(get_db_session),
+):
+    transactions = TransactionOperations.get_transactions_for_group(db, group_id)
+
+    settlement_service = SettlementService()
+
+    payments = settlement_service.calculate_settlements(transactions)
+    return payments

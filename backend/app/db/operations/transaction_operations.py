@@ -2,8 +2,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from db.schemas.transactions import Transaction
 from db.schemas.groups import Group
-from models.transaction_model import TransactionCreate, TransactionUpdate
+from models.transaction_model import TransactionCreate, TransactionUpdate, TransactionResponse
 from exceptions import DatabaseOperationException 
+from sqlalchemy.orm import selectinload
 
 
 class TransactionOperations:
@@ -37,7 +38,8 @@ class TransactionOperations:
                 amount=transaction_data.amount,
                 date=transaction_data.date,
                 user_id=transaction_data.user_id,
-                category_id=transaction_data.category_id
+                category_id=transaction_data.category_id,
+                group_id=transaction_data.group_id
             )
 
             new_transaction.groups.append(group)
@@ -47,6 +49,7 @@ class TransactionOperations:
             db.refresh(new_transaction)
 
             return new_transaction
+
     
         except Exception as e:
             print("DB ERROR get_all_transactions:", repr(e))
@@ -129,3 +132,13 @@ class TransactionOperations:
         except Exception as e:
             db.rollback()
             raise DatabaseOperationException("Failed to delete transaction") from e
+
+    @staticmethod
+    def get_transactions_for_group(db: Session, group_id: int):
+        return (
+            db.query(Transaction)
+            .join(Transaction.groups)
+            .filter(Group.id == group_id)
+            .options(selectinload(Transaction.debits))
+            .all()
+        )

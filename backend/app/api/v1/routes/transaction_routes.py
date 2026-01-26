@@ -5,12 +5,17 @@ from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from services import TransactionService, DebitService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
 from models.transaction_model import Transaction_Calculation
+from services.settlement_service import SettlementService
 router = APIRouter(prefix="/transactions", tags=["transactions"])
+
+
+
 
 
 @router.get("/" , response_model=list[TransactionResponse])
 def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
-    service = TransactionService(db)
+    debit_service = DebitService(db)
+    service = TransactionService(db, debit_service)
     try: 
         transactions =service.get_all_transactions()
     except APIServiceException as e:
@@ -25,9 +30,11 @@ def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[Transact
 
 @router.get("/{transaction_id}", response_model=TransactionResponse)
 def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session)):
-    service = TransactionService(db)
+    debit_service = DebitService(db)
+    service = TransactionService(db, debit_service)
 
     transaction = service.get_transaction_by_id(transaction_id)
+
 
     if not transaction:
         raise HTTPException(status_code=404, detail="Transaction not found")
@@ -56,9 +63,10 @@ def update_transaction(
     transaction_data: TransactionUpdate,
     db: Session = Depends(get_db_session)
 ):
-    transaction = TransactionService(db)
+    debit_service = DebitService(db)
+    service = TransactionService(db, debit_service)
     try:
-        return transaction.update_transaction(transaction_id, transaction_data)
+        return service.update_transaction(transaction_id, transaction_data)
 
     except TransactionNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -75,7 +83,8 @@ def delete_transaction(
     transaction_id: int,
     db: Session = Depends(get_db_session)
 ):
-    service = TransactionService(db)
+    debit_service = DebitService(db)
+    service = TransactionService(db, debit_service)
 
     try:
         service.delete_transaction(transaction_id)
@@ -88,3 +97,5 @@ def delete_transaction(
             status_code=500,
             detail="Failed to delete transaction"
         )
+
+

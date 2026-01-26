@@ -12,3 +12,9 @@ class Group(Base):
     password : Mapped[Text] = mapped_column(Text)
     group_members : Mapped[list['schema.User']] = relationship('User', secondary='group_members', back_populates='groups')
     transaction_group : Mapped[list['schema.Transaction']] = relationship('Transaction', secondary='transaction_groups', back_populates='groups')
+
+transactions = relationship(
+    "Transaction",
+    secondary="transaction_groups",
+    back_populates="groups"
+)
