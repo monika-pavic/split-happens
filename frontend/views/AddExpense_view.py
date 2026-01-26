@@ -72,6 +72,7 @@ def addExpenseView(page: ft.Page):
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
     )
 
+ 
     categories = [
         ("food", "Food & Drinks", ft.Icons.RESTAURANT),
         ("groceries", "Groceries", ft.Icons.SHOPPING_CART),
