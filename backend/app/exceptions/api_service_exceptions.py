@@ -20,6 +20,12 @@ class UserAlreadyExistsException(APIServiceException):
     """Raised when user with given data already exists."""
     pass
 
-class FailedToConvertUsersException(APIServiceException):
-    """Raisen when a user cannot be converted from db schema to paydantic model."""
+class ForbiddenOperationException(APIServiceException):
+    """Raised when ua user tries to do a forbidden operation"""
     pass
+
+class InvalidGroupOperationException(APIServiceException):
+    """Raised when ua user tries to do a forbidden operation in context of a group"""
+    pass
+
+
