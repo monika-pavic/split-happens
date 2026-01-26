@@ -19,6 +19,7 @@ def HomeView(page: ft.Page):
     def go_group_expense(e):
         page.go("/groupExpense")
 
+
     username_text = ft.Text(
         page.session.get("username"),
         color="white",
@@ -114,15 +115,15 @@ def HomeView(page: ft.Page):
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
-                        ft.Text("You are owed", color=DARK, size=16),
-                        ft.Text("0.00€", color=DARK, size=24, weight="bold"),
+                        ft.Text("Amount of groups", color=DARK, size=16),
+                        ft.Text("1", color=DARK, size=24, weight="bold"), # get amount of groups
                     ]
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
-                        ft.Text("You owe", color=DARK, size=16),
-                        ft.Text("40.00€", color=DARK, size=24, weight="bold"),
+                        ft.Text("Total balance", color=DARK, size=16),
+                        ft.Text("40.00€", color=DARK, size=24, weight="bold"), # get total balance per user
                     ]
                 ),
             ]

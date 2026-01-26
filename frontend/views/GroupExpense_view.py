@@ -31,33 +31,35 @@ def GroupExpenseView(page: ft.Page):
     def go_addExpense(e):
         page.go("/addExpense")
 
-    actions_row = ft.Row(
+
+    # copie stats_box here!!! instead of actions_row
+    
+    action_row = ft.Row(
         alignment=ft.MainAxisAlignment.SPACE_AROUND,
         controls=[
             ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 controls=[
-                    ft.ElevatedButton(
-                        text="Settle up",
-                        bgcolor=DARK,
-                        color="white",
-                        width=160,
-                        height=44,
-                        on_click=go_settleUp1,
-                        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=22)),
-                    ),
+                    ft.Column(
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.Text("Total Balance", color="white", size=16),
+                        ft.Text("40.00€", color="white", size=24, weight="bold"), # get total balance per user per group from backend here
+                    ]
+                ),
+                    
                 ],
             ),
             ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 controls=[
                     ft.ElevatedButton(
-                        text="Add new Expense",
+                  text="Settle up",
                         bgcolor=DARK,
                         color="white",
                         width=160,
                         height=44,
-                        on_click=go_addExpense,
+                        on_click=go_settleUp1,
                         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=22)),
                     ),
                 ],
@@ -101,7 +103,7 @@ def GroupExpenseView(page: ft.Page):
                             color="white",
                             size=20,
                         ),
-                        actions_row,
+                        action_row,
                     ],
                 ),
             ]
@@ -190,6 +192,16 @@ def GroupExpenseView(page: ft.Page):
         route="/groupExpense",
         padding=0,
         bgcolor=BG,
+        # Add + Button AND Settle up button
+        # Plus button: 
+           floating_action_button=ft.FloatingActionButton(
+             icon=ft.Icons.ADD,
+             bgcolor=DARK,
+             shape=ft.StadiumBorder(),
+             content=ft.Icon(ft.Icons.ADD, color="white"),
+             tooltip="Add new expense",
+             on_click=go_addExpense,
+         ),
         controls=[layout],
     )
 
