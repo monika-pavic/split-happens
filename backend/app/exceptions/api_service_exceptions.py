@@ -19,3 +19,13 @@ class GroupNotFoundException(APIServiceException):
 class UserAlreadyExistsException(APIServiceException):
     """Raised when user with given data already exists."""
     pass
+
+class ForbiddenOperationException(APIServiceException):
+    """Raised when ua user tries to do a forbidden operation"""
+    pass
+
+class InvalidGroupOperationException(APIServiceException):
+    """Raised when ua user tries to do a forbidden operation in context of a group"""
+    pass
+
+

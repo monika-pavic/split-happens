@@ -20,7 +20,14 @@ class GroupCreate(BaseModel):
 class GroupUpdate(BaseModel):
     title:  Optional[str] = None
     password: Optional[str] = None
-    group_members: Optional[list] = None  
+    group_members: Optional[list] = None
 
 class GroupResponse(GroupBase):
-    id: int
+    userbalance: Optional[float] = 0.0
+
+class GroupMember(BaseModel):
+    user_id: int
+    group_role: Optional[str] = "member"
+
+class GroupAdmin(BaseModel):
+    user_id: int

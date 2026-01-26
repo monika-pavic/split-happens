@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from db.operations import TransactionOperations
-from models import TransactionResponse, TransactionCreate
+from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
