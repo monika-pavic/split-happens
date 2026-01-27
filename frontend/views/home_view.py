@@ -19,7 +19,6 @@ def HomeView(page: ft.Page):
     def go_group_expense(e):
         page.go("/groupExpense")
 
-
     username_text = ft.Text(
         page.session.get("username"),
         color="white",
@@ -27,7 +26,7 @@ def HomeView(page: ft.Page):
         weight=ft.FontWeight.W_400,
     )
 
-# hardcoded data for presentation
+
     groups = [
         {
             "icon": ft.Icons.PUBLIC,
@@ -35,12 +34,42 @@ def HomeView(page: ft.Page):
             "subtitle": "You owe Johannes",
             "amount": 40.00,
         },
-    #    {
-    #         "icon": ft.Icons.BEACH_ACCESS,
-    #         "name": "Ab in den Süden",
-    #         "subtitle": "-",
-    #         "amount": 0.0,
-    #     },
+        {
+            "icon": ft.Icons.BEACH_ACCESS,
+            "name": "Ab in den Süden",
+            "subtitle": "You are settled up",
+            "amount": 0.00,
+        },
+        {
+            "icon": ft.Icons.GROUP,
+            "name": "Gruppe ohne Maya",
+            "subtitle": "You owe Monika",
+            "amount": 18.70,
+        },
+        {
+            "icon": ft.Icons.MOVIE,
+            "name": "MI7",
+            "subtitle": "You are owed money",
+            "amount": -420.00,
+        },
+        {
+            "icon": ft.Icons.HOTEL,
+            "name": "Übernachtungsparty",
+            "subtitle": "You owe Sonja",
+            "amount": 13.37,
+        },
+        {
+            "icon": ft.Icons.RESTAURANT,
+            "name": "Dinner Crew",
+            "subtitle": "You owe Johannes",
+            "amount": 22.01,
+        },
+        {
+            "icon": ft.Icons.DIRECTIONS_CAR,
+            "name": "Roadtrip 2025",
+            "subtitle": "You are owed money",
+            "amount": -666.00,
+        },
     ]
 
     def group_card(group: dict):
@@ -98,9 +127,9 @@ def HomeView(page: ft.Page):
             ),
         )
 
-    # groups list
-    groups_list = ft.Column(
+    groups_list = ft.ListView(
         spacing=14,
+        expand=True,
         controls=[group_card(g) for g in groups],
     )
 
@@ -116,18 +145,18 @@ def HomeView(page: ft.Page):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("Amount of groups", color=DARK, size=16),
-                        ft.Text("1", color=DARK, size=24, weight="bold"), # get amount of groups
-                    ]
+                        ft.Text(str(len(groups)), color=DARK, size=24, weight="bold"),
+                    ],
                 ),
                 ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text("Total balance", color=DARK, size=16),
-                        ft.Text("40.00€", color=DARK, size=24, weight="bold"), # get total balance per user
-                    ]
+                        ft.Text("40.00€", color=DARK, size=24, weight="bold"),
+                    ],
                 ),
-            ]
-        )
+            ],
+        ),
     )
 
     header = ft.Container(
@@ -167,6 +196,7 @@ def HomeView(page: ft.Page):
         bgcolor=BG,
         padding=ft.padding.only(top=30, left=60, right=60),
         content=ft.Column(
+            expand=True,
             spacing=14,
             controls=[
                 ft.Row(
@@ -180,7 +210,6 @@ def HomeView(page: ft.Page):
                         ),
                         ft.TextButton(
                             "INDIVIDUAL EXPENSE",
-                            #on_click=go_home2,
                             style=ft.ButtonStyle(
                                 color={"": DARK},
                                 text_style=ft.TextStyle(
