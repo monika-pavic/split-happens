@@ -31,6 +31,9 @@ def GroupExpenseView(page: ft.Page):
     def go_addExpense(e):
         page.go("/addExpense")
 
+    def go_group(e):
+        page.go("/group")
+
 
     # copie stats_box here!!! instead of actions_row
     
@@ -69,46 +72,52 @@ def GroupExpenseView(page: ft.Page):
 
     header = ft.Container(
         bgcolor=SEA,
-        padding=ft.padding.only(top=30, bottom=20),
+        padding=ft.padding.only(top=40, bottom=25),
         border_radius=ft.border_radius.only(
-            bottom_left=80,
-            bottom_right=80,
-        ),
-        content=ft.Stack(
-            controls=[
-                ft.IconButton(
-                    icon=ft.Icons.ARROW_BACK,
-                    icon_color="white",
-                    on_click=go_home,
-                    left=12,
-                    top=0,
-                ),
-                ft.Column(
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    spacing=15,
-                    controls=[
-                        ft.Text(
-                            "SPLIT HAPPENS",
-                            color="white",
-                            size=28,
-                            weight=ft.FontWeight.W_500,
-                        ),
-                        ft.Icon(
-                            name=ft.Icons.PUBLIC,
-                            size=90,
-                            color="white",
-                        ),
-                        ft.Text(
-                            group_name,
-                            color="white",
-                            size=20,
-                        ),
-                        action_row,
-                    ],
-                ),
-            ]
-        ),
-    )
+        bottom_left=80,
+        bottom_right=80,
+    ),
+    content=ft.Stack(
+        expand=True,
+        controls=[
+            ft.IconButton(
+                icon=ft.Icons.ARROW_BACK,
+                icon_color="white",
+                on_click=go_home,
+                left=12,
+                top=12,
+            ),
+
+            ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=15,
+                controls=[
+                    ft.Text(
+                        "SPLIT HAPPENS",
+                        color="white",
+                        size=28,
+                        weight=ft.FontWeight.W_500,
+                    ),
+                    ft.IconButton(
+                        icon=ft.Icons.PUBLIC,
+                        icon_size=90,
+                        bgcolor="white",
+                        on_click=go_group,
+                        tooltip="Group details",
+                        style=ft.ButtonStyle(color={"": DARK}),
+                    ),
+                    ft.Text(
+                        group_name,
+                        color="white",
+                        size=20,
+                    ),
+                    action_row,
+                ],
+            ),
+        ],
+    ),
+)
+
 
     def expense_card(item: dict):
         return ft.Container(
