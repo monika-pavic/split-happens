@@ -9,7 +9,7 @@ def main(page: ft.Page):
 
     page.session.set("username", "Maya") # default values for presentation
     page.session.set("email", "admin1@gmail.com")
-    page.session.set("groupname", "Example Group Name")
+    page.session.set("groupname", "Brot Kolonie")
 
     Router(page, ROUTES)
     page.go("/start")

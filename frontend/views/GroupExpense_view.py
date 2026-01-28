@@ -9,7 +9,8 @@ MUTED = "#7A8B8B"
 
 def GroupExpenseView(page: ft.Page):
 
-    group_name = "Brot Bres"
+    
+    group_name = page.session.get("groupname") or "Example Group Name"
 
     expenses = [
         {"icon": ft.Icons.DIRECTIONS_CAR, "title": "Tank", "added_by": "Johannes", "date": "24.01.2026", "amount": 20.00},
@@ -17,7 +18,7 @@ def GroupExpenseView(page: ft.Page):
         {"icon": ft.Icons.RESTAURANT, "title": "Sushi Date", "added_by": "Sonja", "date": "14.12.2025", "amount": 5.00},
     ]
 
-    total_balance = 40.00  #Api muss hier kochen
+    total_balance = 40.00  # Api muss hier kochen
 
     def euro(x: float) -> str:
         return f"{x:,.2f}€".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -89,6 +90,7 @@ def GroupExpenseView(page: ft.Page):
             ],
         ),
     )
+
     def expense_card(item: dict):
         return ft.Container(
             bgcolor=CARD_BG,
@@ -130,28 +132,59 @@ def GroupExpenseView(page: ft.Page):
                 ],
             ),
         )
-    expenses_list = ft.ListView(spacing=14,padding=ft.padding.only(bottom=110),expand=True,controls=[expense_card(e) for e in expenses],)
-    settle_button = ft.Container(bgcolor=DARK,border_radius=24,padding=ft.padding.symmetric(horizontal=26, vertical=10),content=ft.Text("Settle up", color="white", size=14, weight=ft.FontWeight.W_600),)
-    add_button = ft.Container(width=56,height=46,bgcolor=DARK,border_radius=28,alignment=ft.alignment.center,content=ft.Icon(ft.Icons.ADD, color="white"),)
+
+    expenses_list = ft.ListView(
+        spacing=14,
+        padding=ft.padding.only(bottom=110),
+        expand=True,
+        controls=[expense_card(e) for e in expenses],
+    )
+
+    settle_button = ft.Container(
+        bgcolor=DARK,
+        border_radius=24,
+        padding=ft.padding.symmetric(horizontal=26, vertical=10),
+        content=ft.Text("Settle up", color="white", size=14, weight=ft.FontWeight.W_600),
+    )
+
+    add_button = ft.Container(
+        width=56,
+        height=46,
+        bgcolor=DARK,
+        border_radius=28,
+        alignment=ft.alignment.center,
+        content=ft.Icon(ft.Icons.ADD, color="white"),
+    )
+
     button_actions = ft.Stack(
         controls=[
-            ft.Container(left=20,bottom=22,content=ft.GestureDetector(on_tap=go_settleUp1,content=settle_button,),),
-            ft.Container(right=20,bottom=22,content=ft.GestureDetector(on_tap=go_addExpense,content=add_button,),),
+            ft.Container(
+                left=20,
+                bottom=22,
+                content=ft.GestureDetector(on_tap=go_settleUp1, content=settle_button),
+            ),
+            ft.Container(
+                right=20,
+                bottom=22,
+                content=ft.GestureDetector(on_tap=go_addExpense, content=add_button),
+            ),
         ]
     )
-    content = ft.Container(expand=True,bgcolor=BG,padding=ft.padding.only(top=24, left=20, right=20),border_radius=ft.border_radius.only(top_left=80, top_right=80),
-        alignment=ft.alignment.top_center,
-        content=ft.Container(width=620,expand=True,content=ft.Stack(expand=True,
-                controls=[expenses_list,button_actions,]
-            ,)
-        ,)
-    ,)
 
-    layout = ft.Column(
+    content = ft.Container(
         expand=True,
-        spacing=0,
-        controls=[header, content],
+        bgcolor=BG,
+        padding=ft.padding.only(top=24, left=20, right=20),
+        border_radius=ft.border_radius.only(top_left=80, top_right=80),
+        alignment=ft.alignment.top_center,
+        content=ft.Container(
+            width=620,
+            expand=True,
+            content=ft.Stack(expand=True, controls=[expenses_list, button_actions]),
+        ),
     )
+
+    layout = ft.Column(expand=True, spacing=0, controls=[header, content])
 
     return ft.View(
         route="/groupExpense",
