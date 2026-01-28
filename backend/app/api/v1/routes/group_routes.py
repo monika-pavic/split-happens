@@ -63,6 +63,35 @@ def get_my_groups(
         "groups": result
     }
 
+@router.get("/settlement/me")
+def get_my_global_settlement(
+    user_id: int = Depends(validate_jwt_user),
+    db: Session = Depends(get_db_session),
+):
+    groups = GroupOperations.get_groups_for_user(db, user_id)
+
+    total_balance = 0
+    details = []
+
+    for group in groups:
+        transactions = TransactionOperations.get_transactions_for_group(db, group.id)
+        balances = compute_balances(transactions)
+
+        balance = balances.get(user_id, 0) / 100
+        total_balance += balance
+
+        details.append({
+            "group_id": group.id,
+            "group_name": group.name,
+            "balance": round(balance, 2)
+        })
+
+    return {
+        "user_id": user_id,
+        "total_balance": round(total_balance, 2),
+        "groups": details
+    }
+
 @router.get("/{group_id}", response_model=GroupResponse)
 def get_group_by_id(group_id: int,
                     db: Session = Depends(get_db_session)):
