@@ -5,12 +5,18 @@ from models import GroupBase, GroupResponse
 from models.group_model import GroupCreate ,GroupUpdate, GroupMember, GroupAdmin
 from services.group_service import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
-from auth.jwt_bearer import validate_jwt_userfrom services.settlement_service import invert_settlements
+from auth.jwt_bearer import validate_jwt_user
+from services.settlement_service import compute_balances
+from db.operations.group_operations import GroupOperations
+from db.schemas.users import User
+from db.operations import TransactionOperations
+from services.settlement_service import SettlementService
+from auth.jwt_bearer import validate_jwt_user
 
 router = APIRouter(prefix="/groups", tags=["groups"],dependencies=[Depends(validate_jwt_user)])
 
-from db.operations import TransactionOperations
-from services.settlement_service import SettlementService
+
+
 
 @router.get("/", response_model=list[GroupBase])
 def get_all_groups(db: Session = Depends(get_db_session)):
@@ -28,6 +34,34 @@ def get_all_groups(db: Session = Depends(get_db_session)):
         raise HTTPException(status_code=404, detail="No groups found")
 
     return groups
+
+@router.get("/my")
+def get_my_groups(
+    user_id: int = Depends(validate_jwt_user),
+    db: Session = Depends(get_db_session)
+):
+    group_service = GroupService(db)
+
+    groups = group_service.get_groups_for_user(user_id)
+
+    result = []
+
+    for group in groups:
+        transactions = TransactionOperations.get_transactions_for_group( db, group.id)
+
+        balances = compute_balances(transactions)
+        my_balance_cents = balances.get(user_id, 0)
+
+        result.append({
+            "group_id": group.id,
+            "group_name": group.name,
+            "balance": round(my_balance_cents / 100, 2)
+        })
+
+    return {
+        "count": len(result),
+        "groups": result
+    }
 
 @router.get("/{group_id}", response_model=GroupResponse)
 def get_group_by_id(group_id: int,
@@ -70,6 +104,7 @@ def update_group(group_id: int,
 
     except FailedToGetGroupsException as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
 
 @router.delete("/{group_id}", status_code=204)
 def delete_group(group_id: int, 
@@ -198,3 +233,5 @@ def get_group_settlement(
 
     payments = settlement_service.calculate_settlements(transactions)
     return payments
+
+

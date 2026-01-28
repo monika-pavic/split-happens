@@ -8,6 +8,7 @@ class GroupService:
     def __init__(self, db: Session):
         self.db = db
 
+
     def _assert_user_is_group_member(self, group_id: int, user_id: int):
         if not GroupOperations.is_user_member(self.db, group_id, user_id):
             raise ForbiddenOperationException("User is not a member of this group")
@@ -149,6 +150,9 @@ class GroupService:
             raise FailedToGetGroupsException("Failed to convert database groups to pydantic model") from e
 
         return groups
+    
+    def get_groups_for_user(self, user_id: int):
+        return GroupOperations.get_groups_for_user(self.db, user_id)
     
     def get_group_by_id(self, group_id: int)-> GroupResponse | None:
         group = GroupOperations.get_group_by_id(self.db, group_id)

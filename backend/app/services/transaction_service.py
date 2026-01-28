@@ -4,9 +4,9 @@ from services.debit_service import DebitService
 from db.operations.debit_operations import DebitOperations
 from db.operations.transaction_operations import TransactionOperations
 from db.operations.group_operations import GroupOperations
-from decimal import Decimal, TransactionUpdate
 from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
 
+from decimal import Decimal
 from models.transaction_model import (
     TransactionCreate,
     TransactionResponse,
