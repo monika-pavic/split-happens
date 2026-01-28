@@ -1,5 +1,6 @@
 import flet as ft
 from ui_components.logo import ShowLogo
+from controller.categorie_service import get_categories
 
 
 BG = "#E7FFFD"
@@ -10,9 +11,32 @@ ORANGE = "#DE7A22"
 TEXT = "#000000"
 CIRCLES = "#E6E6E6"
 
+
+#ICON-Mapping for categories from backend
+
+ICON_BY_NAME = {
+    "Food": ft.Icons.RESTAURANT,
+    "Groceries": ft.Icons.SHOPPING_CART,
+    "Transport": ft.Icons.DIRECTIONS_CAR,
+    "Travel": ft.Icons.HOTEL,
+    "Activities": ft.Icons.LOCAL_ACTIVITY,
+    "Shopping": ft.Icons.SHOPPING_BAG,
+    "Bills": ft.Icons.RECEIPT_LONG,
+}
+DEFAULT_ICON = ft.Icons.MORE_HORIZ
+
+
+
 def addExpenseView(page: ft.Page):
 
     page.bgcolor = BG
+
+    try:
+        categories = get_categories()
+    except Exception as e:
+        categories = []
+        print("Error loading categories:", e)
+    
 
     def go_home(e):
         page.go("/groupExpense")
@@ -72,53 +96,56 @@ def addExpenseView(page: ft.Page):
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
     )
 
- 
-    categories = [
-        ("food", "Food & Drinks", ft.Icons.RESTAURANT),
-        ("groceries", "Groceries", ft.Icons.SHOPPING_CART),
-        ("transport", "Transport", ft.Icons.DIRECTIONS_CAR),
-        ("travel", "Travel", ft.Icons.HOTEL),
-        ("activities", "Activities", ft.Icons.LOCAL_ACTIVITY),
-        ("shopping", "Shopping", ft.Icons.SHOPPING_BAG),
-        ("bills", "Bills", ft.Icons.RECEIPT_LONG),
-        ("other", "Other", ft.Icons.MORE_HORIZ),
-    ]
 
-    icon_by_key = {k: ic for (k, _, ic) in categories}
+    initial_icon = (
+        ICON_BY_NAME.get(categories[0].name, ft.Icons.RESTAURANT)
+        if categories
+        else DEFAULT_ICON)
 
-    selected_cat_icon = ft.Icon(icon_by_key["food"], size=18, color=DARK)
+    selected_cat_icon = ft.Icon(initial_icon, size=18, color=DARK)
+
 
     def on_category_change(e: ft.ControlEvent):
-        selected_cat_icon.name = icon_by_key.get(e.control.value, ft.Icons.MORE_HORIZ)
-        page.update()
+        dropdown:ft.Dropdown = e.control
+        
+        if dropdown.value:
+            selected_id = int(dropdown.value)
+            
+            category = next(
+                (c for c in categories if c.id == selected_id),
+                None
+            )
 
-    
+            if category:
+                selected_cat_icon.name = ICON_BY_NAME.get(category.name, DEFAULT_ICON)
+                
+                selected_cat_icon.update()
+
+
     category_dropdown = ft.Dropdown(
-        value="food",
-        width=content_width - 44,   
-        border_radius=6,
-        border_color="transparent",
-        filled=True,
-        bgcolor=TEXTFIELD,
-        text_size=13,
-        content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
+        value=str(categories[0].id) if categories else None,
         options=[
             ft.dropdown.Option(
-                key=k,
-                text=label,  
+                key=str(cat.id),
+                text=cat.name,
                 content=ft.Row(
                     spacing=10,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
-                        ft.Icon(ic, size=18, color=DARK),
-                        ft.Text(label, size=13, color=DARK),
+                        ft.Icon(
+                            ICON_BY_NAME.get(cat.name, DEFAULT_ICON),
+                            size=18,
+                            color=DARK,
+                        ),
+                        ft.Text(cat.name, size=13, color=DARK),
                     ],
                 ),
             )
-            for (k, label, ic) in categories
+            for cat in categories
         ],
         on_change=on_category_change,
     )
+
+
 
     category_row = ft.Row(
         spacing=10,

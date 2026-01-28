@@ -11,15 +11,13 @@ import bcrypt
 
 DEFAULT_CATEGORIES = [
     ("Food"),
-    ("Transport"),
     ("Groceries"),
-    ("Entertainment"),
-    ("Utilities"),
-    ("Health"),
-    ("Shopping"),
+    ("Transport"),
     ("Travel"),
+    ("Activities"),
+    ("Shopping"),
     ("Bills"),
-    ("Rent"),
+    ("other"),
 ]
 
 DEFAULT_ROLES = [
