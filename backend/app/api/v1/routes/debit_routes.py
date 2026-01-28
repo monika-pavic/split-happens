@@ -60,7 +60,6 @@ def get_debits_for_transaction(transaction_id: int, db: Session = Depends(get_db
         raise HTTPException(status_code= 500, detail= "Failed to retrieve transaction debits")
     
 @router.get("/user/{user_id}/total",response_model=TotalDebtResponse)
-
 def get_total_debt_for_user(
     user_id: int,
     db: Session = Depends(get_db_session)):

@@ -4,6 +4,7 @@ from db.init_db import init_db
 from db.session import get_db_session
 from api.v1.routes.debit_routes import router as debit_router
 from api.v1.routes.user_routes import router as user_router
+from api.v1.routes.authentication_routes import router as authentication_router
 from api.v1.routes.expense_routes import router as expense_router
 from api.v1.routes.transaction_routes import router as transaction_router
 from api.v1.routes.group_routes import router as group_router
@@ -24,15 +25,11 @@ def startup() -> None:
 
 app.include_router(
     prefix="/api/v1",
-    router=user_router
+    router=authentication_router
 )
 app.include_router(
     prefix="/api/v1",
     router=transaction_router
-)
-app.include_router(
-    prefix="/api/v1",
-    router=expense_router,
 )
 app.include_router(
     prefix="/api/v1",

@@ -1,38 +1,51 @@
-from dotenv import load_dotenv
-from pydantic_settings import BaseSettings
+from __future__ import annotations
+
+import secrets
 from os import environ
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Optional
 from dotenv import load_dotenv
 
-load_dotenv()
 
-APP_NAME = environ.get("APP_NAME")
-DATABASE_URL = environ.get("DATBASE_URL")
-DATABASE_USER = environ.get("DATBASE_USER")
-DATABASE_PASSWORD = environ.get("DATBASE_PASSWORD")
-DATABASE_NAME = environ.get("DATBASE_NAME")
+@dataclass(slots=True, frozen=True)
+class AppConfig:
 
-class Settings(BaseSettings):
-    debug: bool = False
-    debug_sql: bool = False
+    APP_NAME: str = "SPLIT_HAPPENS"
+    API_VERSION_PATH: str = "/api/v1"
+    DEBUG: bool = False
+    DEBUG_SQL: bool = False
 
-    @property
-    def app_name(self) -> str:
-        return APP_NAME
+    DATABASE_URL: Optional[str] = None
+    DATABASE_USER: str = field(init=False)
+    DATABASE_PASSWORD: str = field(init=False)
+    DATABASE_NAME: str = field(init=False)
 
-    @property
-    def db_name(self) -> str:
-        return DATABASE_NAME
+    JWT_SECRET_KEY: str = field(init=False)
+    JWT_ALGORITHM: str = "HS256"
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    
+    def __post_init__(self) -> None:
+        """
+        Runs exactly once because AppConfig is created via a singleton factory.
+        JWT_SECRET_KEY is generated once per process.
+        """
+        load_dotenv()
 
-    @property
-    def db_user(self) -> str:
-        return DATABASE_USER
+        # Required env vars
+        object.__setattr__(self, "DATABASE_NAME", self._require_env("DATABASE_NAME"))
+        object.__setattr__(self, "DATABASE_URL", self._require_env("DATABASE_URL"))
 
-    @property
-    def db_password(self) -> str:
-        return DATABASE_PASSWORD
+        # JWT secret: generated ONCE per process
+        object.__setattr__(self, "JWT_SECRET_KEY", secrets.token_urlsafe(32))
 
-    @property
-    def db_url(self) -> str:
-        return DATABASE_URL
+    @staticmethod
+    def _require_env(key: str) -> str:
+        value = environ.get(key)
+        if not value:
+            raise RuntimeError(f"Missing required environment variable: {key}")
+        return value
 
-settings = Settings()
+@lru_cache(maxsize=1)
+def get_config() -> AppConfig:
+    return AppConfig()

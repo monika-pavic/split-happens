@@ -14,3 +14,10 @@ transaction_groups = Table(
     Column("transaction_id", Integer, ForeignKey("transactions.id")),
     Column("group_id", Integer, ForeignKey("groups.id")),
 )
+
+group_admins = Table(
+    "group_admins",
+    Base.metadata,
+    Column("user_id", Integer, ForeignKey("users.id")),
+    Column("group_id", Integer, ForeignKey("groups.id")),
+)
