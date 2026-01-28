@@ -1,6 +1,7 @@
 import flet as ft
 from router import Router
 from routes import ROUTES
+import httpx
 
 
 def main(page: ft.Page):
