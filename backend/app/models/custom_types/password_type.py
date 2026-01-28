@@ -51,6 +51,6 @@ class Password(SecretStr):
         )
 
     # Hash it self using bcrypt
-    def hash_password(self):
+    def hashed(self):
         raw = self.get_secret_value().encode("utf-8")
-        self = bcrypt.hashpw(raw, bcrypt.gensalt()).decode("utf-8")
+        return bcrypt.hashpw(raw, bcrypt.gensalt()).decode("utf-8")

@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Body, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from auth.jwt_bearer import validate_jwt_user
+#from auth.jwt_bearer import validate_jwt_user
 from db.session import get_db_session
 from models import UserResponse, UserCreate, BearerToken
 from services import AuthenticationService, UserService
-from exceptions import InvalidCredentials, UserNotFoundException, InvalidTokenException, UserAlreadyExistsException, UserNotFoundException
+from exceptions import InvalidCredentials, UserNotFoundException, UserAlreadyExistsException
 from typing import Any
 router = APIRouter(prefix="/auth")
 

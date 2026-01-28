@@ -10,10 +10,10 @@ from exceptions import (
 )
 from auth.jwt_bearer import validate_jwt_user
 
-router = APIRouter(prefix="/debits", tags=["debits"])
+router = APIRouter(prefix="/debits", tags=["debits"],dependencies=[Depends(validate_jwt_user)])
 
 @router.get("/{debit_id}", response_model=DebitResponse) 
-def get_debit_by_id(debit_id: int, db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)):
+def get_debit_by_id(debit_id: int, db: Session = Depends(get_db_session)):
 
     service = DebitService(db)
     try:
@@ -28,7 +28,7 @@ def get_debit_by_id(debit_id: int, db: Session = Depends(get_db_session), curren
         raise HTTPException(status_code= 500, detail= "Failed to retrieve debit from database")
     
 @router.get("/user/{user_id}", response_model=list[DebitResponse]) #was schulde ich?
-def get_debits_for_user(user_id: int, db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)):
+def get_debits_for_user(user_id: int, db: Session = Depends(get_db_session)):
 
     service = DebitService(db)
     try:
@@ -44,7 +44,7 @@ def get_debits_for_user(user_id: int, db: Session = Depends(get_db_session), cur
         raise HTTPException(status_code= 500, detail= "Failed to retrieve user debits")
     
 @router.get("/transaction/{transaction_id}", response_model=list[DebitResponse]) #wer schuldet bei dieser transaktion wie viel?
-def get_debits_for_transaction(transaction_id: int, db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)):
+def get_debits_for_transaction(transaction_id: int, db: Session = Depends(get_db_session)):
 
     service = DebitService(db)
     try:
@@ -60,7 +60,7 @@ def get_debits_for_transaction(transaction_id: int, db: Session = Depends(get_db
         raise HTTPException(status_code= 500, detail= "Failed to retrieve transaction debits")
     
 @router.get("/user/{user_id}/total",response_model=TotalDebtResponse)
-def get_total_debt_for_user(user_id: int, db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)):
+def get_total_debt_for_user(user_id: int, db: Session = Depends(get_db_session)):
 
     service = DebitService(db)
 
