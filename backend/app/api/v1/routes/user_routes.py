@@ -16,7 +16,8 @@ router = APIRouter(prefix="/users")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{cfg.API_VERSION_PATH}/auth/login")
 
 @router.get("/", response_model=list[UserResponse])
-def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
+def get_all_users(db: Session = Depends(get_db_session),
+                  current_user_id: int = Depends(validate_jwt_user)) -> list[UserResponse]:
   
     service = UserService(db)
     try:
@@ -33,24 +34,25 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
     return users
 
 @router.get("/me", response_model=UserResponse)
-def get_user_me(user_id = Depends(validate_jwt_user), db: Session = Depends(get_db_session)):
+def get_user_me(current_user_id : int = Depends(validate_jwt_user), db: Session = Depends(get_db_session)):
+    service = UserService(db)
+    try:
+        return service.get_user_by_id(current_user_id)
+    except UserNotFoundException:
+        raise HTTPException(status_code=404, detail="User not found")
+
+
+@router.get("/{user_id}", response_model=UserResponse)
+def get_user_by_id(user_id: int, current_user_id : int = Depends(validate_jwt_user), db: Session = Depends(get_db_session) ):
     service = UserService(db)
     try:
         return service.get_user_by_id(user_id)
     except UserNotFoundException:
         raise HTTPException(status_code=404, detail="User not found")
 
-
-@router.get("/{user_id}", response_model=UserResponse)
-def get_user_by_id(user_id: int, db: Session = Depends(get_db_session)):
-    service = UserService(db)
-    try:
-        return service.get_user_by_id(user_id)
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail="User not found")
-
 @router.post("/create", response_model=UserResponse)
-def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
+def create_user(user_data: UserCreate, db: Session = Depends(get_db_session), 
+                current_user_id: int = Depends(validate_jwt_user)):
     service = UserService(db)
     try:
         return service.create_new_user(user_data)
@@ -66,7 +68,8 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db_session)):
 def update_user(
     user_id: int,
     user_data: UserUpdate,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user)
 ):
     service = UserService(db)
     try:
@@ -83,7 +86,8 @@ def update_user(
 
 
 @router.delete("/{user_id}", status_code=204)
-def delete_user( user_id: int, db: Session = Depends(get_db_session)):
+def delete_user( user_id: int, db: Session = Depends(get_db_session),
+                current_user_id: int = Depends(validate_jwt_user)):
     service = UserService(db)
 
     try:

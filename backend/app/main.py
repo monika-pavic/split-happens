@@ -45,6 +45,10 @@ app.include_router(
     router=group_router
 )
 
+app.include_router(
+    prefix="/api/v1",
+    router=user_router
+)
 
 if __name__ == "__main__":
 

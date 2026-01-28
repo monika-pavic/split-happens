@@ -4,10 +4,13 @@ from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from services import TransactionService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
+from auth.jwt_bearer import validate_jwt_user
+
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
 @router.get("/" , response_model=list[TransactionResponse])
-def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
+def get_all_Transactions(db: Session = Depends(get_db_session),
+                         current_user_id: int = Depends(validate_jwt_user)) -> list[TransactionResponse]:
     service = TransactionService(db)
     try: 
         transactions =service.get_all_transactions()
@@ -22,7 +25,8 @@ def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[Transact
     return transactions
 
 @router.get("/{transaction_id}", response_model=TransactionResponse)
-def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session)):
+def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session), 
+                          current_user_id: int = Depends(validate_jwt_user)):
     service = TransactionService(db)
 
     transaction = service.get_transaction_by_id(transaction_id)
@@ -33,7 +37,8 @@ def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_sessi
     return transaction
 
 @router.post("/create",response_model=TransactionResponse)
-def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
+def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session),
+                       current_user_id: int = Depends(validate_jwt_user)):
     service = TransactionService(db)
 
     try:
@@ -49,7 +54,8 @@ def create_transaction(transaction_data: TransactionCreate,db: Session = Depends
 def update_transaction(
     transaction_id: int,
     transaction_data: TransactionUpdate,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user)
 ):
     transaction = TransactionService(db)
     try:
@@ -68,7 +74,8 @@ def update_transaction(
 @router.delete("/{transaction_id}", status_code=204)
 def delete_transaction(
     transaction_id: int,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user)
 ):
     service = TransactionService(db)
 

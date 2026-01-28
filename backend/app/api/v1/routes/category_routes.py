@@ -4,6 +4,8 @@ from db.session import get_db_session
 from models import CategoryResponse
 from services import CategoryService
 from exceptions import APIServiceException, DatabaseOperationException, CategoryNotFoundException
+#from auth.jwt_bearer import validate_jwt_user
+
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
@@ -25,10 +27,7 @@ def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryRe
     return categories
 
 @router.get("/{category_id}", response_model=CategoryResponse)
-def get_category_by_id(
-    category_id: int,
-    db: Session = Depends(get_db_session)
-) -> CategoryResponse:
+def get_category_by_id(category_id: int, db: Session = Depends(get_db_session)) -> CategoryResponse:
     service = CategoryService(db)
 
     try:

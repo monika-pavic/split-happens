@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from db.operations.user_operation import UserOperations
 from db.schemas.users import User
 from models.user_model import UserResponse, UserCreate, UserUpdate
-from exceptions import FailedToGetUsersException, UserNotFoundException, DatabaseOperationException, UserAlreadyExistsException, FailedToConvertUsersException
+from exceptions import FailedToGetUsersException, UserNotFoundException, DatabaseOperationException, UserAlreadyExistsException, FailedToGetUsersException
 from pydantic import ValidationError as PydanticValidationError
 
 class UserService:
@@ -33,12 +33,12 @@ class UserService:
         else:
             try:
                 # Overwrite password with it's hash to only save the hash
-                user_data.password.hash_password()
+                # user_data.password = 
                 new_user = UserOperations.create_new_user(self.db, user_data)
                 return UserResponse.from_orm(new_user)
             
             except PydanticValidationError as e:
-                raise FailedToConvertUsersException("Failed to conver created user to response model") from e
+                raise FailedToGetUsersException("Failed to conver created user to response model") from e
             
             except Exception as e:
                 raise DatabaseOperationException( "Failed to create user") from e
