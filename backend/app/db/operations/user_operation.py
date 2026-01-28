@@ -51,6 +51,8 @@ class UserOperations:
                 password=user_data.password,
                 first_name=user_data.firstname,
                 last_name = user_data.lastname,
+                is_active=True,
+                role_id = 1,
                 debits = [],
                 groups = []
             )

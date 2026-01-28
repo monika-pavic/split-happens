@@ -3,17 +3,17 @@ from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
 from models.group_model import GroupCreate ,GroupUpdate, GroupMember, GroupAdmin
-from services import GroupService
+from services.group_service import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
-from services.settlement_service import invert_settlements
+from auth.jwt_bearer import validate_jwt_userfrom services.settlement_service import invert_settlements
 
-router = APIRouter(prefix="/groups", tags=["groups"])
+router = APIRouter(prefix="/groups", tags=["groups"],dependencies=[Depends(validate_jwt_user)])
 
 from db.operations import TransactionOperations
 from services.settlement_service import SettlementService
 
 @router.get("/", response_model=list[GroupBase])
-def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
+def get_all_groups(db: Session = Depends(get_db_session)):
     # Create service instance
     service = GroupService(db)
     try:
@@ -30,7 +30,8 @@ def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
     return groups
 
 @router.get("/{group_id}", response_model=GroupResponse)
-def get_group_by_id(group_id: int,db: Session = Depends(get_db_session)):
+def get_group_by_id(group_id: int,
+                    db: Session = Depends(get_db_session)):
     service = GroupService(db)
 
     group = service.get_group_by_id(group_id)
@@ -41,7 +42,10 @@ def get_group_by_id(group_id: int,db: Session = Depends(get_db_session)):
     return group
 
 @router.post("/", response_model=GroupResponse)
-def create_group(group_data: GroupCreate, db: Session = Depends(get_db_session)):
+def create_group(group_data: GroupCreate, 
+                 db: Session = Depends(get_db_session), 
+                 current_user_id: int = Depends(validate_jwt_user)):
+
     service = GroupService(db)
     try:
         return service.create_new_group(group_data)
@@ -50,11 +54,10 @@ def create_group(group_data: GroupCreate, db: Session = Depends(get_db_session))
         raise HTTPException(status_code=500, detail ="Failed to create group")
 
 @router.patch("/{group_id}", response_model=GroupResponse)
-def update_group(
-    group_id: int,
-    group_data: GroupUpdate,
-    db: Session = Depends(get_db_session)
-):
+def update_group(group_id: int, 
+                 group_data: GroupUpdate, 
+                 db: Session = Depends(get_db_session)):
+
     service = GroupService(db)
     try:
         return service.update_group(group_id, group_data)
@@ -69,7 +72,9 @@ def update_group(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete("/{group_id}", status_code=204)
-def delete_group(group_id: int, db: Session = Depends(get_db_session)):
+def delete_group(group_id: int, 
+                 db: Session = Depends(get_db_session)):
+
     service = GroupService(db)
 
     try:
@@ -86,7 +91,7 @@ def delete_group(group_id: int, db: Session = Depends(get_db_session)):
 def add_group_members(
     group_id: int,
     members: list[GroupMember],
-    db: Session = Depends(get_db_session),
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -105,7 +110,7 @@ def add_group_members(
 def remove_group_members(
     group_id: int,
     members: list[GroupMember],
-    db: Session = Depends(get_db_session),
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -128,7 +133,7 @@ def remove_group_members(
 def add_group_admins(
     group_id: int,
     admins: list[GroupAdmin],
-    db: Session = Depends(get_db_session),
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -151,7 +156,7 @@ def add_group_admins(
 def remove_group_admins(
     group_id: int,
     admins: list[GroupAdmin],
-    db: Session = Depends(get_db_session),
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -169,7 +174,7 @@ def remove_group_admins(
 def get_group_members( 
     group_id: int,
     db: Session = Depends(get_db_session),
-    caller: int = 1,
+    caller: int = 1
 ):
     service = GroupService(db)
     try:

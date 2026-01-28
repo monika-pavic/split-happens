@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from db.operations import GroupOperations
-from models import GroupBase, GroupResponse, GroupCreate, GroupUpdate, GroupMember, GroupAdmin
+from models.group_model import GroupBase, GroupResponse, GroupCreate, GroupUpdate, GroupMember, GroupAdmin
 from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException
 from pydantic import ValidationError as PydanticValidationError
 
