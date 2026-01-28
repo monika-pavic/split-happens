@@ -125,7 +125,7 @@ def GroupExpenseView(page: ft.Page):
                         spacing=6,
                         controls=[
                             ft.Text(item["date"], size=11, color="#9AA6A6"),
-                            ft.Text("You Owe", size=12, color="#6F7C7C"),
+                            ft.Text("Total Expense", size=12, color="#6F7C7C"),
                             ft.Text(euro(item["amount"]), size=26, weight=ft.FontWeight.W_700),
                         ],
                     ),
