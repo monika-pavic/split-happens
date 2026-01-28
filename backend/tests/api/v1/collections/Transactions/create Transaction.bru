@@ -1,0 +1,28 @@
+meta {
+  name: create Transaction
+  type: http
+  seq: 3
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/transactions/create
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "purpose" : "die 15 mit Reis",
+    "amount" : 1000,
+    "date" : "2025-01-15T18:30:00",
+    "group_id" : 1,
+    "user_id" :3,
+    "category_id": 1
+    
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

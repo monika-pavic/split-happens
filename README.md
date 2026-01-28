@@ -37,6 +37,8 @@ Group activities are fun until the math starts. With Split-Happens, logging expe
 
 ## :art: Features
 
+See [Design-template](https://www.figma.com/design/XNcHIR5lLM2P4zRJ0HEhg5/Split-happens)
+
 - User Login
 - Multiple Groups
 - Simple Web UI

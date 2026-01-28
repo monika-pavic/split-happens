@@ -1,5 +1,55 @@
+import uvicorn
 from fastapi import FastAPI
-
+from db.init_db import init_db
+from db.session import get_db_session
+from api.v1.routes.debit_routes import router as debit_router
+from api.v1.routes.user_routes import router as user_router
+from api.v1.routes.authentication_routes import router as authentication_router
+from api.v1.routes.category_routes import router as  category_router
+from api.v1.routes.transaction_routes import router as transaction_router
+from api.v1.routes.group_routes import router as group_router
 
 app = FastAPI()
 
+@app.on_event("startup")
+def startup() -> None:
+    try:
+        db = next(get_db_session())
+        init_db(db)
+    except Exception as e:
+        print(f"Failed to initialize database: {e}")
+    finally:
+        db.close()
+
+app.include_router(
+   prefix="/api/v1",
+   router=debit_router
+)
+
+app.include_router(
+    prefix="/api/v1",
+    router=authentication_router
+)
+
+app.include_router(
+    prefix="/api/v1",
+    router=category_router
+)
+app.include_router(
+    prefix="/api/v1",
+    router=transaction_router
+)
+
+app.include_router(
+    prefix="/api/v1",
+    router=group_router
+)
+
+app.include_router(
+    prefix="/api/v1",
+    router=user_router
+)
+
+if __name__ == "__main__":
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

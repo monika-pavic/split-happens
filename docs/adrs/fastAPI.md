@@ -1,0 +1,104 @@
+# Architecture Decision Record: FastAPI Framework
+
+
+
+##### Decision: Use the FastAPI for Backend API Development
+
+
+
+### What is FastAPI?
+
+###### FastAPI is a modern, open-source Python framework for building RESTful APIs with a strong focus on simplicity, type safety, and maintainability. It uses Python type hints to automatically validate requests, serialize responses, and generate OpenAPI-based documentation such as Swagger UI. FastAPI is built on Starlette and Pydantic, providing a robust and well-structured foundation for backend development. The framework supports both synchronous and asynchronous execution models; in split-happens, it is used synchronously together with SQLAlchemy. This enables a clean, readable API layer that fits well into a layered architecture.
+
+
+
+
+
+### Context
+
+###### The application requires a backend API to manage users, groups, shared transactions, debits, and categories. The backend must expose clear, structured REST endpoints that can be consumed by a Python-based frontend (Flet) and potentially other clients in the future.
+
+###### Key requirements for the backend include:
+
+###### &nbsp;   • Clear separation of concerns in a layered architecture
+
+###### &nbsp;   • Strong data validation and schema definition
+
+###### &nbsp;   • Simple and readable endpoint definitions
+
+###### &nbsp;   • Easy integration with SQLAlchemy (synchronous ORM usage)
+
+###### &nbsp;   • Automatic and reliable API documentation
+
+###### &nbsp;   • Suitability for an educational project with a moderate scope
+
+###### We evaluated several Python backend frameworks to determine the best fit for our project.
+
+
+
+### Decision
+
+###### We decided to use FastAPI as the backend framework for implementing the REST API of the application.
+
+###### FastAPI is used in synchronous mode, combined with synchronous SQLAlchemy sessions, aligning with our current application complexity and avoiding unnecessary asynchronous overhead.
+
+
+
+### Justification
+
+###### FastAPI was selected for the following reasons:
+
+###### &nbsp;   • Clear and expressive API design
+
+###### FastAPI allows us to define REST endpoints in a concise and readable way, making the API easy to understand and maintain.
+
+###### &nbsp;   • Built-in data validation
+
+###### Using Pydantic models, request and response data are automatically validated and serialized, reducing boilerplate and runtime errors.
+
+###### &nbsp;   • Excellent integration with layered architecture
+
+###### FastAPI works well with our separation into routes, operations (business logic), database schemas, and models.
+
+###### &nbsp;   • Automatic API documentation
+
+###### FastAPI automatically generates interactive API documentation (OpenAPI / Swagger UI), which supports development, testing, and evaluation.
+
+###### &nbsp;   • Synchronous support without complexity
+
+###### Although FastAPI supports asynchronous programming, it can also be used synchronously. This fits our project well, as we use a synchronous SQLAlchemy setup and prioritize clarity over concurrency optimization.
+
+###### &nbsp;   • Educational suitability
+
+###### The framework is well-documented, widely adopted, and easy to reason about, making it an excellent choice for a university project.
+
+
+
+### Alternatives Considered
+
+###### The following alternatives were evaluated:
+
+###### &nbsp;   • Flask
+
+###### Lightweight and flexible, but requires additional libraries for data validation and API documentation, leading to more boilerplate code.
+
+###### &nbsp;   • Django (with Django REST Framework)
+
+###### Very powerful and feature-rich, but introduces significant complexity and structure overhead that exceeds the needs of our project.
+
+
+
+### Decision Outcome
+
+###### FastAPI provides the best balance between simplicity, structure, and modern API features for split-happens. It integrates seamlessly with our layered architecture, supports synchronous database access, and offers built-in validation and documentation with minimal configuration.
+
+###### We will continue to use FastAPI as the backend framework and implement all API endpoints in a synchronous manner, following REST principles and clear separation of concerns.
+
+
+
+### Conclusion
+
+###### FastAPI is a robust and well-suited framework for the backend of split-happens. Its combination of clarity, strong typing, validation, and documentation supports maintainable development and aligns with both our technical requirements and educational goals.
+
+
+
