@@ -2,6 +2,7 @@ import flet as ft
 from router import Router
 from routes import ROUTES
 import httpx
+from .controller.categorie_service import test_request
 
 
 def main(page: ft.Page):
@@ -14,5 +15,7 @@ def main(page: ft.Page):
 
     Router(page, ROUTES)
     page.go("/start")
+    test_request()
+
 
 ft.app(target=main, assets_dir="assets")
