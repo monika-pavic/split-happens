@@ -5,6 +5,7 @@ from db.schemas.association_tables import group_members
 from db.schemas.users import User
 from models import GroupCreate, GroupUpdate
 from exceptions import DatabaseOperationException
+from models import GroupMember
 
 
 class GroupOperations:
@@ -16,6 +17,17 @@ class GroupOperations:
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
         
+
+class GroupOperations:
+
+    @staticmethod
+    def get_groups_for_user(db: Session, user_id: int):
+        return (
+            db.query(Group)
+            .join(group_members)
+            .filter(group_members.c.user_id == user_id)
+            .all())
+
     @staticmethod
     def get_group_by_id(db: Session, group_id: int) -> Group | None:
         try:
