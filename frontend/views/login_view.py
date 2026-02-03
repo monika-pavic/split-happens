@@ -1,5 +1,6 @@
 import flet as ft
 from ui_components.logo import ShowLogo
+from controller.authentification_service import login
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -15,6 +16,13 @@ def LoginView(page: ft.Page):
 
     def go_home(e):
         page.go("/home")
+
+    def authenticate_user(email_tf, password_tf):
+        try:
+            login(page, email_tf.value, password_tf.value)
+            go_home(None)
+        except Exception as e:
+           print(f"Login failed: {e}")
 
     header = ft.Container(
         width=float("inf"),
@@ -116,7 +124,7 @@ def LoginView(page: ft.Page):
             border_radius=6,
             content=ft.TextButton(
                 "Done",
-                on_click=go_home,
+                on_click=lambda e: authenticate_user(email_tf, password_tf),
                 style=ft.ButtonStyle(
                     color={"": "white"},
                     text_style=ft.TextStyle(size=14, weight=ft.FontWeight.W_500),
