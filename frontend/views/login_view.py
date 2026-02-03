@@ -1,6 +1,7 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 from controller.authentification_service import login
+from core.exceptions import FailedToLoginException
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -9,7 +10,6 @@ SEA = "#3BBDB3"
 
 
 def LoginView(page: ft.Page):
-
     
     def go_register(e):
         page.go("/register")
@@ -21,8 +21,15 @@ def LoginView(page: ft.Page):
         try:
             login(page, email_tf.value, password_tf.value)
             go_home(None)
-        except Exception as e:
-           print(f"Login failed: {e}")
+        except FailedToLoginException as e:
+            banner = ft.Banner(
+            leading=ft.Icon(ft.Icons.ERROR_OUTLINE, color=ft.Colors.PRIMARY),
+            content=ft.Text(f"Login failed. {e}"),
+            actions=[ft.TextButton("Dismiss", on_click=lambda _: page.close(banner))],
+            bgcolor=ft.Colors.SECONDARY_CONTAINER,
+            open=True,
+            )
+            page.open(banner)
 
     header = ft.Container(
         width=float("inf"),
