@@ -33,7 +33,8 @@ class UserService:
         else:
             try:
                 # Overwrite password with it's hash to only save the hash
-                # user_data.password = 
+                user_data.password = user_data.password.hashed()
+                print("hash: "+ user_data.password)
                 new_user = UserOperations.create_new_user(self.db, user_data)
                 return UserResponse.from_orm(new_user)
             

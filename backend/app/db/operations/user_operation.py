@@ -48,9 +48,11 @@ class UserOperations:
             new_user = User(
                 username=user_data.username,
                 email=user_data.email,
-                password=user_data.password.get_secret_value(),
+                password=user_data.password,
                 first_name=user_data.firstname,
                 last_name = user_data.lastname,
+                is_active=True,
+                role_id = 1,
                 debits = [],
                 groups = []
             )

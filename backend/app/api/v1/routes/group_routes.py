@@ -6,11 +6,10 @@ from models.group_model import GroupCreate ,GroupUpdate, GroupMember, GroupAdmin
 from services.group_service import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 from auth.jwt_bearer import validate_jwt_user
-router = APIRouter(prefix="/groups", tags=["groups"])
+router = APIRouter(prefix="/groups", tags=["groups"],dependencies=[Depends(validate_jwt_user)])
 
 @router.get("/", response_model=list[GroupBase])
-def get_all_groups(db: Session = Depends(get_db_session), 
-                   current_user_id: int = Depends(validate_jwt_user)) -> list[GroupBase]:
+def get_all_groups(db: Session = Depends(get_db_session)):
     # Create service instance
     service = GroupService(db)
     try:
@@ -28,8 +27,7 @@ def get_all_groups(db: Session = Depends(get_db_session),
 
 @router.get("/{group_id}", response_model=GroupResponse)
 def get_group_by_id(group_id: int,
-                    db: Session = Depends(get_db_session), 
-                    current_user_id: int = Depends(validate_jwt_user)):
+                    db: Session = Depends(get_db_session)):
     service = GroupService(db)
 
     group = service.get_group_by_id(group_id)
@@ -54,8 +52,7 @@ def create_group(group_data: GroupCreate,
 @router.patch("/{group_id}", response_model=GroupResponse)
 def update_group(group_id: int, 
                  group_data: GroupUpdate, 
-                 db: Session = Depends(get_db_session), 
-                 current_user_id: int = Depends(validate_jwt_user)):
+                 db: Session = Depends(get_db_session)):
 
     service = GroupService(db)
     try:
@@ -72,8 +69,7 @@ def update_group(group_id: int,
 
 @router.delete("/{group_id}", status_code=204)
 def delete_group(group_id: int, 
-                 db: Session = Depends(get_db_session),
-                 current_user_id: int = Depends(validate_jwt_user)):
+                 db: Session = Depends(get_db_session)):
 
     service = GroupService(db)
 
@@ -90,7 +86,7 @@ def delete_group(group_id: int,
 def add_group_members(
     group_id: int,
     members: list[GroupMember],
-    db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -109,7 +105,7 @@ def add_group_members(
 def remove_group_members(
     group_id: int,
     members: list[GroupMember],
-    db: Session = Depends(get_db_session), current_user_id: int = Depends(validate_jwt_user)
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -132,8 +128,7 @@ def remove_group_members(
 def add_group_admins(
     group_id: int,
     admins: list[GroupAdmin],
-    db: Session = Depends(get_db_session),
-    current_user_id: int = Depends(validate_jwt_user)
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -156,8 +151,7 @@ def add_group_admins(
 def remove_group_admins(
     group_id: int,
     admins: list[GroupAdmin],
-    db: Session = Depends(get_db_session),
-    current_user_id: int = Depends(validate_jwt_user)
+    db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
     caller = 1
@@ -175,8 +169,7 @@ def remove_group_admins(
 def get_group_members( 
     group_id: int,
     db: Session = Depends(get_db_session),
-    caller: int = 1,
-    current_user_id: int = Depends(validate_jwt_user)
+    caller: int = 1
 ):
     service = GroupService(db)
     try:
