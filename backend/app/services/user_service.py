@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from db.operations.user_operation import UserOperations
+from auth.password_handler import BcryptPasswordHasher
 from models.user_model import (
     UserResponse,
     UserCreate,
@@ -15,9 +16,15 @@ from exceptions import (
 
 
 class UserService:
-    def __init__(self, db: Session, user_operations=UserOperations):
+    def __init__(
+        self,
+        db: Session,
+        user_operations=UserOperations,
+        password_hasher=None,
+    ):
         self.db = db
         self.user_operations = user_operations
+        self.password_hasher = password_hasher or BcryptPasswordHasher()
 
     def get_all_users(self) -> list[UserResponse]:
         return self.user_operations.get_all_users(self.db)
@@ -39,7 +46,7 @@ class UserService:
             user_create_internal = UserCreateInternal(
                 username=user_data.username,
                 email=user_data.email,
-                password_hash=user_data.password.hashed(),
+                password_hash=self.password_hasher.hash_password(user_data.password),
                 firstname=user_data.firstname,
                 lastname=user_data.lastname,
             )
@@ -60,9 +67,11 @@ class UserService:
             email=user_data.email,
             firstname=user_data.firstname,
             lastname=user_data.lastname,
-            password_hash=user_data.password.hashed()
-            if user_data.password is not None
-            else None,
+            password_hash=(
+                self.password_hasher.hash_password(user_data.password)
+                if user_data.password is not None
+                else None
+            ),
         )
         updated_user = self.user_operations.update_user(
             self.db, user_id, user_update_internal
