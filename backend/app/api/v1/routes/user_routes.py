@@ -5,10 +5,9 @@ from models.user_model import UserCreate, UserUpdate
 from db.session import get_db_session
 from models import UserResponse
 from services import UserService
-from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException,  FailedToGetUsersException
+from exceptions import DatabaseOperationException, UserNotFoundException, UserAlreadyExistsException
 from auth.jwt_bearer import validate_jwt_user
 from fastapi.security import OAuth2PasswordBearer
-from auth.jwt_handler import decode_token
 
 cfg = get_config()
 router = APIRouter(prefix="/users",dependencies=[Depends(validate_jwt_user)])
@@ -18,8 +17,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{cfg.API_VERSION_PATH}/auth/logi
 def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
   
     service = UserService(db)
-    try:
-        
+    try:        
         users = service.get_all_users()
     #except APIServiceException as e:
     #   raise HTTPException(status_code=500, detail=str(e))
@@ -41,7 +39,7 @@ def get_user_me(db: Session = Depends(get_db_session), user_id: int = Depends(va
 
 
 @router.get("/{user_id}", response_model=UserResponse)
-def get_user_by_id(db: Session = Depends(get_db_session) ):
+def get_user_by_id(user_id: int, db: Session = Depends(get_db_session) ):
     service = UserService(db)
     try:
         return service.get_user_by_id(user_id)

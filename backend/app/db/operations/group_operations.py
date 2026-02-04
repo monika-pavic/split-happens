@@ -3,22 +3,35 @@ from sqlalchemy import select
 from db.schemas.groups import Group
 from db.schemas.users import User
 from models import GroupCreate, GroupUpdate
+from models.group_model import GroupBase, GroupResponse
 from exceptions import DatabaseOperationException
 
 
 class GroupOperations:
+
     @staticmethod
-    def get_all_groups(db: Session) -> list[Group]:
+    def _to_group_base(group: Group) -> GroupBase:
+        return GroupBase.model_validate(group)
+
+    @staticmethod
+    def _to_group_response(group: Group) -> GroupResponse:
+        return GroupResponse.model_validate(group)
+
+    @staticmethod
+    def get_all_groups(db: Session) -> list[GroupBase]:
         try:
             groups = db.execute(select(Group)).scalars().all()
-            return list(groups)
+            return [GroupOperations._to_group_base(g) for g in list(groups)]
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
         
     @staticmethod
-    def get_group_by_id(db: Session, group_id: int) -> Group | None:
+    def get_group_by_id(db: Session, group_id: int) -> GroupResponse | None:
         try:
-            return db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
+            group = db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
+            if group is None:
+                return None
+            return GroupOperations._to_group_response(group)
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
 
@@ -49,7 +62,7 @@ class GroupOperations:
             raise DatabaseOperationException("Failed to check group admin status") from e
 
     @staticmethod
-    def create_new_group(db: Session, group_data: GroupCreate) -> Group:
+    def create_new_group(db: Session, group_data: GroupCreate) -> GroupResponse:
         try:
             new_group = Group(
                 title=group_data.title,
@@ -70,7 +83,7 @@ class GroupOperations:
             db.commit()
             db.refresh(new_group)
 
-            return new_group
+            return GroupOperations._to_group_response(new_group)
 
         except Exception as e:
             db.rollback()
@@ -110,7 +123,7 @@ class GroupOperations:
 
 
     @staticmethod
-    def update_group(db: Session, group_id: int, group_data: GroupUpdate) -> Group:
+    def update_group(db: Session, group_id: int, group_data: GroupUpdate) -> GroupResponse:
         try:
             group = db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
             if not group:
@@ -126,7 +139,7 @@ class GroupOperations:
 
             db.commit()
             db.refresh(group)
-            return group
+            return GroupOperations._to_group_response(group)
 
         except Exception as e:
             raise DatabaseOperationException(

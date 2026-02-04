@@ -21,7 +21,7 @@ class TransactionCreate(TransactionBase):
 
 class TransactionUpdate(BaseModel):
     purpose: Optional[str] = None
-    amount: Optional[str] = None
+    amount: Optional[Decimal] = None
     date: Optional[datetime] = None
     user_id: Optional[int] = None
     category_id: Optional[int] = None

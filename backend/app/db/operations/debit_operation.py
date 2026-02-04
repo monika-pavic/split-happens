@@ -3,50 +3,56 @@ from sqlalchemy import select
 
 from db.schemas.debits import Debit
 from models import DebitCreate
+from models.debit_model import DebitResponse
 from exceptions import (
     DatabaseOperationException)
 
 class DebitOperations:
 
     @staticmethod
-    def get_debit_by_id(db: Session, debit_id: int) -> Debit | None:
-        return db.execute(
-            select(Debit).where(Debit.id == debit_id)
-        ).scalar_one_or_none()
+    def _to_debit_response(debit: Debit) -> DebitResponse:
+        return DebitResponse.model_validate(debit)
 
     @staticmethod
-    def get_debits_for_user(db: Session, user_id: int) -> list[Debit]:
+    def get_debit_by_id(db: Session, debit_id: int) -> DebitResponse | None:
+        try:
+            debit = db.execute(select(Debit).where(Debit.id == debit_id)).scalar_one_or_none()
+            if debit is None:
+                return None
+            return DebitOperations._to_debit_response(debit)
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get debit by id") from e
+
+    @staticmethod
+    def get_debits_for_user(db: Session, user_id: int) -> list[DebitResponse]:
         try:    
-            return (
-                 db.execute(
-                    select(Debit).where(Debit.user_id == user_id)
-                ).scalars()
-                .all()
+            debits = (
+                db.execute(select(Debit).where(Debit.user_id == user_id)).scalars().all()
             )
+            return [DebitOperations._to_debit_response(d) for d in debits]
         except Exception as e:
             raise DatabaseOperationException("Failed to get debits for user") from e
         
     @staticmethod
-    def get_debits_for_transaction(db: Session, transaction_id: int) -> list[Debit]:
+    def get_debits_for_transaction(db: Session, transaction_id: int) -> list[DebitResponse]:
         try:    
-            return (
-                 db.execute(
-                    select(Debit).where(Debit.transaction_id == transaction_id)
-                ).scalars()
-                .all()
+            debits = (
+                db.execute(select(Debit).where(Debit.transaction_id == transaction_id)).scalars().all()
             )
+            return [DebitOperations._to_debit_response(d) for d in debits]
         except Exception as e:
             raise DatabaseOperationException("Failed to get debits for transaction") from e
 
     @staticmethod
     def get_total_debt_for_user(
         db: Session,
-        user_id: int) -> list[Debit]:
+        user_id: int) -> list[DebitResponse]:
         try:
             result = db.execute(
                 select(Debit).where(Debit.user_id == user_id)
             )
-            return result.scalars().all()
+            debits = result.scalars().all()
+            return [DebitOperations._to_debit_response(d) for d in debits]
 
         except Exception as e:
             raise DatabaseOperationException(
@@ -54,7 +60,7 @@ class DebitOperations:
             ) from e
         
     @staticmethod
-    def create_debit(db: Session, debits_data: list[DebitCreate]) -> list[Debit]:
+    def create_debit(db: Session, debits_data: list[DebitCreate]) -> list[DebitResponse]:
         try:
             debits = [
                 Debit(
@@ -71,7 +77,7 @@ class DebitOperations:
             for d in debits:
                 db.refresh(d)
 
-            return debits
+            return [DebitOperations._to_debit_response(d) for d in debits]
         except Exception as e:
             raise DatabaseOperationException("Failed to create debits") from e
 

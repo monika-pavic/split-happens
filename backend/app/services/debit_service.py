@@ -3,37 +3,33 @@ from decimal import Decimal
 from db.operations.debit_operation import DebitOperations
 from models.debit_model import DebitResponse
 from exceptions import FailedToGetDebitsException, DebitNotFoundException
-from pydantic import ValidationError as PydanticValidationError
 
 class DebitService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, debit_ops=DebitOperations):
         self.db = db
+        self.debit_ops = debit_ops
 
     def get_debit_by_id(self, debit_id: int) -> DebitResponse:
-        debit = DebitOperations.get_debit_by_id(self.db, debit_id)
+        debit = self.debit_ops.get_debit_by_id(self.db, debit_id)
         if not debit:
                 raise DebitNotFoundException(f"Debit with id {debit_id} not found")
-        try:
-            return DebitResponse.from_orm(debit)
-        except PydanticValidationError as e:
-            raise FailedToGetDebitsException("Failes to convert debit to response model") from e
+
+        return debit
         
     def get_debits_for_user(self, user_id: int) -> list[DebitResponse]:
-        debits = DebitOperations.get_debits_for_user(self.db, user_id)
         try:
-            return [DebitResponse.from_orm(d) for d in debits]
-        except PydanticValidationError as e:
-            raise FailedToGetDebitsException("Failed to convert user debits") from e
+            return self.debit_ops.get_debits_for_user(self.db, user_id)
+        except Exception as e:
+            raise FailedToGetDebitsException("Failed to retrieve user debits") from e
         
     def get_debits_for_transaction(self, transaction_id: int) -> list[DebitResponse]:
-        debits = DebitOperations.get_debits_for_transaction(self.db, transaction_id)
         try:
-            return [DebitResponse.from_orm(d) for d in debits]
-        except PydanticValidationError as e:
-            raise FailedToGetDebitsException("Failed to convert user debits") from e
+            return self.debit_ops.get_debits_for_transaction(self.db, transaction_id)
+        except Exception as e:
+            raise FailedToGetDebitsException("Failed to retrieve transaction debits") from e
 
     def get_total_debt_for_user(self, user_id: int) -> Decimal:
-        debits = DebitOperations.get_total_debt_for_user(self.db, user_id)
+        debits = self.debit_ops.get_total_debt_for_user(self.db, user_id)
 
         total = sum(
         (Decimal(d.amount) for d in debits),Decimal("0.00")  

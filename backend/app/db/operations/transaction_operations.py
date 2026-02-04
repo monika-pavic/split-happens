@@ -2,28 +2,37 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from db.schemas.transactions import Transaction
 from db.schemas.groups import Group
-from models.transaction_model import TransactionCreate, TransactionUpdate
+from models.transaction_model import TransactionCreate, TransactionUpdate, TransactionResponse
 from exceptions import DatabaseOperationException 
 
 
 class TransactionOperations:
+
     @staticmethod
-    def get_all_transactions(db: Session) -> list[Transaction]:
+    def _to_transaction_response(transaction: Transaction) -> TransactionResponse:
+        return TransactionResponse.model_validate(transaction)
+    
+    @staticmethod
+    def get_all_transactions(db: Session) -> list[TransactionResponse]:
         try:
-            return db.execute(select(Transaction)).scalars().all()
+            transactions = db.execute(select(Transaction)).scalars().all()
+            return [TransactionOperations._to_transaction_response(t) for t in transactions]
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
         
     @staticmethod
-    def get_transaction_by_id(db: Session, transaction_id: int) -> Transaction | None:
+    def get_transaction_by_id(db: Session, transaction_id: int) -> TransactionResponse | None:
         try:
             result = db.execute(select(Transaction).where(Transaction.id == transaction_id))
-            return result.scalars().one_or_none()
+            transaction = result.scalars().one_or_none()
+            if transaction is None:
+                return None
+            return TransactionOperations._to_transaction_response(transaction)
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
         
     @staticmethod
-    def create_transaction(db: Session,transaction_data: TransactionCreate) -> Transaction:
+    def create_transaction(db: Session,transaction_data: TransactionCreate) -> TransactionResponse:
         try:
             group = db.execute(
             select(Group).where(Group.id == transaction_data.group_id)).scalar_one_or_none()
@@ -86,11 +95,11 @@ class TransactionOperations:
 
         
     @staticmethod
-    def update_transaction(db: Session, transaction_id: int, transaction_data: TransactionUpdate) -> Transaction:
+    def update_transaction(db: Session, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
         try:
             transaction = db.execute(select(Transaction).where(Transaction.id == transaction_id)).scalar_one_or_none()
             if not transaction:
-                return None
+                raise DatabaseOperationException("Transaction not found")
 
             # nur Felder setzen, die nicht None sind
             if transaction_data.purpose is not None:
@@ -106,7 +115,7 @@ class TransactionOperations:
 
             db.commit()
             db.refresh(transaction)
-            return transaction
+            return TransactionOperations._to_transaction_response(transaction)
 
         except Exception as e:
             raise DatabaseOperationException(

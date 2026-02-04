@@ -13,13 +13,14 @@ app = FastAPI()
 
 @app.on_event("startup")
 def startup() -> None:
+    db_gen = get_db_session()
     try:
-        db = next(get_db_session())
+        db = next(db_gen)
         init_db(db)
     except Exception as e:
         print(f"Failed to initialize database: {e}")
     finally:
-        db.close()
+        db_gen.close()
 
 app.include_router(
    prefix="/api/v1",
