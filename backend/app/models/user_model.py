@@ -1,42 +1,23 @@
 from typing import Optional
-from models.custom_types import Password
+from models.custom_types import Password, UserRole, PublicUserRole
+
 
 from pydantic import BaseModel, EmailStr
+
+# Public DTOs
+
 class UserBase(BaseModel):
+    id: int
     email: EmailStr
     class Config:
             from_attributes = True
             validate_by_name = True
 
-
-class UserInternal(BaseModel):
-    id: int
+class UserResponse(UserBase):
     username: str
-    email: EmailStr
-    password_hash: str
-    is_active: bool
-    role_id: int
-
-    class Config:
-        from_attributes = True
-        validate_by_name = True
-
-
-class UserCreateInternal(BaseModel):
-    username: str
-    email: EmailStr
-    password_hash: str
     firstname: str
     lastname: str
-    is_active: bool = True
-    role_id: int = 1
-
-
-class UserUpdateInternal(BaseModel):
-    email: Optional[EmailStr] = None
-    firstname: Optional[str] = None
-    lastname: Optional[str] = None
-    password_hash: Optional[str] = None
+    role: PublicUserRole
 
 class UserCreate(BaseModel):
     username: str
@@ -50,6 +31,51 @@ class UserUpdate(BaseModel):
     firstname: Optional[str] = None
     lastname: Optional[str] = None
     password: Optional[Password] = None
+    current_password: Optional[Password] = None
 
-class UserResponse(UserBase):
+#######################################
+
+# Internal User Models
+class InternalUserBase(BaseModel):
+    username: str
+    email: EmailStr
+    firstname: str
+    lastname: str
+    is_active: bool = True
+    # Default role is user
+    role_id: UserRole = UserRole.USER
+
+    class Config:
+        from_attributes = True
+        validate_by_name = True
+
+
+class InternalUser(InternalUserBase):
     id: int
+    password_hash: str
+
+
+class InternalUserCreate(InternalUserBase):
+    password_hash: str
+
+
+class InternalUserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    firstname: Optional[str] = None
+    lastname: Optional[str] = None
+    password_hash: Optional[str] = None
+    is_active: Optional[bool] = None
+    role_id: Optional[UserRole] = None
+
+
+class InternalUserRef(BaseModel):
+    id: int
+    username: Optional[str] = None
+    email: Optional[EmailStr] = None
+    firstname: Optional[str] = None
+    lastname: Optional[str] = None
+    role_id: Optional[UserRole] = None
+
+    class Config:
+        from_attributes = True
+        validate_by_name = True

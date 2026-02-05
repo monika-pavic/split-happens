@@ -17,6 +17,14 @@ class Transaction(Base):
     user_id : Mapped[int]= mapped_column(Integer, ForeignKey('users.id'))
     category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
 
+    user: Mapped["schema.User"] = relationship("User")
+    category: Mapped["schema.Category"] = relationship("Category")
+    debits: Mapped[list["schema.Debit"]] = relationship(
+        "Debit",
+        back_populates="transaction",
+        cascade="all, delete-orphan",
+    )
+
     groups : Mapped[list["schema.Group"]] = relationship(
         "Group",
         secondary="transaction_groups",

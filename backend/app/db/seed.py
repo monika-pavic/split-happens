@@ -6,24 +6,13 @@ from db.schemas.categories import Category
 from db.schemas.groups import Group
 from db.schemas.roles import Role
 from db.schemas.users import User
+from models.custom_types import CategoryType, UserRole
 import bcrypt
 
 
-DEFAULT_CATEGORIES = [
-    ("Food"),
-    ("Groceries"),
-    ("Transport"),
-    ("Travel"),
-    ("Activities"),
-    ("Shopping"),
-    ("Bills"),
-    ("other"),
-]
+DEFAULT_CATEGORIES = [cat for cat in CategoryType]
 
-DEFAULT_ROLES = [
-    ("admin"),
-    ("user")
-]
+DEFAULT_ROLES = [ role for role in UserRole]
 
 
 def __seed_categories(db: Session) -> None:
@@ -37,9 +26,9 @@ def __seed_categories(db: Session) -> None:
 
     to_create: List[Category] = []
     for name in DEFAULT_CATEGORIES:
-        if name.lower() in existing_names:
+        if name.value.lower() in existing_names:
             continue
-        to_create.append(Category(name=name))
+        to_create.append(Category(name=name.value))
 
     if to_create:
         try:
@@ -52,18 +41,17 @@ def __seed_categories(db: Session) -> None:
 
 def __seed_roles(db: Session) -> None:
     """Ensure the default roles exist"""
-    # Check for existing roles by lowercase name
-    existing = db.execute(
-        select(Role.name)
-    ).all()
-
+    existing = db.execute(select(Role.id, Role.name)).all()
+    existing_ids = {row.id for row in existing if row.id is not None}
     existing_names = {row.name.lower() for row in existing if row.name}
 
     to_create: List[Role] = []
-    for name in DEFAULT_ROLES:
-        if name.lower() in existing_names:
+    for role in UserRole:
+        role_id = int(role.value)
+        role_name = role.name.lower()
+        if role_id in existing_ids or role_name in existing_names:
             continue
-        to_create.append(Role(name=name))
+        to_create.append(Role(id=role_id, name=role_name))
 
     if to_create:
         try:
@@ -81,8 +69,7 @@ def __seed_users(db: Session) -> None:
         return
 
     # Rollen holen
-    roles = db.execute(select(Role)).scalars().all()
-    role_map = {r.name: r.id for r in roles}
+    #roles = db.execute(select(Role)).scalars().all()
 
     def hash_pw(raw: str) -> str:
         return bcrypt.hashpw(
@@ -97,7 +84,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("admin123"),
             first_name="Admin",
             last_name="User",
-            role_id=role_map["admin"],
+            role_id=UserRole.ADMIN.value,
             is_active=True,
         ),
         User(
@@ -106,7 +93,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("password123"),
             first_name="John",
             last_name="Doe",
-            role_id=role_map["user"],
+            role_id=UserRole.USER.value,
             is_active=True,
 
         ),
@@ -116,7 +103,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("password123"),
             first_name="Jane",
             last_name="Doe",
-            role_id=role_map["user"],
+            role_id=UserRole.USER.value,
             is_active=True,
 
         ),
@@ -126,7 +113,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("password123"),
             first_name="Max",
             last_name="Mustermann",
-            role_id=role_map["user"],
+            role_id=UserRole.USER.value,
             is_active=True,
 
         ),
@@ -136,7 +123,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("password123"),
             first_name="Erika",
             last_name="Mustermann",
-            role_id=role_map["user"],
+            role_id=UserRole.USER.value,
             is_active=True,
         ),
         User(
@@ -145,7 +132,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("password123"),
             first_name="Paul",
             last_name="Smith",
-            role_id=role_map["user"],
+            role_id=UserRole.USER.value,
             is_active=True,
         ),
     ]

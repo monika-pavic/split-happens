@@ -1,5 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
+from models.custom_types import GroupRole
+from models.user_model import InternalUserRef
+
+# Public DTOs
 
 class GroupBase(BaseModel):
     id: int
@@ -27,7 +31,48 @@ class GroupResponse(GroupBase):
 
 class GroupMember(BaseModel):
     user_id: int
-    group_role: Optional[str] = "member"
+    group_role: GroupRole = GroupRole.GROUP_MEMBER
 
-class GroupAdmin(BaseModel):
-    user_id: int
+
+
+#######################################
+
+# Internal Group Models
+
+
+class InternalGroupBase(BaseModel):
+    title: str
+    password: str
+    members: list["InternalGroupMember"] = Field(default_factory=list)
+
+    class Config:
+       from_attributes = True
+       validate_by_name = True
+
+
+class InternalGroup(InternalGroupBase):
+    id: int
+
+
+class InternalGroupCreate(InternalGroupBase):
+    pass
+
+
+class InternalGroupUpdate(BaseModel):
+    title: Optional[str] = None
+    password: Optional[str] = None
+    members: Optional[list["InternalGroupMember"]] = None
+
+
+class InternalGroupRef(BaseModel):
+    id: int
+    title: Optional[str] = None
+
+    class Config:
+       from_attributes = True
+       validate_by_name = True
+
+
+class InternalGroupMember(BaseModel):
+    user: InternalUserRef
+    group_role: GroupRole = GroupRole.GROUP_MEMBER

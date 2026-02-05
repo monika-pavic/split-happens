@@ -28,4 +28,8 @@ class InvalidGroupOperationException(APIServiceException):
     """Raised when ua user tries to do a forbidden operation in context of a group"""
     pass
 
+class InvalidPasswordException(APIServiceException):
+    """Raised when a user tries to set an invalid password"""
+    pass
+
 

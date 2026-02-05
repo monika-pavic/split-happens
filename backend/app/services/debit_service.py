@@ -2,6 +2,9 @@ from sqlalchemy.orm import Session
 from decimal import Decimal
 from db.operations.debit_operation import DebitOperations
 from models.debit_model import DebitResponse
+from models.user_model import UserResponse
+from models import InternalDebit
+from models.custom_types import UserRole, to_public_user_role
 from exceptions import FailedToGetDebitsException, DebitNotFoundException
 
 class DebitService:
@@ -9,22 +12,44 @@ class DebitService:
         self.db = db
         self.debit_ops = debit_ops
 
+    def _internal_to_response(self, internal: InternalDebit) -> DebitResponse:
+        user = internal.user
+        return DebitResponse(
+            id=internal.id,
+            amount=internal.amount,
+            transaction_id=internal.transaction.id,
+            user=UserResponse(
+                id=user.id,
+                username=(user.username or ""),
+                email=(user.email or ""),
+                firstname=(user.firstname or ""),
+                lastname=(user.lastname or ""),
+                role=to_public_user_role(
+                    user.role_id if isinstance(getattr(user, "role_id", None), UserRole) else None
+                ),
+            ),
+        )
+
     def get_debit_by_id(self, debit_id: int) -> DebitResponse:
         debit = self.debit_ops.get_debit_by_id(self.db, debit_id)
         if not debit:
                 raise DebitNotFoundException(f"Debit with id {debit_id} not found")
 
-        return debit
+        return self._internal_to_response(debit)
         
     def get_debits_for_user(self, user_id: int) -> list[DebitResponse]:
         try:
-            return self.debit_ops.get_debits_for_user(self.db, user_id)
+            debits: list[InternalDebit] = self.debit_ops.get_debits_for_user(self.db, user_id)
+            return [self._internal_to_response(d) for d in debits]
         except Exception as e:
             raise FailedToGetDebitsException("Failed to retrieve user debits") from e
         
     def get_debits_for_transaction(self, transaction_id: int) -> list[DebitResponse]:
         try:
-            return self.debit_ops.get_debits_for_transaction(self.db, transaction_id)
+            debits: list[InternalDebit] = self.debit_ops.get_debits_for_transaction(
+                self.db, transaction_id
+            )
+            return [self._internal_to_response(d) for d in debits]
         except Exception as e:
             raise FailedToGetDebitsException("Failed to retrieve transaction debits") from e
 

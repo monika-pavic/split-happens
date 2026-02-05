@@ -1,12 +1,50 @@
 from sqlalchemy.orm import Session
 from db.operations import GroupOperations
-from models.group_model import GroupBase, GroupResponse, GroupCreate, GroupUpdate, GroupMember, GroupAdmin
+from models.group_model import GroupResponse, GroupCreate, GroupUpdate, GroupMember
+from models import InternalGroup, InternalGroupCreate, InternalGroupUpdate
+from models.group_model import InternalGroupMember
+from models.user_model import InternalUserRef
+from models.custom_types import GroupRole
 from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException
 
 class GroupService:
     def __init__(self, db: Session, group_operations=GroupOperations):
         self.db = db
         self.group_operations = group_operations
+
+    def _to_internal_create(self, dto: GroupCreate) -> InternalGroupCreate:
+        return InternalGroupCreate(
+            title=dto.title,
+            password=dto.password,
+            members=[
+                InternalGroupMember(user=InternalUserRef(id=uid), group_role=GroupRole.GROUP_MEMBER)
+                for uid in list(dto.group_members)
+            ],
+        )
+
+    def _to_internal_update(self, dto: GroupUpdate) -> InternalGroupUpdate:
+        members: list[InternalGroupMember] | None = None
+        if dto.group_members is not None:
+            member_ids = [int(x) for x in dto.group_members]
+            members = [
+                InternalGroupMember(user=InternalUserRef(id=uid), group_role=GroupRole.GROUP_MEMBER)
+                for uid in member_ids
+            ]
+
+        return InternalGroupUpdate(
+            title=dto.title,
+            password=dto.password,
+            members=members,
+        )
+
+    def _internal_to_response(self, internal: InternalGroup) -> GroupResponse:
+        return GroupResponse(
+            id=internal.id,
+            title=internal.title,
+            password=internal.password,
+            group_members=[m.user.id for m in internal.members],
+            userbalance=0.0,
+        )
 
     def _assert_user_is_group_member(self, group_id: int, user_id: int):
         if not self.group_operations.is_user_member(self.db, group_id, user_id):
@@ -77,9 +115,9 @@ class GroupService:
     def add_group_admins(
         self,
         group_id: int,
-        admins: list[GroupAdmin],
+        admins: list[GroupMember],
         current_user_id: int,
-    ) -> list[GroupAdmin]:
+    ) -> list[GroupMember]:
         # Caller must be admin
         self._assert_user_is_group_admin(group_id, current_user_id)
         admin_user_ids = [a.user_id for a in admins]
@@ -101,19 +139,19 @@ class GroupService:
         new_admins = [uid for uid in admin_user_ids if uid not in existing_admins]
 
         if not new_admins:
-            return admins
+            return [GroupMember(user_id=uid, group_role=GroupRole.GROUP_ADMIN) for uid in admin_user_ids]
 
         try:
             # Add new admins
             self.group_operations.add_group_admins(self.db, group_id, new_admins)
-            return admins
+            return [GroupMember(user_id=uid, group_role=GroupRole.GROUP_ADMIN) for uid in admin_user_ids]
         except Exception as e:
             raise DatabaseOperationException("Failed to add group admins") from e
 
     def remove_group_admins(
         self,
         group_id: int,
-        admins: list[GroupAdmin],
+        admins: list[GroupMember],
         current_user_id: int,
     ) -> None:
         # Caller must be admin
@@ -140,28 +178,37 @@ class GroupService:
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group admins") from e
 
-    def get_all_groups(self) -> list[GroupBase]:
+    def get_all_groups(self) -> list[GroupResponse]:
         try:
-            return self.group_operations.get_all_groups(self.db)
+            groups: list[InternalGroup] = self.group_operations.get_all_groups(self.db)
+            return [self._internal_to_response(g) for g in groups]
         except Exception as e:
             raise FailedToGetGroupsException("Failed to retrieve groups") from e
     
     def get_group_by_id(self, group_id: int)-> GroupResponse | None:
-        return self.group_operations.get_group_by_id(self.db, group_id)
+        grp = self.group_operations.get_group_by_id(self.db, group_id)
+        return self._internal_to_response(grp) if grp else None
     
     def create_new_group(self, group_data: GroupCreate) -> GroupResponse:
         try: 
-            return self.group_operations.create_new_group(self.db, group_data)
+            internal_create = self._to_internal_create(group_data)
+            created: InternalGroup = self.group_operations.create_new_group(
+                self.db, internal_create
+            )
+            return self._internal_to_response(created)
         
         except Exception as e:
             raise DatabaseOperationException( "Failed to create group") from e
 
     def update_group(self, group_id: int, group_data: GroupUpdate) -> GroupResponse:
-        updated_group = self.group_operations.update_group(self.db, group_id, group_data)
+        internal_update = self._to_internal_update(group_data)
+        updated_group = self.group_operations.update_group(
+            self.db, group_id, internal_update
+        )
         if not updated_group:
             raise GroupNotFoundException(f"Group with id {group_id} not found")
 
-        return updated_group
+        return self._internal_to_response(updated_group)
      
     def delete_group(self, group_id: int) -> None:
         deleted = self.group_operations.delete_group(self.db, group_id)
