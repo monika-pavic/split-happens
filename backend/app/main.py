@@ -8,8 +8,11 @@ from api.v1.routes.authentication_routes import router as authentication_router
 from api.v1.routes.category_routes import router as  category_router
 from api.v1.routes.transaction_routes import router as transaction_router
 from api.v1.routes.group_routes import router as group_router
+from exceptions.handlers import register_exception_handlers
 
 app = FastAPI()
+
+register_exception_handlers(app)
 
 @app.on_event("startup")
 def startup() -> None:
@@ -17,8 +20,9 @@ def startup() -> None:
     try:
         db = next(db_gen)
         init_db(db)
-    except Exception as e:
-        print(f"Failed to initialize database: {e}")
+    except Exception:
+        # Let global exception handler/logging handle details; avoid noisy prints.
+        raise
     finally:
         db_gen.close()
 
