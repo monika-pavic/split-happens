@@ -1,0 +1,19 @@
+from decimal import Decimal
+from pydantic import BaseModel
+from .user_model import UserReference
+from .group_model import GroupReference
+
+class BalanceBase(BaseModel):
+    amount: Decimal
+    class Config:
+            from_attributes = True
+            validate_by_name = True
+
+class BalanceResponse(BalanceBase):
+     user: UserReference
+     group: GroupReference
+
+
+class BalanceReference(BalanceResponse):
+    user: UserReference
+

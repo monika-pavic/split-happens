@@ -24,6 +24,7 @@ class AppConfig:
     JWT_SECRET_KEY: str = field(init=False)
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    JWT_ISSUER: str = field(init=False)
     
     def __post_init__(self) -> None:
         """
@@ -35,6 +36,7 @@ class AppConfig:
         # Required env vars
         object.__setattr__(self, "DATABASE_NAME", self._require_env("DATABASE_NAME"))
         object.__setattr__(self, "DATABASE_URL", self._require_env("DATABASE_URL"))
+        object.__setattr__(self, "JWT_ISSUER", self._require_env("BACKEND_URL"))
 
         # JWT secret: generated ONCE per process
         object.__setattr__(self, "JWT_SECRET_KEY", secrets.token_urlsafe(32))

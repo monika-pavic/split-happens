@@ -1,35 +1,43 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional
 
+from .debit_model import DebitReference
+from .user_model import UserReference
+from .group_model import GroupReference
+from .custom_types import CategoryType
+
 class TransactionBase(BaseModel):
+    id: int
+    date: datetime
     purpose: str
     amount: Decimal
-    date: datetime
-    #participants : list[int] # change to list of users
-    #class config may not be of use
+    category_id: CategoryType
     class Config:
         from_attributes = True
         validate_by_name = True
 
 class TransactionCreate(TransactionBase):
-    user_id : int
-    category_id: int
-    date: datetime
+    payer_id: int
     group_id: int
+    participants: list[EmailStr]
+
 
 class TransactionUpdate(BaseModel):
     purpose: Optional[str] = None
-    amount: Optional[str] = None
+    amount: Optional[Decimal] = None
+    participants: Optional[list[EmailStr]] = None
     date: Optional[datetime] = None
-    user_id: Optional[int] = None
-    category_id: Optional[int] = None
+    category: Optional[CategoryType] = None
+
 
 class TransactionResponse(TransactionBase):
-    id: int
-    category_id: int
-    user_id: int
+    payer: UserReference
+    participants: list[UserReference]
+    group: GroupReference
+    debits: list[DebitReference]
+
 
 class TransactionDelete(BaseModel):
     id: int

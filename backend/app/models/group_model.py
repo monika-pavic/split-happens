@@ -1,33 +1,42 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional
+from .balance_model import BalanceReference
+from .custom_types import GroupRole
+from .user_model import UserReference
 
 class GroupBase(BaseModel):
     id: int
     title: str
-    password: str
-    group_members: list
-    #commented out for creating test data!!!
-    #transaction_group: list
+
     class Config:
        from_attributes = True
        validate_by_name = True
 
+
 class GroupCreate(BaseModel):
     title: str
-    password: str
-    group_members: list[int]
+    group_members: list[EmailStr]
+
 
 class GroupUpdate(BaseModel):
+    group_id: Optional[int] = None
     title:  Optional[str] = None
-    password: Optional[str] = None
-    group_members: Optional[list] = None
+    group_members: Optional[list[EmailStr]] = None
+
 
 class GroupResponse(GroupBase):
-    userbalance: Optional[float] = 0.0
+    group_members: list[UserReference]
+    group_balances: list[BalanceReference]
+
 
 class GroupMember(BaseModel):
-    user_id: int
-    group_role: Optional[str] = "member"
+    user: UserReference
+    group_role: GroupRole
 
-class GroupAdmin(BaseModel):
-    user_id: int
+
+class GroupReference(BaseModel):
+    group_id: int
+    title: str
+
+class GroupDelete(BaseModel):
+    group_id: int
