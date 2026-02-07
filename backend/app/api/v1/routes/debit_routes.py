@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from decimal import Decimal
 from db.session import get_db_session
 from services.debit_service import DebitService
 from models.debit_model import DebitResponse, TotalDebtResponse
@@ -9,8 +8,9 @@ from exceptions import (
     DebitNotFoundException,
     FailedToGetDebitsException
 )
+from auth.jwt_bearer import validate_jwt_user
 
-router = APIRouter(prefix="/debits", tags=["debits"])
+router = APIRouter(prefix="/debits", tags=["debits"],dependencies=[Depends(validate_jwt_user)])
 
 @router.get("/{debit_id}", response_model=DebitResponse) 
 def get_debit_by_id(debit_id: int, db: Session = Depends(get_db_session)):
@@ -60,10 +60,7 @@ def get_debits_for_transaction(transaction_id: int, db: Session = Depends(get_db
         raise HTTPException(status_code= 500, detail= "Failed to retrieve transaction debits")
     
 @router.get("/user/{user_id}/total",response_model=TotalDebtResponse)
-
-def get_total_debt_for_user(
-    user_id: int,
-    db: Session = Depends(get_db_session)):
+def get_total_debt_for_user(user_id: int, db: Session = Depends(get_db_session)):
 
     service = DebitService(db)
 

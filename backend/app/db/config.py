@@ -1,7 +1,7 @@
 import contextlib
 from typing import Any, AsyncIterator
 from sqlalchemy import create_engine
-from app.core.settings import settings
+from core.settings import get_config
 from sqlalchemy.ext.asyncio import (
     AsyncConnection,
     AsyncSession,
@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
+cfg = get_config()
 
 class Base(DeclarativeBase):
     # https://docs.sqlalchemy.org/en/14/orm/extensions/asyncio.html#preventing-implicit-io-when-using-asyncsession
@@ -55,11 +56,11 @@ class DatabaseSessionManager:
             await session.close()
 
 
-__sessionmanager__ = DatabaseSessionManager(settings.db_url, {"echo": settings.debug_sql})
+__sessionmanager__ = DatabaseSessionManager(cfg.db_url, {"echo": cfg.debug_sql})
 
 
 async def get_db_session():
     async with __sessionmanager__.session() as session:
         yield session
 
-engine = create_engine(settings.db_url)
+engine = create_engine(cfg.db_url)

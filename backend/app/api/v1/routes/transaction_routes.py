@@ -4,9 +4,11 @@ from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
 from services import TransactionService, DebitService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
+from auth.jwt_bearer import validate_jwt_user
+
 from models.transaction_model import Transaction_Calculation
 from services.settlement_service import SettlementService
-router = APIRouter(prefix="/transactions", tags=["transactions"])
+router = APIRouter(prefix="/transactions", tags=["transactions"], dependencies=[Depends(validate_jwt_user)])
 
 
 
