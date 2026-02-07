@@ -4,25 +4,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from db.schemas.categories import Category
 from db.schemas.groups import Group
+from db.schemas.group_membership import GroupMembership
+from db.schemas.group_roles import GroupRole as GroupRoleDB
 from db.schemas.roles import Role
 from db.schemas.users import User
+from models.custom_types import CategoryType, GroupRole, UserRole
 import bcrypt
+from core.settings import get_config
+cfg = get_config()
+
+DEFAULT_CATEGORIES = [category.value for category in CategoryType]
+DEFAULT_ROLES = [role.value for role in UserRole]
 
 
-DEFAULT_CATEGORIES = [
-    ("Food"),
-    ("Groceries"),
-    ("Transport"),
-    ("Travel"),
-    ("Activities"),
-    ("Shopping"),
-    ("Bills"),
-    ("other"),
-]
-
-DEFAULT_ROLES = [
-    ("admin"),
-    ("user")
+DEFAULT_GROUP_ROLES = [
+    (cfg.GROUP_ADMIN_ROLE_ID, GroupRole.GroupAdmin.value),
+    (cfg.GROUP_MEMBER_ROLE_ID, GroupRole.GroupMember.value),
 ]
 
 
@@ -75,14 +72,36 @@ def __seed_roles(db: Session) -> None:
             raise e
 
 
+def __seed_group_roles(db: Session) -> None:
+    """Ensure the default group roles exist (with stable IDs)."""
+    existing = db.execute(select(GroupRoleDB.id, GroupRoleDB.name)).all()
+    existing_ids = {row.id for row in existing}
+    existing_names = {row.name for row in existing if row.name}
+
+    roles: list[GroupRoleDB] = []
+    for rid, name in DEFAULT_GROUP_ROLES:
+        if rid in existing_ids or name in existing_names:
+            continue
+        roles.append(GroupRoleDB(id=rid, name=name))
+
+    if not roles:
+        return
+
+    try:
+        db.add_all(roles)
+        db.flush()
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
+
+
 def __seed_users(db: Session) -> None:
-    # Abbrechen, wenn bereits User existieren
     if db.execute(select(User.id)).first():
         return
 
-    # Rollen holen
     roles = db.execute(select(Role)).scalars().all()
-    role_map = {r.name: r.id for r in roles}
+    role_map = {role.name: role.id for role in roles}
 
     def hash_pw(raw: str) -> str:
         return bcrypt.hashpw(
@@ -94,57 +113,57 @@ def __seed_users(db: Session) -> None:
         User(
             username="admin",
             email="admin@example.com",
-            password=hash_pw("admin123"),
+            password=hash_pw("Admin123!"),
             first_name="Admin",
             last_name="User",
             role_id=role_map["admin"],
             is_active=True,
         ),
         User(
-            username="john_doe",
-            email="john@example.com",
-            password=hash_pw("password123"),
-            first_name="John",
-            last_name="Doe",
+            username="jojo",
+            email="johannes.fischer@example.com",
+            password=hash_pw("Password123!"),
+            first_name="Johannes",
+            last_name="Fischer",
             role_id=role_map["user"],
             is_active=True,
 
         ),
         User(
-            username="jane_doe",
-            email="jane@example.com",
-            password=hash_pw("password123"),
-            first_name="Jane",
-            last_name="Doe",
+            username="moni",
+            email="monika.pavic@example.com",
+            password=hash_pw("Password123!"),
+            first_name="Monika",
+            last_name="Pavic",
             role_id=role_map["user"],
             is_active=True,
 
         ),
         User(
-            username="max_mustermann",
-            email="max@example.com",
-            password=hash_pw("password123"),
-            first_name="Max",
-            last_name="Mustermann",
+            username="maya",
+            email="maya.palmer@example.com",
+            password=hash_pw("Password123!"),
+            first_name="Maya",
+            last_name="Palmer",
             role_id=role_map["user"],
             is_active=True,
 
         ),
         User(
-            username="erika_mustermann",
-            email="erika@example.com",
-            password=hash_pw("password123"),
-            first_name="Erika",
-            last_name="Mustermann",
+            username="sonja",
+            email="sonja.ebel@example.com",
+            password=hash_pw("Password123!"),
+            first_name="Sonja",
+            last_name="Ebel",
             role_id=role_map["user"],
             is_active=True,
         ),
         User(
-            username="paul_smith",
-            email="paul@example.com",
-            password=hash_pw("password123"),
-            first_name="Paul",
-            last_name="Smith",
+            username="poli",
+            email="poli.dimo@example.com",
+            password=hash_pw("Password123!"),
+            first_name="Poli",
+            last_name="Dimo",
             role_id=role_map["user"],
             is_active=True,
         ),
@@ -169,34 +188,40 @@ def __seed_groups(db: Session) -> None:
         ).decode("utf-8")
 
     users = db.execute(select(User)).scalars().all()
-    user_map = {u.username: u for u in users}
+    user_map = {usr.username: usr for usr in users}
 
     group1_members = [
         user_map["admin"],
-        user_map["john_doe"],
-        user_map["jane_doe"],
+        user_map["jojo"],
+        user_map["moni"],
     ]
 
     group2_members = [
-        user_map["max_mustermann"],
-        user_map["erika_mustermann"],
-        user_map["paul_smith"],
+        user_map["maya"],
+        user_map["sonja"],
+        user_map["poli"],
     ]
 
     groups = [
         Group(
-            title="Family Expenses",
-            password=hash_pw("family123"),
-            group_members=group1_members,
-            group_admins=[user_map["admin"]],
-            transaction_group=[],
+            title="Brot Bres",
+            group_members=[
+                GroupMembership(
+                    user=usr,
+                    group_role_id=cfg.GROUP_ADMIN_ROLE_ID if usr.username == "admin" else cfg.GROUP_MEMBER_ROLE_ID,
+                )
+                for usr in group1_members
+            ],
         ),
         Group(
-            title="Friends Trip",
-            password=hash_pw("trip123"),
-            group_members=group2_members,
-            group_admins=[user_map["max_mustermann"]],
-            transaction_group=[],
+            title="Friends",
+            group_members=[
+                GroupMembership(
+                    user=usr,
+                    group_role_id=cfg.GROUP_ADMIN_ROLE_ID if usr.username == "maya" else cfg.GROUP_MEMBER_ROLE_ID,
+                )
+                for usr in group2_members
+            ],
         ),
     ]
 
@@ -211,5 +236,6 @@ def __seed_groups(db: Session) -> None:
 def seed_database(db: Session) -> None:
     __seed_categories(db)
     __seed_roles(db)
+    __seed_group_roles(db)
     __seed_users(db)
     __seed_groups(db)

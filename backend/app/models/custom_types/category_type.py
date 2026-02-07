@@ -8,3 +8,4 @@ class CategoryType(str, Enum):
     Activities = "activities"
     Shopping = "shopping"
     Bills = "bills"
+    Other = "other"

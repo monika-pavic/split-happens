@@ -1,3 +1,4 @@
+from typing import cast
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
@@ -9,69 +10,77 @@ from exceptions import (
 )
 
 class UserOperations:
+    def __init__(self, db: Session):
+        self.db = db
 
-    @staticmethod
-    def get_user_by_id(db: Session, user_id: int) -> User | None:
-        return db.execute(
-            select(User).where(User.id == user_id)
-        ).scalar_one_or_none()
-
-    @staticmethod
-    def get_hashed_password_by_user(db: Session, user_id: int) -> str | None:
-        return db.execute(
-            select(User.password).where(User.id == user_id)
-        ).scalar_one_or_none()
-
-    @staticmethod
-    def get_user_by_email(db: Session, user_email: str) -> User | None:
-        return db.execute(
-            select(User).where(User.email == user_email)
-        ).scalar_one_or_none()
-
-    @staticmethod
-    def get_all_users(db: Session) -> list[User]:
+    def get_user_by_id(self, user_id: int) -> User | None:
         try:
-            users = db.execute(select(User)).scalars().all()
+            return self.db.execute(
+                select(User).where(User.id == user_id)
+            ).scalar_one_or_none()
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get user by id") from e
+
+    def get_hashed_password_by_user(self, user_id: int) -> str | None:
+        try:
+            result = self.db.execute(
+                select(User.password).where(User.id == user_id)
+            ).scalar_one_or_none()
+            return cast(str | None, result)
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get user password") from e
+
+    def get_user_by_email(self, user_email: str) -> User | None:
+        try:
+            return self.db.execute(
+                select(User).where(User.email == user_email)
+            ).scalar_one_or_none()
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get user by email") from e
+
+    def get_all_users(self) -> list[User]:
+        try:
+            users = self.db.execute(select(User)).scalars().all()
             if users is None:
                 raise FailedToGetUsersException(
                     "Failed to retrieve users from database"
                 )
-            return users
+            return list(users)
         except Exception as e:
             raise DatabaseOperationException(
                 "Failed to execute users query"
             ) from e
 
-    @staticmethod
-    def create_new_user(db: Session, user_data: UserCreate) -> User:
+    def create_new_user(self, user_data: UserCreate) -> User:
         try:
+            hashed_password = user_data.password.hashed()
             new_user = User(
                 username=user_data.username,
                 email=user_data.email,
-                password=user_data.password,
+                password=hashed_password,
                 first_name=user_data.firstname,
                 last_name = user_data.lastname,
                 is_active=True,
                 role_id = 1,
                 debits = [],
-                groups = []
+                group_memberships = []
             )
 
-            db.add(new_user)
-            db.commit()
-            db.refresh(new_user)
+            self.db.add(new_user)
+            self.db.commit()
+            self.db.refresh(new_user)
 
             return new_user
         except Exception as e:
+            self.db.rollback()
             raise DatabaseOperationException(
                 "Failed to create new user"
             ) from e
 
 
-    @staticmethod
-    def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
+    def update_user(self, user_id: int, user_data: UserUpdate) -> User | None:
         try:
-            user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
+            user = self.db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
             if not user:
                 return None
 
@@ -83,32 +92,33 @@ class UserOperations:
             if user_data.lastname is not None:
                 user.last_name = user_data.lastname
             if user_data.password is not None:
-                user.password = user_data.password
+                user.password = user_data.password.hashed()  # type: ignore[assignment]
 
-            db.commit()
-            db.refresh(user)
+            self.db.commit()
+            self.db.refresh(user)
             return user
 
         except Exception as e:
+            self.db.rollback()
             raise DatabaseOperationException(
                 "Failed to update user"
             ) from e
 
-    @staticmethod
-    def delete_user(db: Session, user_id: int) -> bool:
+    def delete_user(self, user_id: int) -> bool:
         try:
-            user = db.execute(
+            user = self.db.execute(
                 select(User).where(User.id == user_id)
             ).scalar_one_or_none()
 
             if not user:
                 return False
 
-            db.delete(user)
-            db.commit()
+            self.db.delete(user)
+            self.db.commit()
             return True
 
         except Exception as e:
+            self.db.rollback()
             raise DatabaseOperationException(
                 "Failed to delete user"
             ) from e

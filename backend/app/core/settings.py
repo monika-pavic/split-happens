@@ -25,6 +25,12 @@ class AppConfig:
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     JWT_ISSUER: str = field(init=False)
+
+    GROUP_ADMIN_ROLE_ID: int = 1
+    GROUP_MEMBER_ROLE_ID: int = 2
+
+    APP_ROLE_ADMIN_ID: int = 1
+    APP_ROLE_USER_ID: int = 2
     
     def __post_init__(self) -> None:
         """

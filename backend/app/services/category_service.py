@@ -1,28 +1,27 @@
 from sqlalchemy.orm import Session
-from db.operations import CategoryOperations
+from db.operations.category_operations import CategoryOperations
 from models import CategoryResponse
 from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
 class CategoryService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, categories: CategoryOperations | None = None):
         self.db = db
+        self.categories = categories or CategoryOperations(db)
 
     def get_all_categories(self) -> list[CategoryResponse]:
-        database_categories = CategoryOperations.get_all_categories(self.db)
+        database_categories = self.categories.get_all_categories()
         try:
-            # Convert database category objects to pydantic models
-            categories: list[CategoryResponse] = [CategoryResponse.from_orm(c) for c in database_categories]
+            return [
+                CategoryResponse.model_validate(c, from_attributes=True)
+                for c in database_categories
+            ]
         except PydanticValidationError as e:
             raise FailedToGetCategoriesException("Failed to convert database categories to pydantic model") from e
-
-        return categories
     
 
     def get_category_by_id(self, category_id: int) -> CategoryResponse:
-        database_category = CategoryOperations.get_category_by_id(
-            self.db, category_id
-        )
+        database_category = self.categories.get_category_by_id(category_id)
 
         if not database_category:
             raise CategoryNotFoundException(
@@ -30,7 +29,10 @@ class CategoryService:
             )
 
         try:
-            return CategoryResponse.from_orm(database_category)
+            return CategoryResponse.model_validate(
+                database_category,
+                from_attributes=True,
+            )
         except PydanticValidationError as e:
             raise FailedToGetCategoriesException(
                 "Failed to convert database category to pydantic model"

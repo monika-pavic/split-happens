@@ -3,7 +3,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from pydantic import ValidationError
-from typing import Optional, List
+from typing import Optional, List, Callable
 from models.token_model import TokenPayload
 from core.settings import get_config
 from auth.jwt_handler import decode_token
@@ -20,6 +20,12 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
         payload = decode_token(token)
         # **payload unpacks the dictionary arguments
         token_data = TokenPayload(**payload)
+        if token_data.exp is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token missing expiration",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         # Check token expiration
         if datetime.fromtimestamp(token_data.exp) < datetime.now():
             raise HTTPException(
@@ -27,8 +33,14 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
                 detail="Token expired",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        if token_data.sub is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token missing subject",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return int(token_data.sub)
-    except (JWTError, ValidationError) as e:
+    except (JWTError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
@@ -38,7 +50,7 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
 
 def validate_jwt_user_roles(
     required_roles: Optional[List[str]] = None
-) -> callable:
+) -> Callable[..., str]:
     """
     Creates a dependency that checks if the current user has the required roles
     """
@@ -48,11 +60,23 @@ def validate_jwt_user_roles(
         try:
             payload = decode_token(token)
             token_data = TokenPayload(**payload)
+            if token_data.exp is None:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Token missing expiration",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
             # Check token expiration
             if datetime.fromtimestamp(token_data.exp) < datetime.now():
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Token expired",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            if token_data.sub is None:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Token missing subject",
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             # If no specific roles required, just authentication is enough

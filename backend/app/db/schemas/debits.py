@@ -1,8 +1,10 @@
-from sqlalchemy import Integer, ForeignKey, Numeric 
-from sqlalchemy.orm import relationship
-from sqlalchemy.orm import  mapped_column , Mapped
-import db.schemas as schema
+from __future__ import annotations
+
+from sqlalchemy import ForeignKey, Integer, Numeric
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db.schemas.base import Base
+from db.schemas.transactions import Transaction
+from db.schemas.users import User
 
 class Debit(Base):
     __tablename__ = "debits"
@@ -10,5 +12,6 @@ class Debit(Base):
     amount : Mapped[Numeric] = mapped_column(Numeric(precision=10, scale=2))
     transaction_id : Mapped[int] = mapped_column(Integer, ForeignKey('transactions.id'))
     user_id : Mapped[int] = mapped_column(ForeignKey("users.id"))
-    user : Mapped["schema.User"] = relationship("User", back_populates="debits")
+    user: Mapped["User"] = relationship("User", back_populates="debits")
+    transaction: Mapped["Transaction"] = relationship("Transaction", back_populates="debits")
     

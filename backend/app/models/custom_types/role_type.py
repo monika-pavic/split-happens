@@ -1,9 +1,9 @@
 from enum import Enum
 
 class UserRole(Enum):
-    ADMIN = "admin"
-    USER = "user"
+    Admin = "admin"
+    User = "user"
 
 class GroupRole(Enum):
-    GROUPADMIN = "group_admin"
-    GROUPMEMBER = "group_member"
+    GroupAdmin = "group_admin"
+    GroupMember = "group_member"

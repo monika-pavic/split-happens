@@ -3,16 +3,17 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from db.operations.user_operation import UserOperations
 from db.schemas.users import User
-from exceptions import UserNotFoundException, InvalidCredentials, InvalidTokenException
+from exceptions import UserNotFoundException, InvalidCredentials
 from datetime import timedelta
-from auth.jwt_handler import create_access_token, decode_token
+from auth.jwt_handler import create_access_token
 from core.settings import get_config
-from models.token_model import BearerToken, TokenPayload
+from models.token_model import BearerToken
 
 
 class AuthenticationService:
-    def __init__(self, db: Session, ):
+    def __init__(self, db: Session, users: UserOperations | None = None):
         self.db = db
+        self.users = users or UserOperations(db)
         self.cfg = get_config()
 
     def __is_valid_user_password(self, form_password: str, db_password_hash: str) -> bool:
@@ -20,7 +21,7 @@ class AuthenticationService:
 
     def authenticate_user(self, form_data: OAuth2PasswordRequestForm) -> BearerToken:
         # Check if user exists
-        user: User = UserOperations.get_user_by_email(self.db, form_data.username)
+        user: User | None = self.users.get_user_by_email(form_data.username)
         if not user:
                 raise UserNotFoundException("User does not exist")
 

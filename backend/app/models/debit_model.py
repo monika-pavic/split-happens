@@ -1,6 +1,9 @@
 from decimal import Decimal
 from pydantic import BaseModel
-from .user_model import UserReference
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .user_model import UserReference
 
 class DebitBase(BaseModel):
     user: UserReference
@@ -11,3 +14,11 @@ class DebitBase(BaseModel):
 
 class DebitReference(DebitBase):
     pass
+
+
+class DebitCreate(BaseModel):
+    amount: Decimal
+    transaction_id: int
+    user_id: int
+
+

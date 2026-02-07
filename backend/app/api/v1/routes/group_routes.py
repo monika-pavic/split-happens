@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
-from models.group_model import GroupCreate ,GroupUpdate, GroupMember, GroupAdmin
+from models.group_model import GroupCreate, GroupMember, GroupMemberAdd, GroupMemberRemove, GroupUpdate
 from services.group_service import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 from auth.jwt_bearer import validate_jwt_user
@@ -44,7 +44,7 @@ def create_group(group_data: GroupCreate,
 
     service = GroupService(db)
     try:
-        return service.create_new_group(group_data)
+        return service.create_new_group(group_data, current_user_id=current_user_id)
     
     except FailedToGetGroupsException:
         raise HTTPException(status_code=500, detail ="Failed to create group")
@@ -85,7 +85,7 @@ def delete_group(group_id: int,
 @router.post("/{group_id}/members",status_code=201)
 def add_group_members(
     group_id: int,
-    members: list[GroupMember],
+    members: list[GroupMemberAdd],
     db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
@@ -104,7 +104,7 @@ def add_group_members(
 @router.delete("/{group_id}/members",status_code=204)
 def remove_group_members(
     group_id: int,
-    members: list[GroupMember],
+    members: list[GroupMemberRemove],
     db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
@@ -122,12 +122,12 @@ def remove_group_members(
 
 @router.post(
     "/{group_id}/admins",
-    response_model=list[GroupAdmin],
+    response_model=list[GroupMember],
     status_code=201,
 )
 def add_group_admins(
     group_id: int,
-    admins: list[GroupAdmin],
+    admins: list[GroupMemberRemove],
     db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)
@@ -150,7 +150,7 @@ def add_group_admins(
 )
 def remove_group_admins(
     group_id: int,
-    admins: list[GroupAdmin],
+    admins: list[GroupMemberRemove],
     db: Session = Depends(get_db_session)
 ):
     service = GroupService(db)

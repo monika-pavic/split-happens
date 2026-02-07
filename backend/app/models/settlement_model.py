@@ -1,7 +1,10 @@
 from decimal import Decimal
 from pydantic import BaseModel
-from .group_model import GroupReference
-from .user_model import UserReference
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .group_model import GroupReference
+    from .user_model import UserReference
 
 
 class SettlementBase(BaseModel):
