@@ -2,8 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
+<<<<<<< HEAD
 from services import TransactionService, DebitService
 from exceptions import FailedToGetTransactionsException, APIServiceException, DatabaseOperationException, TransactionNotFoundException
+=======
+from services import TransactionService
+>>>>>>> ref/backend
 from auth.jwt_bearer import validate_jwt_user
 
 from models.transaction_model import Transaction_Calculation
@@ -16,6 +20,7 @@ router = APIRouter(prefix="/transactions", tags=["transactions"], dependencies=[
 
 @router.get("/" , response_model=list[TransactionResponse])
 def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
+<<<<<<< HEAD
     debit_service = DebitService(db)
     service = TransactionService(db, debit_service)
     try: 
@@ -24,6 +29,10 @@ def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[Transact
         raise HTTPException(status_code=500, detail=str(e))
     except DatabaseOperationException:
         raise HTTPException(status_code=500,detail="Failed to retrieve transactions from database")
+=======
+    service = TransactionService(db)
+    transactions = service.get_all_transactions()
+>>>>>>> ref/backend
     
     if not transactions:
         raise HTTPException(status_code=404, detail="No transactions found")
@@ -45,6 +54,7 @@ def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_sessi
 
 @router.post("/create",response_model=TransactionResponse)
 def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
+<<<<<<< HEAD
     debit_service = DebitService(db)
     service = TransactionService(db, debit_service)
 
@@ -57,6 +67,10 @@ def create_transaction(transaction_data: TransactionCreate,db: Session = Depends
 
     except DatabaseOperationException:
         raise HTTPException(status_code=500,detail="Failed to create transaction")
+=======
+    service = TransactionService(db)
+    return service.create_transaction(transaction_data)
+>>>>>>> ref/backend
 
 
 @router.patch("/{transaction_id}", response_model=TransactionResponse)
@@ -65,6 +79,7 @@ def update_transaction(
     transaction_data: TransactionUpdate,
     db: Session = Depends(get_db_session)
 ):
+<<<<<<< HEAD
     debit_service = DebitService(db)
     service = TransactionService(db, debit_service)
     try:
@@ -78,6 +93,10 @@ def update_transaction(
 
     except FailedToGetTransactionsException as e:
         raise HTTPException(status_code=500, detail=str(e))
+=======
+    transaction = TransactionService(db)
+    return transaction.update_transaction(transaction_id, transaction_data)
+>>>>>>> ref/backend
 
 
 @router.delete("/{transaction_id}", status_code=204)
@@ -85,6 +104,7 @@ def delete_transaction(
     transaction_id: int,
     db: Session = Depends(get_db_session)
 ):
+<<<<<<< HEAD
     debit_service = DebitService(db)
     service = TransactionService(db, debit_service)
 
@@ -101,3 +121,7 @@ def delete_transaction(
         )
 
 
+=======
+    service = TransactionService(db)
+    service.delete_transaction(transaction_id)
+>>>>>>> ref/backend

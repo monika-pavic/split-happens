@@ -1,7 +1,6 @@
 from string import ascii_lowercase, ascii_uppercase, digits, punctuation
 from pydantic import SecretStr
 from pydantic_core import core_schema
-import bcrypt
 
 ALLOWED_PUNCT = set(punctuation)
 ALLOWED_CHARS = set(ascii_lowercase + ascii_uppercase + digits) | ALLOWED_PUNCT
@@ -49,8 +48,3 @@ class Password(SecretStr):
             handler.generate_schema(SecretStr),
             field_name=handler.field_name,
         )
-
-    # Hash it self using bcrypt
-    def hashed(self):
-        raw = self.get_secret_value().encode("utf-8")
-        return bcrypt.hashpw(raw, bcrypt.gensalt()).decode("utf-8")

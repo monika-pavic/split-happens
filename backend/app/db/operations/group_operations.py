@@ -3,17 +3,43 @@ from sqlalchemy import select
 from db.schemas.groups import Group
 from db.schemas.association_tables import group_members
 from db.schemas.users import User
-from models import GroupCreate, GroupUpdate
+from models import InternalGroup, InternalGroupCreate, InternalGroupUpdate
+from models.group_model import InternalGroupMember
+from models.user_model import InternalUserRef
+from models.custom_types import GroupRole
 from exceptions import DatabaseOperationException
 from models import GroupMember
 
 
 class GroupOperations:
+
     @staticmethod
-    def get_all_groups(db: Session) -> list[Group]:
+    def _to_internal_group(group: Group) -> InternalGroup:
+        admin_ids = {u.id for u in group.group_admins}
+        return InternalGroup(
+            id=group.id,
+            title=group.title,
+            password=group.password,
+            members=[
+                InternalGroupMember(
+                    user=InternalUserRef(
+                        id=u.id,
+                        username=u.username,
+                        email=u.email,
+                        firstname=u.first_name,
+                        lastname=u.last_name,
+                    ),
+                    group_role=(GroupRole.GROUP_ADMIN if u.id in admin_ids else GroupRole.GROUP_MEMBER),
+                )
+                for u in group.group_members
+            ],
+        )
+
+    @staticmethod
+    def get_all_groups(db: Session) -> list[InternalGroup]:
         try:
             groups = db.execute(select(Group)).scalars().all()
-            return list(groups)
+            return [GroupOperations._to_internal_group(g) for g in list(groups)]
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
         
@@ -29,9 +55,12 @@ class GroupOperations:
             .all())
 
     @staticmethod
-    def get_group_by_id(db: Session, group_id: int) -> Group | None:
+    def get_group_by_id(db: Session, group_id: int) -> InternalGroup | None:
         try:
-            return db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
+            group = db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
+            if group is None:
+                return None
+            return GroupOperations._to_internal_group(group)
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
 
@@ -62,28 +91,29 @@ class GroupOperations:
             raise DatabaseOperationException("Failed to check group admin status") from e
 
     @staticmethod
-    def create_new_group(db: Session, group_data: GroupCreate) -> Group:
+    def create_new_group(db: Session, group_data: InternalGroupCreate) -> InternalGroup:
         try:
             new_group = Group(
                 title=group_data.title,
                 password=group_data.password,
             )
 
-            for user_id in group_data.group_members:
-                user = db.execute(
-                    select(User).where(User.id == user_id)
-                ).scalar_one_or_none()
+            for member in group_data.members:
+                user = db.execute(select(User).where(User.id == member.user.id)).scalar_one_or_none()
 
                 if not user:
-                    raise DatabaseOperationException(f"User {user_id} not found")
+                    raise DatabaseOperationException(f"User {member.user.id} not found")
 
                 new_group.group_members.append(user)
+
+                if member.group_role == GroupRole.GROUP_ADMIN and user not in new_group.group_admins:
+                    new_group.group_admins.append(user)
 
             db.add(new_group)
             db.commit()
             db.refresh(new_group)
 
-            return new_group
+            return GroupOperations._to_internal_group(new_group)
 
         except Exception as e:
             db.rollback()
@@ -123,7 +153,7 @@ class GroupOperations:
 
 
     @staticmethod
-    def update_group(db: Session, group_id: int, group_data: GroupUpdate) -> Group:
+    def update_group(db: Session, group_id: int, group_data: InternalGroupUpdate) -> InternalGroup:
         try:
             group = db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
             if not group:
@@ -134,14 +164,23 @@ class GroupOperations:
                 group.title = group_data.title
             if group_data.password is not None:
                 group.password = group_data.password
-            if group_data.group_members is not None:
-                group.group_members = group_data.group_members
+            if group_data.members is not None:
+                member_ids = [m.user.id for m in group_data.members]
+                users = db.execute(select(User).where(User.id.in_(member_ids))).scalars().all()
+                group.group_members = list(users)
+
+                requested_admin_ids = {m.user.id for m in group_data.members if m.group_role == GroupRole.GROUP_ADMIN}
+                existing_admin_ids = {u.id for u in group.group_admins}
+                next_admin_ids = (existing_admin_ids | requested_admin_ids) & set(member_ids)
+                admins = db.execute(select(User).where(User.id.in_(list(next_admin_ids)))).scalars().all()
+                group.group_admins = list(admins)
 
             db.commit()
             db.refresh(group)
-            return group
+            return GroupOperations._to_internal_group(group)
 
         except Exception as e:
+            db.rollback()
             raise DatabaseOperationException(
                 "Failed to update group"
             ) from e
@@ -162,6 +201,7 @@ class GroupOperations:
             return True
 
         except Exception as e:
+            db.rollback()
             raise DatabaseOperationException(
                 "Failed to delete group"
             ) from e
