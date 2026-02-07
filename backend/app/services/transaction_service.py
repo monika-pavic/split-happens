@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from decimal import Decimal
 
@@ -5,7 +10,12 @@ from db.operations.debit_operation import DebitOperations
 from db.operations.transaction_operations import TransactionOperations
 from db.operations.user_operation import UserOperations
 from models import TransactionResponse, TransactionCreate, TransactionUpdate
-from exceptions import FailedToGetTransactionsException , DatabaseOperationException, TransactionNotFoundException
+from exceptions import (
+    DatabaseOperationException,
+    EntityNotFound,
+    FailedToGetTransactionsException,
+    TransactionNotFoundException,
+)
 from pydantic import ValidationError as PydanticValidationError
 from models import DebitCreate
 
@@ -16,11 +26,13 @@ class TransactionService:
         transactions: TransactionOperations | None = None,
         debits: DebitOperations | None = None,
         users: UserOperations | None = None,
+        logger: Logger | None = None,
     ):
         self.db = db
-        self.transactions = transactions or TransactionOperations(db)
-        self.debits = debits or DebitOperations(db)
-        self.users = users or UserOperations(db)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.transactions = transactions or TransactionOperations(db, logger=self.logger)
+        self.debits = debits or DebitOperations(db, logger=self.logger)
+        self.users = users or UserOperations(db, logger=self.logger)
 
     def get_all_transactions(self) -> list[TransactionResponse]:
         database_transactions = self.transactions.get_all_transactions()
@@ -34,11 +46,10 @@ class TransactionService:
 
         return transactions
 
-    def get_transaction_by_id(self, transaction_id: int) -> TransactionResponse | None:
+    def get_transaction_by_id(self, transaction_id: int) -> TransactionResponse:
         transaction = self.transactions.get_transaction_by_id(transaction_id)
         if not transaction:
-            return None
-
+            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
         return TransactionResponse.model_validate(transaction, from_attributes=True)
     
     def create_transaction(self,transaction_data: TransactionCreate) -> TransactionResponse:
@@ -77,7 +88,11 @@ class TransactionService:
 
             # Reload with relationships
             tx = self.transactions.get_transaction_by_id(new_transaction.id)
+            self.logger.info("Transaction created id=%s", new_transaction.id)
             return TransactionResponse.model_validate(tx, from_attributes=True)
+
+        except EntityNotFound:
+            raise
 
         except PydanticValidationError as e:
             raise FailedToGetTransactionsException("Failed to convert created transaction to response model") from e
@@ -86,9 +101,10 @@ class TransactionService:
             raise DatabaseOperationException("Failed to create transaction") from e
         
     def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
-        transaction = self.transactions.update_transaction(transaction_id, transaction_data)
-        if not transaction:
-            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
+        try:
+            transaction = self.transactions.update_transaction(transaction_id, transaction_data)
+        except EntityNotFound as e:
+            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found") from e
 
         try:
             # Recalculate debits if participants or amount changed
@@ -141,7 +157,7 @@ class TransactionService:
             
 
     def delete_transaction(self, transaction_id: int) -> None:
-        deleted = self.transactions.delete_transaction(transaction_id)
-
-        if not deleted:
-            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
+        try:
+            self.transactions.delete_transaction(transaction_id)
+        except EntityNotFound as e:
+            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found") from e

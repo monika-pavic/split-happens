@@ -1,25 +1,34 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.session import get_db_session
 from models import CategoryResponse
 from services import CategoryService
-from exceptions import APIServiceException, DatabaseOperationException, CategoryNotFoundException
+from exceptions import DatabaseOperationException, CategoryNotFoundException, FailedToGetCategoriesException
 #from auth.jwt_bearer import validate_jwt_user
 
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
+logger = logging.getLogger("api.v1.categories")
+
 @router.get("/", response_model=list[CategoryResponse])
 def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryResponse]:
     # Create service instance
-    service = CategoryService(db)
+    service = CategoryService(db, logger=logger)
     try:
         # Call service method to get all categories
         categories = service.get_all_categories()
-    except APIServiceException as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except FailedToGetCategoriesException as e:
+        logger.exception("Failed to map categories")
+        raise HTTPException(status_code=500, detail="Failed to retrieve categories") from e
     except DatabaseOperationException as e:
-        raise HTTPException(status_code=500, detail="Failed to retrieve categories from database") from e
+        logger.exception("Database error fetching categories")
+        raise HTTPException(status_code=500, detail="Failed to retrieve categories") from e
+    except Exception as e:
+        logger.exception("Unhandled error fetching categories")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
     if not categories:
         raise HTTPException(status_code=404, detail="No categories found")
@@ -28,18 +37,24 @@ def get_all_categories(db: Session = Depends(get_db_session)) -> list[CategoryRe
 
 @router.get("/{category_id}", response_model=CategoryResponse)
 def get_category_by_id(category_id: int, db: Session = Depends(get_db_session)) -> CategoryResponse:
-    service = CategoryService(db)
+    service = CategoryService(db, logger=logger)
 
     try:
         category = service.get_category_by_id(category_id)
-    except CategoryNotFoundException:
+    except CategoryNotFoundException as e:
+        logger.warning("Category not found: %s", e)
         raise HTTPException(status_code=404, detail="Category not found")
-    except APIServiceException as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except FailedToGetCategoriesException as e:
+        logger.exception("Failed to map category")
+        raise HTTPException(status_code=500, detail="Failed to retrieve category") from e
     except DatabaseOperationException as e:
+        logger.exception("Database error fetching category")
         raise HTTPException(
             status_code=500,
             detail="Failed to retrieve category from database"
         ) from e
+    except Exception as e:
+        logger.exception("Unhandled error fetching category")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
     return category

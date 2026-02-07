@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from db.operations.user_operation import UserOperations
 from models.user_model import UserReference
@@ -12,6 +17,7 @@ from models.group_model import (
     GroupUpdate,
 )
 from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException, InvalidUserException
+from exceptions import EntityNotFound
 from pydantic import ValidationError as PydanticValidationError
 from models.custom_types.role_type import GroupRole
 from core.settings import get_config
@@ -24,10 +30,12 @@ class GroupService:
         db: Session,
         groups: GroupOperations | None = None,
         users: UserOperations | None = None,
+        logger: Logger | None = None,
     ):
         self.db = db
-        self.groups = groups or GroupOperations(db)
-        self.users = users or UserOperations(db)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.groups = groups or GroupOperations(db, logger=self.logger)
+        self.users = users or UserOperations(db, logger=self.logger)
 
 
     def _assert_user_is_group_member(self, group_id: int, user_id: int):
@@ -74,6 +82,8 @@ class GroupService:
                 )
                 for user in new_users
             ]
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
         except Exception as e:
             raise DatabaseOperationException("Failed to add group members") from e
 
@@ -107,6 +117,8 @@ class GroupService:
 
         try:
             self.groups.remove_group_members(group_id, user_ids_to_remove)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group members") from e
 
@@ -198,8 +210,7 @@ class GroupService:
     def get_group_by_id(self, group_id: int)-> GroupResponse | None:
         group = self.groups.get_group_by_id(group_id)
         if not group:
-            return None
-
+            raise GroupNotFoundException(f"Group with id {group_id} not found")
         return GroupResponse.model_validate(group, from_attributes=True)
     
     def create_new_group(self, group_data: GroupCreate, current_user_id: int) -> GroupResponse:
@@ -225,6 +236,7 @@ class GroupService:
             )
 
             reloaded_group = self.groups.get_group_by_id(new_group.id)
+            self.logger.info("Group created id=%s", new_group.id)
             return GroupResponse.model_validate(reloaded_group, from_attributes=True)
 
         except PydanticValidationError as e:
@@ -234,9 +246,10 @@ class GroupService:
             raise DatabaseOperationException( "Failed to create group") from e
 
     def update_group(self, group_id: int, group_data: GroupUpdate) -> GroupResponse:
-        updated_group = self.groups.update_group(group_id, group_data)
-        if not updated_group:
-            raise GroupNotFoundException(f"Group with id {group_id} not found")
+        try:
+            updated_group = self.groups.update_group(group_id, group_data)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
 
         try:
             return GroupResponse.model_validate(updated_group, from_attributes=True)
@@ -244,7 +257,10 @@ class GroupService:
             raise FailedToGetGroupsException("Failed to convert updated group") from e
      
     def delete_group(self, group_id: int) -> None:
-        deleted = self.groups.delete_group(group_id)
+        try:
+            deleted = self.groups.delete_group(group_id)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
 
         if not deleted:
             raise GroupNotFoundException(f"Group with id {group_id} not found")

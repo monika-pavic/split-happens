@@ -1,6 +1,11 @@
-class APIServiceException(Exception):
-    """Base exception for API service errors."""
-    pass
+from __future__ import annotations
+
+from .base_exceptions import ServiceException
+
+
+class APIServiceException(ServiceException):
+    """Base exception for service-layer errors."""
+
 class DebitNotFoundException(APIServiceException):
     """Raised when debit with given data isn't found"""
     pass

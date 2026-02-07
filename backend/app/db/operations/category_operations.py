@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from db.schemas.categories import Category
@@ -5,8 +10,9 @@ from exceptions import DatabaseOperationException, FailedToGetCategoriesExceptio
 
 
 class CategoryOperations:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
 
     def get_category_by_id(self, category_id: int) -> Category | None:
         try:
@@ -27,8 +33,8 @@ class CategoryOperations:
     def get_all_categories(self) -> list[Category]:
         try:
             categories = self.db.execute(select(Category)).scalars().all()
-            if categories is None:
-                raise FailedToGetCategoriesException("Failed to retrieve categories from database")
+            if categories is None:  # defensive
+                raise FailedToGetCategoriesException("Failed to retrieve categories")
             return list(categories)
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e

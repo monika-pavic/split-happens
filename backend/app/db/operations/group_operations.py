@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import selectinload
@@ -6,14 +11,15 @@ from db.schemas.group_membership import GroupMembership
 from db.schemas.groups import Group
 from db.schemas.users import User
 from models import GroupCreate, GroupUpdate
-from exceptions import DatabaseOperationException
+from exceptions import DatabaseOperationException, EntityNotFound
 from core.settings import get_config
 cfg = get_config()
 
 
 class GroupOperations:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
 
     def get_all_groups(self) -> list[Group]:
         try:
@@ -113,7 +119,7 @@ class GroupOperations:
                 .options(selectinload(Group.group_members).selectinload(GroupMembership.user))
             ).scalar_one_or_none()
             if not group:
-                raise DatabaseOperationException(f"Group with id {group_id} not found")
+                raise EntityNotFound("Group", {"id": group_id})
 
             # nur Felder setzen, die nicht None sind
             if group_data.title is not None:
@@ -151,8 +157,12 @@ class GroupOperations:
             self.db.refresh(group)
             return group
 
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback updating group")
             raise DatabaseOperationException(
                 "Failed to update group"
             ) from e
@@ -165,14 +175,18 @@ class GroupOperations:
             ).scalar_one_or_none()
 
             if not group:
-                raise DatabaseOperationException(f"Group with id {group_id} not found")
+                raise EntityNotFound("Group", {"id": group_id})
 
             self.db.delete(group)
             self.db.commit()
             return True
 
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback deleting group")
             raise DatabaseOperationException(
                 "Failed to delete group"
             ) from e
@@ -215,6 +229,7 @@ class GroupOperations:
             self.db.commit()
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback adding group admins")
             raise DatabaseOperationException("Failed to add group admins") from e
         
     def add_group_members(self, group_id: int, member_user_ids: list[int], group_role_id: int = cfg.GROUP_MEMBER_ROLE_ID) -> None:
@@ -222,7 +237,7 @@ class GroupOperations:
             # Ensure group exists
             group = self.db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
             if not group:
-                raise DatabaseOperationException(f"Group with id {group_id} not found")
+                raise EntityNotFound("Group", {"id": group_id})
 
             # Insert only missing memberships
             existing_ids = set(
@@ -243,8 +258,12 @@ class GroupOperations:
                 )
 
             self.db.commit()
+
+        except EntityNotFound:
+            raise
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback adding group members")
             raise DatabaseOperationException(
                 "Failed to add group members"
             ) from e
@@ -263,6 +282,7 @@ class GroupOperations:
             self.db.commit()
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback removing group admins")
             raise DatabaseOperationException("Failed to remove group admins") from e
         
     def remove_group_members(self, group_id: int, member_user_ids: list[int]) -> None:
@@ -270,7 +290,7 @@ class GroupOperations:
             # Ensure group exists
             group = self.db.execute(select(Group).where(Group.id == group_id)).scalar_one_or_none()
             if not group:
-                raise DatabaseOperationException(f"Group with id {group_id} not found")
+                raise EntityNotFound("Group", {"id": group_id})
 
             self.db.execute(
                 delete(GroupMembership).where(
@@ -280,8 +300,12 @@ class GroupOperations:
             )
             self.db.commit()
 
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback removing group members")
             raise DatabaseOperationException(
                 "Failed to remove group members"
             ) from e

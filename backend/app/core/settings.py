@@ -1,11 +1,21 @@
 from __future__ import annotations
 
 import secrets
+from enum import Enum
+from pathlib import Path
 from os import environ
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Optional
 from dotenv import load_dotenv
+
+
+class LogLevel(str, Enum):
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+    CRITICAL = "CRITICAL"
 
 
 @dataclass(slots=True, frozen=True)
@@ -31,6 +41,9 @@ class AppConfig:
 
     APP_ROLE_ADMIN_ID: int = 1
     APP_ROLE_USER_ID: int = 2
+
+    LOG_LEVEL: LogLevel = field(init=False)
+    LOG_FILE: str = field(init=False)
     
     def __post_init__(self) -> None:
         """
@@ -46,6 +59,20 @@ class AppConfig:
 
         # JWT secret: generated ONCE per process
         object.__setattr__(self, "JWT_SECRET_KEY", secrets.token_urlsafe(32))
+
+        # Logging
+        raw_log_level = environ.get("LOG_LEVEL", "INFO").upper()
+        try:
+            object.__setattr__(self, "LOG_LEVEL", LogLevel(raw_log_level))
+        except ValueError as e:
+            allowed = ", ".join(level.value for level in LogLevel)
+            raise RuntimeError(
+                f"Invalid LOG_LEVEL={raw_log_level!r}. Allowed: {allowed}"
+            ) from e
+        default_log_file = (
+            Path(__file__).resolve().parents[2] / ".logs" / "backend.log"
+        )  # backend/.logs/backend.log
+        object.__setattr__(self, "LOG_FILE", environ.get("LOG_FILE", str(default_log_file)))
 
     @staticmethod
     def _require_env(key: str) -> str:

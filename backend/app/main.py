@@ -8,6 +8,8 @@ from api.v1.routes.authentication_routes import router as authentication_router
 from api.v1.routes.category_routes import router as  category_router
 from api.v1.routes.transaction_routes import router as transaction_router
 from api.v1.routes.group_routes import router as group_router
+from core.logging import configure_logging
+from core.settings import get_config
 
 
 ml_models = {}
@@ -21,6 +23,10 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         db.close()
+
+
+cfg = get_config()
+configure_logging(cfg)
 
 app = FastAPI(lifespan=lifespan)
 

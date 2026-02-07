@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from sqlalchemy import delete
@@ -5,11 +10,14 @@ from sqlalchemy import delete
 from db.schemas.debits import Debit
 from models import DebitCreate
 from exceptions import (
-    DatabaseOperationException)
+    DatabaseOperationException,
+    EntityNotFound,
+)
 
 class DebitOperations:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
 
     def get_debit_by_id(self, debit_id: int) -> Debit | None:
         try:
@@ -78,21 +86,25 @@ class DebitOperations:
             raise DatabaseOperationException("Failed to create debits") from e
 
 
-    def delete_debit(self, debit_id: int) -> bool:
+    def delete_debit(self, debit_id: int) -> None:
         try:
             debit = self.db.execute(
                 select(Debit).where(Debit.id == debit_id)
             ).scalar_one_or_none()
 
             if not debit:
-                return False
+                raise EntityNotFound("Debit", {"id": debit_id})
 
             self.db.delete(debit)
             self.db.commit()
-            return True
+            return None
+
+        except EntityNotFound:
+            raise
 
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback deleting debit")
             raise DatabaseOperationException("Failed to delete debit") from e
 
     def delete_debits_for_transaction(self, transaction_id: int) -> int:
@@ -105,6 +117,7 @@ class DebitOperations:
             return int(rowcount or 0)
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback deleting debits for transaction")
             raise DatabaseOperationException(
                 "Failed to delete debits for transaction"
             ) from e

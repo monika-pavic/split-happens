@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from db.schemas.transactions import Transaction
@@ -5,13 +10,14 @@ from db.schemas.groups import Group
 from db.schemas.users import User
 from models.transaction_model import TransactionCreate, TransactionUpdate
 from db.operations.category_operations import CategoryOperations
-from exceptions import DatabaseOperationException 
+from exceptions import DatabaseOperationException, EntityNotFound
 
 
 class TransactionOperations:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
-        self.categories = CategoryOperations(db)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.categories = CategoryOperations(db, logger=self.logger)
 
     def get_all_transactions(self) -> list[Transaction]:
         try:
@@ -36,19 +42,19 @@ class TransactionOperations:
             ).scalar_one_or_none()
             
             if not group:
-                raise DatabaseOperationException("Group not found")
+                raise EntityNotFound("Group", {"id": transaction_data.group_id})
 
             payer = self.db.execute(
                 select(User).where(User.id == transaction_data.payer_id)
             ).scalar_one_or_none()
             if not payer:
-                raise DatabaseOperationException("Payer not found")
+                raise EntityNotFound("User", {"id": transaction_data.payer_id})
 
             category = self.categories.get_category_by_name(
                 transaction_data.category.value
             )
             if not category:
-                raise DatabaseOperationException("Category not found")
+                raise EntityNotFound("Category", {"name": transaction_data.category.value})
 
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
@@ -64,9 +70,13 @@ class TransactionOperations:
             self.db.refresh(new_transaction)
 
             return new_transaction
-    
+
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback creating transaction")
             raise DatabaseOperationException("Failed to create transaction") from e
         
             
@@ -99,13 +109,13 @@ class TransactionOperations:
             ) from e
 
         
-    def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> Transaction | None:
+    def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> Transaction:
         try:
             transaction = self.db.execute(
                 select(Transaction).where(Transaction.id == transaction_id)
             ).scalar_one_or_none()
             if not transaction:
-                return None
+                raise EntityNotFound("Transaction", {"id": transaction_id})
 
             # nur Felder setzen, die nicht None sind
             if transaction_data.purpose is not None:
@@ -119,33 +129,40 @@ class TransactionOperations:
                     transaction_data.category.value
                 )
                 if not category:
-                    raise DatabaseOperationException("Category not found")
+                    raise EntityNotFound("Category", {"name": transaction_data.category.value})
                 transaction.category_id = category.id
 
             self.db.commit()
             self.db.refresh(transaction)
             return transaction
 
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback updating transaction")
             raise DatabaseOperationException(
                 "Failed to update transaction"
             ) from e
    
         
-    def delete_transaction(self, transaction_id: int) -> bool:
+    def delete_transaction(self, transaction_id: int) -> None:
         try:
             transaction = self.db.execute(
                 select(Transaction).where(Transaction.id == transaction_id)
             ).scalar_one_or_none()
             if not transaction:
-                return False
+                raise EntityNotFound("Transaction", {"id": transaction_id})
 
             self.db.delete(transaction)
             self.db.commit()
+            return None
 
-            return True
+        except EntityNotFound:
+            raise
 
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback deleting transaction")
             raise DatabaseOperationException("Failed to delete transaction") from e

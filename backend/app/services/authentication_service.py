@@ -1,3 +1,6 @@
+import logging
+from logging import Logger
+
 import bcrypt
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -11,9 +14,15 @@ from models.token_model import BearerToken
 
 
 class AuthenticationService:
-    def __init__(self, db: Session, users: UserOperations | None = None):
+    def __init__(
+        self,
+        db: Session,
+        users: UserOperations | None = None,
+        logger: Logger | None = None,
+    ):
         self.db = db
-        self.users = users or UserOperations(db)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.users = users or UserOperations(db, logger=self.logger)
         self.cfg = get_config()
 
     def __is_valid_user_password(self, form_password: str, db_password_hash: str) -> bool:

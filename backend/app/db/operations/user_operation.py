@@ -1,4 +1,9 @@
+from __future__ import annotations
+
+import logging
 from typing import cast
+
+from logging import Logger
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
@@ -6,18 +11,25 @@ from db.schemas.users import User
 from models import UserCreate, UserUpdate
 from exceptions import (
     DatabaseOperationException,
+    EntityNotFound,
     FailedToGetUsersException
 )
 
 class UserOperations:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
 
-    def get_user_by_id(self, user_id: int) -> User | None:
+    def get_user_by_id(self, user_id: int) -> User:
         try:
-            return self.db.execute(
+            user = self.db.execute(
                 select(User).where(User.id == user_id)
             ).scalar_one_or_none()
+            if not user:
+                raise EntityNotFound("User", {"id": user_id})
+            return user
+        except EntityNotFound:
+            raise
         except Exception as e:
             raise DatabaseOperationException("Failed to get user by id") from e
 
@@ -41,10 +53,8 @@ class UserOperations:
     def get_all_users(self) -> list[User]:
         try:
             users = self.db.execute(select(User)).scalars().all()
-            if users is None:
-                raise FailedToGetUsersException(
-                    "Failed to retrieve users from database"
-                )
+            if users is None:  # defensive
+                raise FailedToGetUsersException("Failed to retrieve users")
             return list(users)
         except Exception as e:
             raise DatabaseOperationException(
@@ -73,16 +83,17 @@ class UserOperations:
             return new_user
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback creating user")
             raise DatabaseOperationException(
                 "Failed to create new user"
             ) from e
 
 
-    def update_user(self, user_id: int, user_data: UserUpdate) -> User | None:
+    def update_user(self, user_id: int, user_data: UserUpdate) -> User:
         try:
             user = self.db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
             if not user:
-                return None
+                raise EntityNotFound("User", {"id": user_id})
 
             # nur Felder setzen, die nicht None sind
             if user_data.email is not None:
@@ -98,27 +109,35 @@ class UserOperations:
             self.db.refresh(user)
             return user
 
+        except EntityNotFound:
+            raise
+
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback updating user")
             raise DatabaseOperationException(
                 "Failed to update user"
             ) from e
 
-    def delete_user(self, user_id: int) -> bool:
+    def delete_user(self, user_id: int) -> None:
         try:
             user = self.db.execute(
                 select(User).where(User.id == user_id)
             ).scalar_one_or_none()
 
             if not user:
-                return False
+                raise EntityNotFound("User", {"id": user_id})
 
             self.db.delete(user)
             self.db.commit()
-            return True
+            return None
+
+        except EntityNotFound:
+            raise
 
         except Exception as e:
             self.db.rollback()
+            self.logger.warning("Rollback deleting user")
             raise DatabaseOperationException(
                 "Failed to delete user"
             ) from e

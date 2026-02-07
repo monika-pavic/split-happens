@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from db.operations.category_operations import CategoryOperations
 from models import CategoryResponse
@@ -5,9 +10,15 @@ from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
 from pydantic import ValidationError as PydanticValidationError
 
 class CategoryService:
-    def __init__(self, db: Session, categories: CategoryOperations | None = None):
+    def __init__(
+        self,
+        db: Session,
+        categories: CategoryOperations | None = None,
+        logger: Logger | None = None,
+    ):
         self.db = db
-        self.categories = categories or CategoryOperations(db)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.categories = categories or CategoryOperations(db, logger=self.logger)
 
     def get_all_categories(self) -> list[CategoryResponse]:
         database_categories = self.categories.get_all_categories()
