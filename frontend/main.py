@@ -1,6 +1,7 @@
 import flet as ft
 from router import Router
 from routes import ROUTES
+from controller.user_service import get_all_users
 from controller.categorie_service import get_categories
 
 
@@ -15,6 +16,7 @@ def main(page: ft.Page):
     Router(page, ROUTES)
     page.go("/start")
     #test_request()
+    get_all_users()
 
 
 ft.app(target=main, assets_dir="assets")
