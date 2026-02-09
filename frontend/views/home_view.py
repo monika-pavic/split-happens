@@ -1,5 +1,5 @@
 import flet as ft
-from controller.user_service import get_all_users
+from controller.user_service import *
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -8,7 +8,7 @@ BG = "#EAFFFD"
 
 def HomeView(page: ft.Page):
 
-    get_all_users(page)
+    get_all_users(page) # for test purposes if endpoint works
 
     def go_profile(e):
         page.go("/profile")
@@ -22,8 +22,13 @@ def HomeView(page: ft.Page):
     def go_group_expense(e):
         page.go("/groupExpense")
 
+    user = get_current_user(page)
+
+    if not user:
+        page.go("/login")
+    
     username_text = ft.Text(
-        page.session.get("username"),
+        user.email,
         color="white",
         size=20,
         weight=ft.FontWeight.W_400,

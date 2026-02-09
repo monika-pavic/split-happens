@@ -15,5 +15,6 @@ def get_categories():
     adapter = TypeAdapter(list[CategoryBase])
 
     return adapter.validate_python(response.json())
+
     
 
