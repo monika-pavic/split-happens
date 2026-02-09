@@ -14,11 +14,13 @@ class TransactionBase(BaseModel):
     date: datetime
     purpose: str
     amount: Decimal
-    category_id: CategoryType = Field(alias="category_type")
+    category_id: int
+
     class Config:
         from_attributes = True
         validate_by_name = True
         populate_by_name = True
+
 
 class TransactionCreate(BaseModel):
     date: datetime
@@ -39,7 +41,7 @@ class TransactionUpdate(BaseModel):
 
 
 class TransactionResponse(TransactionBase):
-    payer: UserReference
+    user: UserReference
     participants: list[UserReference]
     group: GroupReference
     debits: list[DebitReference]
@@ -47,3 +49,5 @@ class TransactionResponse(TransactionBase):
 
 class TransactionDelete(BaseModel):
     id: int
+
+TransactionResponse.model_rebuild()

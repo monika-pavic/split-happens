@@ -64,11 +64,13 @@ class TransactionService:
                 )
 
             participant_users = []
-            for email in transaction_data.participants:
-                user = self.users.get_user_by_email(str(email))
+            for user_id in transaction_data.participants:
+                user = self.users.get_user_by_id(user_id)
+
+                
                 if not user:
                     raise DatabaseOperationException(
-                        f"Participant with email {email} not found"
+                        f"Participant with id {user_id} not found"
                     )
                 participant_users.append(user)
 
@@ -98,7 +100,9 @@ class TransactionService:
             raise FailedToGetTransactionsException("Failed to convert created transaction to response model") from e
 
         except Exception as e:
-            raise DatabaseOperationException("Failed to create transaction") from e
+            print("REAL ERROR:", repr(e))
+            raise
+
         
     def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
         try:
@@ -113,6 +117,7 @@ class TransactionService:
                     participant_users = []
                     for email in transaction_data.participants:
                         user = self.users.get_user_by_email(str(email))
+
                         if not user:
                             raise DatabaseOperationException(
                                 f"Participant with email {email} not found"
