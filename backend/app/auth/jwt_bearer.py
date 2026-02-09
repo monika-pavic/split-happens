@@ -23,18 +23,11 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
         payload = decode_token(token)
         # **payload unpacks the dictionary arguments
         token_data = TokenPayload(**payload)
-<<<<<<< HEAD
-        if token_data.exp is None or token_data.sub is None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Could not validate credentials",
-=======
         if token_data.exp is None:
             logger.warning("Token missing expiration")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token missing expiration",
->>>>>>> dev
                 headers={"WWW-Authenticate": "Bearer"},
             )
         # Check token expiration
@@ -54,10 +47,7 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
             )
         return int(token_data.sub)
     except (JWTError, ValidationError):
-<<<<<<< HEAD
-=======
         logger.warning("Could not validate credentials")
->>>>>>> dev
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
@@ -67,11 +57,7 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
 
 def validate_jwt_user_roles(
     required_roles: Optional[List[str]] = None
-<<<<<<< HEAD
-) -> Callable[[str], str]:
-=======
 ) -> Callable[..., str]:
->>>>>>> dev
     """
     Creates a dependency that checks if the current user has the required roles
     """
@@ -81,18 +67,11 @@ def validate_jwt_user_roles(
         try:
             payload = decode_token(token)
             token_data = TokenPayload(**payload)
-<<<<<<< HEAD
-            if token_data.exp is None or token_data.sub is None:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Could not validate credentials",
-=======
             if token_data.exp is None:
                 logger.warning("Token missing expiration")
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Token missing expiration",
->>>>>>> dev
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             # Check token expiration

@@ -34,9 +34,9 @@ def __seed_categories(db: Session) -> None:
 
     to_create: List[Category] = []
     for name in DEFAULT_CATEGORIES:
-        if name.value.lower() in existing_names:
+        if name.lower() in existing_names:
             continue
-        to_create.append(Category(name=name.value))
+        to_create.append(Category(name=name))
 
     if to_create:
         try:
@@ -49,17 +49,18 @@ def __seed_categories(db: Session) -> None:
 
 def __seed_roles(db: Session) -> None:
     """Ensure the default roles exist"""
-    existing = db.execute(select(Role.id, Role.name)).all()
-    existing_ids = {row.id for row in existing if row.id is not None}
+    # Check for existing roles by lowercase name
+    existing = db.execute(
+        select(Role.name)
+    ).all()
+
     existing_names = {row.name.lower() for row in existing if row.name}
 
     to_create: List[Role] = []
-    for role in UserRole:
-        role_id = int(role.value)
-        role_name = role.name.lower()
-        if role_id in existing_ids or role_name in existing_names:
+    for name in DEFAULT_ROLES:
+        if name.lower() in existing_names:
             continue
-        to_create.append(Role(id=role_id, name=role_name))
+        to_create.append(Role(name=name))
 
     if to_create:
         try:
@@ -115,7 +116,7 @@ def __seed_users(db: Session) -> None:
             password=hash_pw("Admin123!"),
             first_name="Admin",
             last_name="User",
-            role_id=UserRole.ADMIN.value,
+            role_id=role_map["admin"],
             is_active=True,
         ),
         User(
