@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from db.schemas.base import Base
 
 if TYPE_CHECKING:
     from db.schemas.categories import Category
@@ -11,7 +12,7 @@ if TYPE_CHECKING:
     from db.schemas.groups import Group
     from db.schemas.users import User
 
-from db.schemas.base import Base
+
 
 
 class Transaction(Base):
@@ -24,24 +25,8 @@ class Transaction(Base):
     category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
     group_id: Mapped[int] = mapped_column(Integer, ForeignKey('groups.id'))
 
-    payer: Mapped["User"] = relationship(
-        "User",
-        foreign_keys=[user_id],
-    )
-
-    category: Mapped["Category"] = relationship(
-        "Category",
-        foreign_keys=[category_id],
-    )
-
-    debits: Mapped[list["Debit"]] = relationship(
-        "Debit",
-        back_populates="transaction",
-        cascade="all, delete-orphan",
-    )
-
-    group: Mapped["Group"] = relationship(
-        "Group",
-        back_populates="transactions",
-        foreign_keys=[group_id],
-    )
+    #payer: Mapped["User"] = relationship("User",foreign_keys=[user_id],)
+    category: Mapped["Category"] = relationship("Category",foreign_keys=[category_id])
+    debits: Mapped[list["Debit"]] = relationship("Debit",back_populates="transaction",cascade="all, delete-orphan")
+    group: Mapped["Group"] = relationship("Group", back_populates="transactions", foreign_keys=[group_id])
+    user: Mapped["User"] = relationship("User", back_populates="transactions") 
