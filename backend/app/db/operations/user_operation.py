@@ -1,96 +1,99 @@
+from __future__ import annotations
+
+import logging
+from typing import cast
+
+from logging import Logger
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from db.schemas.users import User
-from models import InternalUser, InternalUserCreate, InternalUserUpdate
-from models.custom_types import UserRole
+from models import UserCreate, UserUpdate
 from exceptions import (
     DatabaseOperationException,
+    EntityNotFound,
     FailedToGetUsersException
 )
 
 class UserOperations:
+    def __init__(self, db: Session, logger: Logger | None = None):
+        self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
 
-    @staticmethod
-    def _to_internal_user(user: User) -> InternalUser:
-        return InternalUser(
-            id=user.id,
-            username=user.username,
-            email=user.email,
-            firstname=user.first_name,
-            lastname=user.last_name,
-            password_hash=str(user.password),
-            is_active=bool(user.is_active),
-            role_id=UserRole(user.role_id),
-        )
-
-    @staticmethod
-    def get_user_by_id(db: Session, user_id: int) -> InternalUser | None:
+    def get_user_by_id(self, user_id: int) -> User:
         try:
-            user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
-            if user is None:
-                return None
-            return UserOperations._to_internal_user(user)
+            user = self.db.execute(
+                select(User).where(User.id == user_id)
+            ).scalar_one_or_none()
+            if not user:
+                raise EntityNotFound("User", {"id": user_id})
+            return user
+        except EntityNotFound:
+            raise
         except Exception as e:
             raise DatabaseOperationException("Failed to get user by id") from e
 
-    @staticmethod
-    def get_user_by_email(db: Session, user_email: str) -> InternalUser | None:
+    def get_hashed_password_by_user(self, user_id: int) -> str | None:
         try:
-            user = db.execute(select(User).where(User.email == user_email)).scalar_one_or_none()
-            if user is None:
-                return None
-            return UserOperations._to_internal_user(user)
+            result = self.db.execute(
+                select(User.password).where(User.id == user_id)
+            ).scalar_one_or_none()
+            return cast(str | None, result)
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get user password") from e
+
+    def get_user_by_email(self, user_email: str) -> User | None:
+        try:
+            return self.db.execute(
+                select(User).where(User.email == user_email)
+            ).scalar_one_or_none()
         except Exception as e:
             raise DatabaseOperationException("Failed to get user by email") from e
 
-    @staticmethod
-    def get_all_users(db: Session) -> list[InternalUser]:
+    def get_all_users(self) -> list[User]:
         try:
-            users = db.execute(select(User)).scalars().all()
-            if users is None:
-                raise FailedToGetUsersException(
-                    "Failed to retrieve users from database"
-                )
-            return [UserOperations._to_internal_user(u) for u in users]
+            users = self.db.execute(select(User)).scalars().all()
+            if users is None:  # defensive
+                raise FailedToGetUsersException("Failed to retrieve users")
+            return list(users)
         except Exception as e:
             raise DatabaseOperationException(
                 "Failed to execute users query"
             ) from e
 
-    @staticmethod
-    def create_new_user(db: Session, user_data: InternalUserCreate) -> InternalUser:
+    def create_new_user(self, user_data: UserCreate) -> User:
         try:
+            hashed_password = user_data.password.hashed()
             new_user = User(
                 username=user_data.username,
                 email=user_data.email,
-                password=user_data.password_hash,
+                password=hashed_password,
                 first_name=user_data.firstname,
                 last_name = user_data.lastname,
-                is_active=user_data.is_active,
-                role_id=user_data.role_id.value,
+                is_active=True,
+                role_id = 1,
                 debits = [],
-                groups = []
+                group_memberships = []
             )
 
-            db.add(new_user)
-            db.commit()
-            db.refresh(new_user)
+            self.db.add(new_user)
+            self.db.commit()
+            self.db.refresh(new_user)
 
-            return UserOperations._to_internal_user(new_user)
+            return new_user
         except Exception as e:
-            db.rollback()
+            self.db.rollback()
+            self.logger.warning("Rollback creating user")
             raise DatabaseOperationException(
                 "Failed to create new user"
             ) from e
 
 
-    @staticmethod
-    def update_user(db: Session, user_id: int, user_data: InternalUserUpdate) -> InternalUser | None:
+    def update_user(self, user_id: int, user_data: UserUpdate) -> User:
         try:
-            user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
+            user = self.db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
             if not user:
-                return None
+                raise EntityNotFound("User", {"id": user_id})
 
             # nur Felder setzen, die nicht None sind
             if user_data.email is not None:
@@ -99,39 +102,42 @@ class UserOperations:
                 user.first_name = user_data.firstname
             if user_data.lastname is not None:
                 user.last_name = user_data.lastname
-            if user_data.password_hash is not None:
-                user.password = user_data.password_hash
-            if user_data.is_active is not None:
-                user.is_active = user_data.is_active
-            if user_data.role_id is not None:
-                user.role_id = user_data.role_id.value
+            if user_data.password is not None:
+                user.password = user_data.password.hashed()  # type: ignore[assignment]
 
-            db.commit()
-            db.refresh(user)
-            return UserOperations._to_internal_user(user)
+            self.db.commit()
+            self.db.refresh(user)
+            return user
+
+        except EntityNotFound:
+            raise
 
         except Exception as e:
-            db.rollback()
+            self.db.rollback()
+            self.logger.warning("Rollback updating user")
             raise DatabaseOperationException(
                 "Failed to update user"
             ) from e
 
-    @staticmethod
-    def delete_user(db: Session, user_id: int) -> bool:
+    def delete_user(self, user_id: int) -> None:
         try:
-            user = db.execute(
+            user = self.db.execute(
                 select(User).where(User.id == user_id)
             ).scalar_one_or_none()
 
             if not user:
-                return False
+                raise EntityNotFound("User", {"id": user_id})
 
-            db.delete(user)
-            db.commit()
-            return True
+            self.db.delete(user)
+            self.db.commit()
+            return None
+
+        except EntityNotFound:
+            raise
 
         except Exception as e:
-            db.rollback()
+            self.db.rollback()
+            self.logger.warning("Rollback deleting user")
             raise DatabaseOperationException(
                 "Failed to delete user"
             ) from e

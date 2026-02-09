@@ -1,8 +1,7 @@
-from . import association_tables, categories, debits, groups, transactions, users, roles
-
-from .categories import Category
-from .debits import Debit
-from .groups import Group
-from .transactions import Transaction
+from .group_membership import GroupMembership
+from .debits import Debit 
+from .groups import Group 
+from .group_roles import GroupRole  
+from .roles import Role 
+from .transactions import Transaction 
 from .users import User
-from .roles import Role

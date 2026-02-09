@@ -1,6 +1,11 @@
-class APIServiceException(Exception):
-    """Base exception for API service errors."""
-    pass
+from __future__ import annotations
+
+from .base_exceptions import ServiceException
+
+
+class APIServiceException(ServiceException):
+    """Base exception for service-layer errors."""
+
 class DebitNotFoundException(APIServiceException):
     """Raised when debit with given data isn't found"""
     pass
@@ -16,6 +21,7 @@ class FailedToGetGroupsException(APIServiceException):
 class GroupNotFoundException(APIServiceException):
     """Raised when fetching groups from the database fails."""
     pass
+
 class UserAlreadyExistsException(APIServiceException):
     """Raised when user with given data already exists."""
     pass
@@ -28,8 +34,6 @@ class InvalidGroupOperationException(APIServiceException):
     """Raised when ua user tries to do a forbidden operation in context of a group"""
     pass
 
-class InvalidPasswordException(APIServiceException):
-    """Raised when a user tries to set an invalid password"""
+class InvalidUserException(APIServiceException):
+    """Raised when a user with given data is invalid, e.g. email not found or user is inactive"""
     pass
-
-

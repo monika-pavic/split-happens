@@ -1,6 +1,10 @@
-from sqlalchemy import Integer, String, Text , ForeignKey, Boolean
-from sqlalchemy.orm import relationship, mapped_column , Mapped
-import db.schemas as schema
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+if TYPE_CHECKING:
+    from db.schemas.debits import Debit
+    from db.schemas.group_membership import GroupMembership
 from db.schemas.base import Base
 
 
@@ -12,18 +16,12 @@ class User(Base):
     email : Mapped[str]= mapped_column(String(255), unique=True)
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
-    debits : Mapped[list["schema.Debit"]] = relationship("Debit", back_populates="user")
+    debits: Mapped[list["Debit"]] = relationship("Debit", back_populates="user")
     role_id : Mapped[int]= mapped_column(Integer, ForeignKey('roles.id'))
     is_active : Mapped[bool] = mapped_column(Boolean, default=True)
 
-    groups = relationship(
-        "Group",
-        secondary="group_members",
-        back_populates="group_members",
-    )
-
-    admin_groups = relationship(
-        "Group",
-        secondary="group_admins",
-        back_populates="group_admins",
+    group_memberships: Mapped[list["GroupMembership"]] = relationship(
+        "GroupMembership",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )

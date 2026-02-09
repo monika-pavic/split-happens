@@ -7,7 +7,11 @@ meta {
 post {
   url: 127.0.0.1:8000/api/v1/transactions/create
   body: json
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{auth_token}}
 }
 
 body:json {
@@ -16,9 +20,15 @@ body:json {
     "amount" : 40,
     "date" : "2025-11-05T09:15:00",
     "group_id" : 1,
+<<<<<<< HEAD
     "user_id" :2,
     "category_id": 4
     
+=======
+    "payer_id" :3,
+    "category": "food",
+    "participants": [1,2]
+>>>>>>> dev
   }
 }
 

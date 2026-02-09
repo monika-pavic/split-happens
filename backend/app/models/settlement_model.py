@@ -1,17 +1,26 @@
-from typing import Optional
 from decimal import Decimal
 from pydantic import BaseModel
-class Settlement(BaseModel):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .group_model import GroupReference
+    from .user_model import UserReference
+
+
+class SettlementBase(BaseModel):
     amount: Decimal
-    group_id: int
     class Config:
-            from_attributes = True
-            validate_by_name = True
+        from_attributes = True
+        validate_by_name = True
 
-class Balance(BaseModel):
-      user_id: int
-      amount: Decimal
 
-class SettlementResponse(Settlement):
-      balances: list[Balance]
+class SettlementResponse(SettlementBase):
+    group: GroupReference
+    payer: UserReference
+    receiver: UserReference
 
+
+class SettlementCreate(SettlementBase):
+    group_id: int
+    payer_id: int
+    receiver_id: int

@@ -1,246 +1,214 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
 from db.schemas.transactions import Transaction
 from db.schemas.groups import Group
-<<<<<<< HEAD
-from models.transaction_model import TransactionCreate, TransactionUpdate, TransactionResponse
-=======
-from db.schemas.debits import Debit
-from models import InternalTransaction, InternalTransactionCreate, InternalTransactionUpdate
-from models import InternalUserRef, InternalGroupRef
-from models.category_model import InternalCategory
-from models.custom_types import CategoryType
+from db.schemas.users import User
+from models.transaction_model import TransactionCreate, TransactionUpdate
 from db.operations.category_operations import CategoryOperations
-from db.operations.debit_operation import DebitOperations
->>>>>>> ref/backend
-from exceptions import DatabaseOperationException 
-from sqlalchemy.orm import selectinload
+from exceptions import DatabaseOperationException, EntityNotFound
 
 
 class TransactionOperations:
+    """
+    DB-Operationen für Transactions.
 
-    @staticmethod
-    def _base_query():
-        return select(Transaction).options(
-            selectinload(Transaction.groups),
-            selectinload(Transaction.user),
-            selectinload(Transaction.category),
-            selectinload(Transaction.debits).selectinload(Debit.user),
-        )
+    Diese Klasse kümmert sich ausschließlich um:
+    - Datenbankzugriffe
+    - Speichern, Laden, Aktualisieren und Löschen von Transactions
 
-    @staticmethod
-    def _to_internal_transaction(transaction: Transaction) -> InternalTransaction:
-        group_id: int | None = None
-        if getattr(transaction, "groups", None):
-            if len(transaction.groups) > 0:
-                group_id = transaction.groups[0].id
+    WICHTIG:
+    Geschäftslogik wie:
+    - Split-Berechnung
+    - Balance-Updates
+    passiert im TransactionService, nicht hier.
+    """
 
-        if group_id is None:
-            raise DatabaseOperationException("Transaction has no group")
+    def __init__(self, db: Session, logger: Logger | None = None):
+        self.db = db
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.categories = CategoryOperations(db, logger=self.logger)
 
-        payer = getattr(transaction, "user", None)
-        if payer is None:
-            raise DatabaseOperationException("Transaction payer not loaded")
-
-        category = getattr(transaction, "category", None)
-        if category is None:
-            raise DatabaseOperationException("Transaction category not loaded")
-
-        group = transaction.groups[0]
-        internal_debits = [DebitOperations._to_internal_debit(d) for d in getattr(transaction, "debits", [])]
-
-        return InternalTransaction(
-            id=transaction.id,
-            purpose=transaction.purpose,
-            amount=transaction.amount,
-            date=transaction.date,
-            payer=InternalUserRef(
-                id=payer.id,
-                username=payer.username,
-                email=payer.email,
-                firstname=payer.first_name,
-                lastname=payer.last_name,
-            ),
-            category=InternalCategory(name=CategoryType(category.name)),
-            group=InternalGroupRef(id=group.id, title=group.title),
-            debits=internal_debits,
-        )
-    
-    @staticmethod
-    def get_all_transactions(db: Session) -> list[InternalTransaction]:
+    def get_all_transactions(self) -> list[Transaction]:
+        """
+        Liefert alle Transactions aus der Datenbank.
+        """
         try:
-            transactions = db.execute(TransactionOperations._base_query()).scalars().all()
-            return [TransactionOperations._to_internal_transaction(t) for t in transactions]
+            transactions = self.db.execute(select(Transaction)).scalars().all()
+            return list(transactions)
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
-        
-    @staticmethod
-    def get_transaction_by_id(db: Session, transaction_id: int) -> InternalTransaction | None:
+
+    def get_transaction_by_id(self, transaction_id: int) -> Transaction | None:
+        """
+        Holt eine einzelne Transaction anhand ihrer ID.
+        """
         try:
-            result = db.execute(
-                TransactionOperations._base_query().where(Transaction.id == transaction_id)
+            result = self.db.execute(
+                select(Transaction).where(Transaction.id == transaction_id)
             )
-            transaction = result.scalars().one_or_none()
-            if transaction is None:
-                return None
-            return TransactionOperations._to_internal_transaction(transaction)
+            return result.scalars().one_or_none()
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
 
-    @staticmethod
-    def create_transaction(db: Session, transaction_data: InternalTransactionCreate) -> InternalTransaction:
-        try:
-            group = db.execute(
-            select(Group).where(Group.id == transaction_data.group.id)).scalar_one_or_none()
-            
-            if not group:
-                raise DatabaseOperationException("Group not found")
-            #group_mapping =TransactionOperations.add_transaction_to_group(new_transaction.id, transaction_data.group_id)
+    def create_transaction(self, transaction_data: TransactionCreate) -> Transaction:
+        """
+        Erstellt eine neue Transaction in der Datenbank.
 
-            category_id = CategoryOperations.get_category_id_by_name(db, transaction_data.category.name)
-            if category_id is None:
-                raise DatabaseOperationException(
-                    f"Category {transaction_data.category.name.value} not found"
+        Ablauf:
+        1. Gruppe prüfen
+        2. Zahler prüfen
+        3. Kategorie prüfen
+        4. Transaction speichern
+
+        Hinweis:
+        Die Balance-Updates erfolgen später im TransactionService.
+        """
+        try:
+            # =============================
+            # 1. Gruppe validieren
+            # =============================
+            group = self.db.execute(
+                select(Group).where(Group.id == transaction_data.group_id)
+            ).scalar_one_or_none()
+
+            if not group:
+                raise EntityNotFound("Group", {"id": transaction_data.group_id})
+
+            # =============================
+            # 2. Zahler validieren
+            # =============================
+            payer = self.db.execute(
+                select(User).where(User.id == transaction_data.payer_id)
+            ).scalar_one_or_none()
+
+            if not payer:
+                raise EntityNotFound("User", {"id": transaction_data.payer_id})
+
+            # =============================
+            # 3. Kategorie validieren
+            # =============================
+            category = self.categories.get_category_by_name(
+                transaction_data.category.value
+            )
+
+            if not category:
+                raise EntityNotFound(
+                    "Category", {"name": transaction_data.category.value}
                 )
 
+            # =============================
+            # 4. Transaction erstellen
+            # =============================
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
                 amount=transaction_data.amount,
                 date=transaction_data.date,
-<<<<<<< HEAD
-                user_id=transaction_data.user_id,
-                category_id=transaction_data.category_id,
-                group_id=transaction_data.group_id
-=======
-                user_id=transaction_data.payer.id,
-                category_id=category_id,
->>>>>>> ref/backend
+                user_id=transaction_data.payer_id,
+                category_id=category.id,
+                group_id=group.id,
             )
 
-            new_transaction.groups.append(group)
+            self.db.add(new_transaction)
 
-            db.add(new_transaction)
-            db.commit()
-            db.refresh(new_transaction)
+            # Commit hier, damit:
+            # - ID generiert wird
+            # - TransactionService danach Debits und Balances erzeugen kann
+            self.db.commit()
+            self.db.refresh(new_transaction)
 
-<<<<<<< HEAD
             return new_transaction
 
-=======
-            created = db.execute(
-                TransactionOperations._base_query().where(Transaction.id == new_transaction.id)
-            ).scalars().one_or_none()
-            if created is None:
-                raise DatabaseOperationException("Failed to reload created transaction")
-            return TransactionOperations._to_internal_transaction(created)
->>>>>>> ref/backend
-    
-        except Exception as e:
-            db.rollback()
-            raise DatabaseOperationException("Failed to create transaction") from e
-        
-            
-    @staticmethod
-    def add_transaction_to_group(db: Session, transaction_id: int,group_id: int) -> bool:
-        try:
-            transaction = db.execute(
-                select(Transaction).where(Transaction.id == transaction_id) #SELECT * FROM transactions WHERE id = :transaction_id
-
-            ).scalar_one_or_none()
-
-            if not transaction:
-                return False
-
-            group = db.execute(
-                select(Group).where(Group.id == group_id)
-            ).scalar_one_or_none()
-
-            if not group:
-                return False
-
-            if group not in transaction.groups:
-                transaction.groups.append(group)
-
-            db.commit()
-            return True
+        except EntityNotFound:
+            raise
 
         except Exception as e:
-            db.rollback()
+            self.db.rollback()
+            self.logger.warning("Rollback creating transaction")
             raise DatabaseOperationException(
-                "Failed to link transaction to group"
+                "Failed to create transaction"
             ) from e
 
-        
-    @staticmethod
-    def update_transaction(db: Session, transaction_id: int, transaction_data: InternalTransactionUpdate) -> InternalTransaction:
-        try:
-            transaction = db.execute(select(Transaction).where(Transaction.id == transaction_id)).scalar_one_or_none()
-            if not transaction:
-                raise DatabaseOperationException("Transaction not found")
+    def update_transaction(
+        self,
+        transaction_id: int,
+        transaction_data: TransactionUpdate,
+    ) -> Transaction:
+        """
+        Aktualisiert eine bestehende Transaction.
 
-            # nur Felder setzen, die nicht None sind
+        Nur Felder, die nicht None sind, werden geändert.
+        """
+        try:
+            transaction = self.db.execute(
+                select(Transaction).where(Transaction.id == transaction_id)
+            ).scalar_one_or_none()
+
+            if not transaction:
+                raise EntityNotFound("Transaction", {"id": transaction_id})
+
+            # =============================
+            # Felder aktualisieren
+            # =============================
             if transaction_data.purpose is not None:
                 transaction.purpose = transaction_data.purpose
+
             if transaction_data.amount is not None:
                 transaction.amount = transaction_data.amount
+
             if transaction_data.date is not None:
                 transaction.date = transaction_data.date
-            if transaction_data.payer is not None:
-                transaction.user_id = transaction_data.payer.id
-            if transaction_data.category is not None:
-                category_id = CategoryOperations.get_category_id_by_name(db, transaction_data.category.name)
-                if category_id is None:
-                    raise DatabaseOperationException(
-                        f"Category {transaction_data.category.name.value} not found"
-                    )
-                transaction.category_id = category_id
-            if transaction_data.group is not None:
-                group = db.execute(
-                    select(Group).where(Group.id == transaction_data.group.id)
-                ).scalar_one_or_none()
-                if not group:
-                    raise DatabaseOperationException("Group not found")
-                if group not in transaction.groups:
-                    transaction.groups.append(group)
 
-            db.commit()
-            updated = db.execute(
-                TransactionOperations._base_query().where(Transaction.id == transaction_id)
-            ).scalars().one_or_none()
-            if updated is None:
-                raise DatabaseOperationException("Failed to reload updated transaction")
-            return TransactionOperations._to_internal_transaction(updated)
+            if transaction_data.category is not None:
+                category = self.categories.get_category_by_name(
+                    transaction_data.category.value
+                )
+                if not category:
+                    raise EntityNotFound(
+                        "Category",
+                        {"name": transaction_data.category.value},
+                    )
+                transaction.category_id = category.id
+
+            self.db.commit()
+            self.db.refresh(transaction)
+            return transaction
+
+        except EntityNotFound:
+            raise
 
         except Exception as e:
-            db.rollback()
+            self.db.rollback()
+            self.logger.warning("Rollback updating transaction")
             raise DatabaseOperationException(
                 "Failed to update transaction"
             ) from e
-   
-        
-    @staticmethod
-    def delete_transaction(db: Session,transaction_id: int) -> bool:
+
+    def delete_transaction(self, transaction_id: int) -> None:
+        """
+        Löscht eine Transaction aus der Datenbank.
+        """
         try:
-            transaction = db.execute(select(Transaction).where(Transaction.id == transaction_id)).scalar_one_or_none()
+            transaction = self.db.execute(
+                select(Transaction).where(Transaction.id == transaction_id)
+            ).scalar_one_or_none()
+
             if not transaction:
-                return False
+                raise EntityNotFound("Transaction", {"id": transaction_id})
 
-            db.delete(transaction)
-            db.commit()
+            self.db.delete(transaction)
+            self.db.commit()
 
-            return True
+        except EntityNotFound:
+            raise
 
         except Exception as e:
-            db.rollback()
-            raise DatabaseOperationException("Failed to delete transaction") from e
-
-    @staticmethod
-    def get_transactions_for_group(db: Session, group_id: int):
-        return (
-            db.query(Transaction)
-            .join(Transaction.groups)
-            .filter(Group.id == group_id)
-            .options(selectinload(Transaction.debits))
-            .all()
-        )
+            self.db.rollback()
+            self.logger.warning("Rollback deleting transaction")
+            raise DatabaseOperationException(
+                "Failed to delete transaction"
+            ) from e

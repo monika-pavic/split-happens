@@ -1,22 +1,51 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
-from db.operations import CategoryOperations
-from models import CategoryResponse, InternalCategory
-from exceptions import FailedToGetCategoriesException
+from db.operations.category_operations import CategoryOperations
+from models import CategoryResponse
+from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
+from pydantic import ValidationError as PydanticValidationError
 
 class CategoryService:
-    def __init__(self, db: Session, category_operations=CategoryOperations):
+    def __init__(
+        self,
+        db: Session,
+        categories: CategoryOperations | None = None,
+        logger: Logger | None = None,
+    ):
         self.db = db
-        self.category_operations = category_operations
-
-    def _internal_to_response(self, internal: InternalCategory) -> CategoryResponse:
-        return CategoryResponse(name=internal.name)
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.categories = categories or CategoryOperations(db, logger=self.logger)
 
     def get_all_categories(self) -> list[CategoryResponse]:
+        database_categories = self.categories.get_all_categories()
         try:
-            categories: list[InternalCategory] = self.category_operations.get_all_categories(
-                self.db
-            )
-            return [self._internal_to_response(c) for c in categories]
-        except Exception as e:
-            raise FailedToGetCategoriesException("Failed to retrieve categories") from e
+            return [
+                CategoryResponse.model_validate(c, from_attributes=True)
+                for c in database_categories
+            ]
+        except PydanticValidationError as e:
+            raise FailedToGetCategoriesException("Failed to convert database categories to pydantic model") from e
     
+
+    def get_category_by_id(self, category_id: int) -> CategoryResponse:
+        database_category = self.categories.get_category_by_id(category_id)
+
+        if not database_category:
+            raise CategoryNotFoundException(
+                f"Category with id {category_id} not found"
+            )
+
+        try:
+            return CategoryResponse.model_validate(
+                database_category,
+                from_attributes=True,
+            )
+        except PydanticValidationError as e:
+            raise FailedToGetCategoriesException(
+                "Failed to convert database category to pydantic model"
+            ) from e
+

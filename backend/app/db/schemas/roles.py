@@ -7,4 +7,4 @@ from db.schemas.base import Base
 class Role(Base):
     __tablename__ = "roles"
     id : Mapped[int]=mapped_column(Integer, primary_key=True, index=True, autoincrement="auto")
-    name : Mapped[str]= mapped_column(String(255))
+    name : Mapped[str]= mapped_column(String(64), unique=True)

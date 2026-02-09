@@ -18,24 +18,32 @@ class DebitService:
         if not participants:
             raise ValueError("Transaction has no participants")
 
-        split_amount = (total_amount / Decimal(len(participants))).quantize(
+        num_participants = Decimal(len(participants))
+        split_amount = (total_amount / num_participants).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )
 
         settlements = []
+        
+        # Berechne den Rest (für Rounding-Ausgleich)
+        total_splits = split_amount * (num_participants - Decimal(1))
+        remainder = total_amount - total_splits
 
-        for user_id in participants:
+        for idx, user_id in enumerate(participants):
             if user_id == payer_id:
-                # Zahler bekommt Geld
+                # Zahler: erhält von allen anderen ihren Anteil
                 debit = total_amount - split_amount
+            elif idx == len(participants) - 1:
+                # Letzter Teilnehmer: erhält Remainder für Rounding-Ausgleich
+                debit = -remainder
             else:
-                # Teilnehmer schulden ihren Anteil
+                # Andere Teilnehmer: schulden ihren gerundeten Anteil
                 debit = -split_amount
 
             settlements.append({
                 "user_id": user_id,
                 "group_id": transaction.group_id,
-                "transaction_id":transaction.transaction_id,
+                "transaction_id": transaction.transaction_id,
                 "debit": debit
             })
 

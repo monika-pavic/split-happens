@@ -1,16 +1,27 @@
-from sqlalchemy import Integer, String, Text
-from sqlalchemy.orm import relationship , mapped_column , Mapped
-from db.schemas.users import User
+from __future__ import annotations
+from sqlalchemy import Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from db.schemas.group_membership import GroupMembership
 from db.schemas.transactions import Transaction
 from db.schemas.base import Base
-
 
 
 class Group(Base):
     __tablename__ = "groups"
     id : Mapped[int]= mapped_column(Integer, primary_key=True, index=True, autoincrement="auto")
     title : Mapped[str]= mapped_column(String(255))
-    password : Mapped[str] = mapped_column(Text)
-    group_members : Mapped[list['User']] = relationship('User', secondary='group_members', back_populates='groups')
-    transaction_group : Mapped[list['Transaction']] = relationship('Transaction', secondary='transaction_groups', back_populates='groups')
-    group_admins : Mapped[list["User"]] = relationship("User", secondary="group_admins", back_populates="admin_groups")
+
+    group_members: Mapped[list[GroupMembership]] = relationship(
+        "GroupMembership",
+        back_populates="group",
+        cascade="all, delete-orphan",
+    )
+    transactions: Mapped[list["Transaction"]] = relationship(
+        "Transaction",
+        back_populates="group",
+    )
+
+    @property
+    def group_balances(self):
+        # Placeholder: balances are currently not persisted as a DB entity.
+        return []

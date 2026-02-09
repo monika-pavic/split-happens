@@ -1,95 +1,161 @@
-from __future__ import annotations
-from typing import Dict, List
-from typing import Iterable
-from models.transaction_model import Transaction_Calculation
-from db.schemas.transactions import Transaction
-from collections import defaultdict
-#from core.logger import get_logger
-#logger = get_logger(__name__)
+from decimal import Decimal
+from typing import List, Dict
+from sqlalchemy.orm import Session
+
+from services.balance_service import BalanceService
 
 
-def _to_cents(amount) -> int:
-
-    return int(round(float(amount) * 100))
-
-
-def compute_balances(transactions) -> Dict[int, int]:
-    balances: Dict[int, int] = {}
-
-    for tx in transactions:
-        if tx.amount is None:
-            continue
-
-        amount_cents = _to_cents(tx.amount)
-
-        # Teilnehmer = Zahler + alle Schuldner
-        participants = {tx.user_id}
-        for debit in (tx.debits or []):
-            participants.add(debit.user_id)
-
-        share = amount_cents // len(participants)
-
-        # Eigenanteil für ALLE
-        for uid in participants:
-            balances[uid] = balances.get(uid, 0) - share
-
-        # Zahler bekommt Zahlung gutgeschrieben
-        balances[tx.user_id] += amount_cents
-
-    return balances
-
-
-
-
-def settle(balances: Dict[int, int], eps_cents: int = 0) -> List[dict]:
+def settle(balances: Dict[int, int]) -> List[dict]:
     """
-    Create settlement payments from balances (in cents).
-    Returns list of {from, to, amount_cents}.
-    """
-    creditors = [(u, b) for u, b in balances.items() if b > eps_cents]
-    debtors = [(u, -b) for u, b in balances.items() if b < -eps_cents]  # positiv machen
+    Berechnet minimale Zahlungen zwischen Nutzern basierend auf deren Balances.
 
+    Input:
+        balances = {
+            user_id: balance_in_cents
+        }
+
+    Beispiel:
+        {
+            1: +2000   -> User 1 bekommt 20€
+            2: -1000   -> User 2 schuldet 10€
+            3: -1000   -> User 3 schuldet 10€
+        }
+
+    Output:
+        [
+            {"from": 2, "to": 1, "amount": 10.0},
+            {"from": 3, "to": 1, "amount": 10.0}
+        ]
+    """
+
+    # Gläubiger: haben positive Balance (bekommen Geld)
+    creditors = [(u, b) for u, b in balances.items() if b > 0]
+
+    # Schuldner: haben negative Balance (schulden Geld)
+    # Betrag wird positiv gemacht
+    debtors = [(u, -b) for u, b in balances.items() if b < 0]
+
+    # Sortiere:
+    # größter Gläubiger zuerst
     creditors.sort(key=lambda x: x[1], reverse=True)
+
+    # größter Schuldner zuerst
     debtors.sort(key=lambda x: x[1], reverse=True)
 
     i = j = 0
     payments: List[dict] = []
 
+    # Greedy-Algorithmus:
+    # Größter Schuldner zahlt größten Gläubiger
     while i < len(debtors) and j < len(creditors):
         debtor_id, debt = debtors[i]
         creditor_id, credit = creditors[j]
 
+        # kleinster gemeinsamer Betrag
         x = min(debt, credit)
 
-        payments.append({"from": debtor_id, "to": creditor_id, "amount_cents": x})
+        payments.append({
+            "from": debtor_id,
+            "to": creditor_id,
+            "amount": round(x / 100, 2),  # zurück in Euro
+        })
 
+        # Beträge reduzieren
         debt -= x
         credit -= x
 
         debtors[i] = (debtor_id, debt)
         creditors[j] = (creditor_id, credit)
 
+        # Wenn Schuldner ausgeglichen ist → nächster
         if debt == 0:
             i += 1
+
+        # Wenn Gläubiger ausgeglichen ist → nächster
         if credit == 0:
             j += 1
 
     return payments
+
+
 class SettlementService:
-    def __init__(self):
-        pass
+    """
+    Service für:
+    1. Berechnung von Settlement-Vorschlägen
+    2. Verbuchung echter Zahlungen zwischen Nutzern
+    """
 
-    def calculate_settlements(self, transactions: Iterable[Transaction]) -> List[dict]:
-        balances = compute_balances(transactions)
-        payments_cents = settle(balances)
+    def calculate_settlements(
+        self,
+        balances: Dict[int, Decimal],
+    ) -> List[dict]:
+        """
+        Berechnet Settlement-Vorschläge basierend auf GroupBalance.
 
-        payments_euro: List[dict] = []
-        for p in payments_cents:
-            payments_euro.append({
-                "from": p["from"],
-                "to": p["to"],
-                "amount": round(p["amount_cents"] / 100, 2)
-            })
+        Parameter:
+            balances = {
+                user_id: Decimal(balance)
+            }
 
-        return payments_euro
-    
+        Beispiel:
+            {
+                1: Decimal("20.00"),
+                2: Decimal("-10.00"),
+                3: Decimal("-10.00")
+            }
+
+        Rückgabe:
+            Liste von Zahlungen:
+            [
+                {"from": 2, "to": 1, "amount": 10.0},
+                {"from": 3, "to": 1, "amount": 10.0}
+            ]
+        """
+
+        # Umwandlung in Cent zur Vermeidung von Rundungsfehlern
+        balances_cents = {
+            uid: int(balance * 100)
+            for uid, balance in balances.items()
+        }
+
+        return settle(balances_cents)
+
+    def settle_payment(
+        self,
+        db: Session,
+        group_id: int,
+        from_user: int,
+        to_user: int,
+        amount: Decimal,
+    ):
+        """
+        Verbucht eine echte Zahlung zwischen zwei Nutzern.
+
+        Beispiel:
+            User 2 zahlt User 1 → 10€
+
+        Vorher:
+            User 1: +10€
+            User 2: -10€
+
+        Nachher:
+            User 1: 0€
+            User 2: 0€
+
+        Logik:
+            Schuldner zahlt → Balance steigt
+            Gläubiger bekommt Geld → Balance sinkt
+        """
+
+        balance_service = BalanceService(db)
+
+        # Schuldner zahlt → seine Balance steigt
+        # Beispiel: -10 + 10 = 0
+        balance_service.add_to_balance(group_id, from_user, amount)
+
+        # Gläubiger bekommt Geld → seine Balance sinkt
+        # Beispiel: +10 - 10 = 0
+        balance_service.subtract_from_balance(group_id, to_user, amount)
+
+        # Änderungen in DB speichern
+        db.commit()

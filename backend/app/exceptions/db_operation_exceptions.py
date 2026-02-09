@@ -1,6 +1,35 @@
-class DatabaseOperationException(Exception):
+from __future__ import annotations
+
+from typing import Any
+
+from .base_exceptions import DatabaseException
+
+
+class DatabaseOperationException(DatabaseException):
     """Raised when a database operation fails."""
-    pass
+
+
+class IntegrityViolation(DatabaseOperationException):
+    """Raised when a database constraint is violated."""
+
+
+class EntityNotFound(DatabaseOperationException):
+    """Raised when an entity is not found in the database."""
+
+    def __init__(
+        self,
+        entity: str,
+        identifier: Any | None = None,
+        message: str | None = None,
+    ) -> None:
+        self.entity = entity
+        self.identifier = identifier
+        super().__init__(message or self._default_message())
+
+    def _default_message(self) -> str:
+        if self.identifier is None:
+            return f"{self.entity} not found"
+        return f"{self.entity} not found: {self.identifier}"
 
 class FailedToGetDebitsException(DatabaseOperationException):
      """Raised when fetching debits from the database fails."""
@@ -22,11 +51,15 @@ class FailedToGetTransactionsException(DatabaseOperationException):
     """Raised when fetching categories from the database fails."""
     pass
 
-class CategoryNotFoundException(Exception):
+class CategoryNotFoundException(EntityNotFound):
     """Raised when a category is not found in the database"""
-    pass
 
-class TransactionNotFoundException(Exception):
+    def __init__(self, message: str | None = None):
+        super().__init__(entity="Category", message=message)
+
+class TransactionNotFoundException(EntityNotFound):
     """Raised when a transaction is not found in the database"""
-    pass
+
+    def __init__(self, message: str | None = None):
+        super().__init__(entity="Transaction", message=message)
 

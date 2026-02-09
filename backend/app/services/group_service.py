@@ -1,106 +1,114 @@
+from __future__ import annotations
+
+import logging
+from logging import Logger
+
 from sqlalchemy.orm import Session
-from db.operations import GroupOperations
-from models.group_model import GroupResponse, GroupCreate, GroupUpdate, GroupMember
-from models import InternalGroup, InternalGroupCreate, InternalGroupUpdate
-from models.group_model import InternalGroupMember
-from models.user_model import InternalUserRef
-from models.custom_types import GroupRole
-from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException
+from db.operations.user_operation import UserOperations
+from models.user_model import UserReference
+from db.operations.group_operations import GroupOperations
+from models.group_model import (
+    GroupBase,
+    GroupCreate,
+    GroupMember,
+    GroupMemberAdd,
+    GroupMemberRemove,
+    GroupResponse,
+    GroupUpdate,
+)
+from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException, InvalidUserException
+from exceptions import EntityNotFound
+from pydantic import ValidationError as PydanticValidationError
+from models.custom_types.role_type import GroupRole
+from core.settings import get_config
+cfg = get_config()
+
 
 class GroupService:
-    def __init__(self, db: Session, group_operations=GroupOperations):
+    def __init__(
+        self,
+        db: Session,
+        groups: GroupOperations | None = None,
+        users: UserOperations | None = None,
+        logger: Logger | None = None,
+    ):
         self.db = db
-        self.group_operations = group_operations
-
-    def _to_internal_create(self, dto: GroupCreate) -> InternalGroupCreate:
-        return InternalGroupCreate(
-            title=dto.title,
-            password=dto.password,
-            members=[
-                InternalGroupMember(user=InternalUserRef(id=uid), group_role=GroupRole.GROUP_MEMBER)
-                for uid in list(dto.group_members)
-            ],
-        )
-
-    def _to_internal_update(self, dto: GroupUpdate) -> InternalGroupUpdate:
-        members: list[InternalGroupMember] | None = None
-        if dto.group_members is not None:
-            member_ids = [int(x) for x in dto.group_members]
-            members = [
-                InternalGroupMember(user=InternalUserRef(id=uid), group_role=GroupRole.GROUP_MEMBER)
-                for uid in member_ids
-            ]
-
-        return InternalGroupUpdate(
-            title=dto.title,
-            password=dto.password,
-            members=members,
-        )
-
-    def _internal_to_response(self, internal: InternalGroup) -> GroupResponse:
-        return GroupResponse(
-            id=internal.id,
-            title=internal.title,
-            password=internal.password,
-            group_members=[m.user.id for m in internal.members],
-            userbalance=0.0,
-        )
+        self.logger = logger or logging.getLogger(self.__class__.__name__)
+        self.groups = groups or GroupOperations(db, logger=self.logger)
+        self.users = users or UserOperations(db, logger=self.logger)
 
 
     def _assert_user_is_group_member(self, group_id: int, user_id: int):
-        if not self.group_operations.is_user_member(self.db, group_id, user_id):
+        if not self.groups.is_user_member(group_id, user_id):
             raise ForbiddenOperationException("User is not a member of this group")
 
     def _assert_user_is_group_admin(self, group_id: int, user_id: int):
-        if not self.group_operations.is_user_admin(self.db, group_id, user_id):
+        if not self.groups.is_user_admin(group_id, user_id):
             raise ForbiddenOperationException("User is not an admin of this group")
 
     def add_group_members(
         self,
         group_id: int,
-        members: list[GroupMember],
+        members: list[GroupMemberAdd],
         current_user_id: int,
     ) -> list[GroupMember]:
         # Caller must be admin
         self._assert_user_is_group_admin(group_id, current_user_id)
 
-        user_ids = [m.user_id for m in members]
+        users = []
+        # Check if emails are valid users and if not raise error else get user ids
+        for m in members:
+            user = self.users.get_user_by_email(str(m.user_email))
+            if not user or not user.is_active:
+                # Do not leak valid emails of the system, just raise generic error
+                raise InvalidUserException("Failed to add members")
+            users.append(user)
 
         # Check which users to add
-        existing_members = GroupOperations.get_group_members(self.db, group_id)
-        new_user_ids = [uid for uid in user_ids if uid not in existing_members]
+        existing_memberships = self.groups.get_group_members(group_id)
+        existing_user_ids = {m.user_id for m in existing_memberships}
+        new_users = [user for user in users if user.id not in existing_user_ids]
+        new_user_ids = [user.id for user in new_users]
         # Users are already members of the group
         if not new_user_ids:
-            return members
+            raise InvalidGroupOperationException("All provided users are already members of the group")
 
         try:
-            self.group_operations.add_group_members(self.db, group_id, new_user_ids)
-            return members
+            self.groups.add_group_members(group_id, new_user_ids)
+            return [
+                GroupMember(
+                    user=UserReference.model_validate(user, from_attributes=True),
+                    group_role=GroupRole.GroupMember,
+                )
+                for user in new_users
+            ]
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
         except Exception as e:
             raise DatabaseOperationException("Failed to add group members") from e
 
     def remove_group_members(
         self,
         group_id: int,
-        members: list[GroupMember],
+        members: list[GroupMemberRemove],
         current_user_id: int,
     ) -> None:
         # Caller must be admin
         self._assert_user_is_group_admin(group_id, current_user_id)
 
         user_ids_to_remove = [m.user_id for m in members]
-
-        current_members = GroupOperations.get_group_members(self.db, group_id)
+        current_memberships = self.groups.get_group_members(group_id)
+        current_member_ids = [m.user_id for m in current_memberships]
 
         # Prevent removing last member
-        if len(current_members) - len(user_ids_to_remove) < 1:
+        if len(current_member_ids) - len(user_ids_to_remove) < 1:
             raise InvalidGroupOperationException(
                 "Cannot remove last member. Delete the group instead."
             )
 
         # Self-removal checks
         if current_user_id in user_ids_to_remove:
-            admins = GroupOperations.get_group_admins(self.db, group_id)
+            admins = self.groups.get_group_admins(group_id)
 
             if len(admins) == 1:
                 raise InvalidGroupOperationException(
@@ -108,7 +116,9 @@ class GroupService:
                 )
 
         try:
-            self.group_operations.remove_group_members(self.db, group_id, user_ids_to_remove)
+            self.groups.remove_group_members(group_id, user_ids_to_remove)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group members") from e
 
@@ -116,7 +126,7 @@ class GroupService:
     def add_group_admins(
         self,
         group_id: int,
-        admins: list[GroupMember],
+        admins: list[GroupMemberRemove],
         current_user_id: int,
     ) -> list[GroupMember]:
         # Caller must be admin
@@ -124,35 +134,41 @@ class GroupService:
         admin_user_ids = [a.user_id for a in admins]
 
         # Verify if group exists
-        group = self.group_operations.get_group_by_id(self.db, group_id)
+        group = self.groups.get_group_by_id(group_id)
         if not group:
             raise GroupNotFoundException(f"Group with id {group_id} not found")
         
         # All admins must already be members
-        members = self.group_operations.get_group_members(self.db, group_id)
+        memberships = self.groups.get_group_members(group_id)
+        member_ids = {m.user_id for m in memberships}
         for uid in admin_user_ids:
-            if uid not in members:
+            if uid not in member_ids:
                 raise InvalidGroupOperationException(
                     f"User {uid} must be a member before becoming admin"
                 )
         # Check if any new admins to add
-        existing_admins = self.group_operations.get_group_admins(self.db, group_id)
+        existing_admins = self.groups.get_group_admins(group_id)
         new_admins = [uid for uid in admin_user_ids if uid not in existing_admins]
 
         if not new_admins:
-            return [GroupMember(user_id=uid, group_role=GroupRole.GROUP_ADMIN) for uid in admin_user_ids]
+            memberships = self.groups.get_group_members(group_id)
+            current = [m for m in memberships if m.user_id in admin_user_ids]
+            return [GroupMember.model_validate(m, from_attributes=True) for m in current]
 
         try:
             # Add new admins
-            self.group_operations.add_group_admins(self.db, group_id, new_admins)
-            return [GroupMember(user_id=uid, group_role=GroupRole.GROUP_ADMIN) for uid in admin_user_ids]
+            self.groups.add_group_admins(group_id, new_admins)
+            # Return updated memberships for those users
+            updated_memberships = self.groups.get_group_members(group_id)
+            updated = [m for m in updated_memberships if m.user_id in admin_user_ids]
+            return [GroupMember.model_validate(m, from_attributes=True) for m in updated]
         except Exception as e:
             raise DatabaseOperationException("Failed to add group admins") from e
 
     def remove_group_admins(
         self,
         group_id: int,
-        admins: list[GroupMember],
+        admins: list[GroupMemberRemove],
         current_user_id: int,
     ) -> None:
         # Caller must be admin
@@ -160,7 +176,7 @@ class GroupService:
 
         admin_user_ids = [a.user_id for a in admins]
 
-        current_admins = self.group_operations.get_group_admins(self.db, group_id)
+        current_admins = self.groups.get_group_admins(group_id)
 
         # Prevent removing last admin
         if len(current_admins) - len(admin_user_ids) < 1:
@@ -175,57 +191,85 @@ class GroupService:
             )
 
         try:
-            self.group_operations.remove_group_admins(self.db, group_id, admin_user_ids)
+            self.groups.remove_group_admins(group_id, admin_user_ids)
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group admins") from e
 
-    def get_all_groups(self) -> list[GroupResponse]:
+    def get_all_groups(self) -> list[GroupBase]:
+        database_groups = self.groups.get_all_groups()
         try:
-            groups: list[InternalGroup] = self.group_operations.get_all_groups(self.db)
-            return [self._internal_to_response(g) for g in groups]
-        except Exception as e:
-            raise FailedToGetGroupsException("Failed to retrieve groups") from e
-    
-    def get_groups_for_user(self, user_id: int):
-        return GroupOperations.get_groups_for_user(self.db, user_id)
+            groups: list[GroupBase] = [
+                GroupBase.model_validate(c, from_attributes=True)
+                for c in database_groups
+            ]
+        except PydanticValidationError as e:
+            raise FailedToGetGroupsException("Failed to convert database groups to pydantic model") from e
+
+        return groups
     
     def get_group_by_id(self, group_id: int)-> GroupResponse | None:
-        grp = self.group_operations.get_group_by_id(self.db, group_id)
-        return self._internal_to_response(grp) if grp else None
+        group = self.groups.get_group_by_id(group_id)
+        if not group:
+            raise GroupNotFoundException(f"Group with id {group_id} not found")
+        return GroupResponse.model_validate(group, from_attributes=True)
     
-    def create_new_group(self, group_data: GroupCreate) -> GroupResponse:
+    def create_new_group(self, group_data: GroupCreate, current_user_id: int) -> GroupResponse:
         try: 
-            internal_create = self._to_internal_create(group_data)
-            created: InternalGroup = self.group_operations.create_new_group(
-                self.db, internal_create
+            new_group = self.groups.create_new_group(group_data)
+
+            # Resolve provided emails (default role: group_member)
+            member_user_ids: list[int] = []
+            for email in group_data.group_members:
+                user = self.users.get_user_by_email(str(email))
+                if not user or not user.is_active:
+                    raise InvalidUserException("Failed to create group")
+                if user.id not in member_user_ids:
+                    member_user_ids.append(user.id)
+
+            if member_user_ids:
+                self.groups.add_group_members(new_group.id, member_user_ids)
+
+            self.groups.upsert_group_member(
+                new_group.id,
+                current_user_id,
+                cfg.GROUP_ADMIN_ROLE_ID,
             )
-            return self._internal_to_response(created)
+
+            reloaded_group = self.groups.get_group_by_id(new_group.id)
+            self.logger.info("Group created id=%s", new_group.id)
+            return GroupResponse.model_validate(reloaded_group, from_attributes=True)
+
+        except PydanticValidationError as e:
+            raise FailedToGetGroupsException("Failed to convert created group to response model") from e
         
         except Exception as e:
             raise DatabaseOperationException( "Failed to create group") from e
 
     def update_group(self, group_id: int, group_data: GroupUpdate) -> GroupResponse:
-        internal_update = self._to_internal_update(group_data)
-        updated_group = self.group_operations.update_group(
-            self.db, group_id, internal_update
-        )
-        if not updated_group:
-            raise GroupNotFoundException(f"Group with id {group_id} not found")
+        try:
+            updated_group = self.groups.update_group(group_id, group_data)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
 
-        return self._internal_to_response(updated_group)
+        try:
+            return GroupResponse.model_validate(updated_group, from_attributes=True)
+        except PydanticValidationError as e:
+            raise FailedToGetGroupsException("Failed to convert updated group") from e
      
     def delete_group(self, group_id: int) -> None:
-        deleted = self.group_operations.delete_group(self.db, group_id)
+        try:
+            deleted = self.groups.delete_group(group_id)
+        except EntityNotFound as e:
+            raise GroupNotFoundException(f"Group with id {group_id} not found") from e
 
         if not deleted:
             raise GroupNotFoundException(f"Group with id {group_id} not found")
         
     def get_group_members(self, group_id: int, current_user_id: int) -> list[GroupMember]:
         # Caller must be member
-        if not self._assert_user_is_group_member(group_id, current_user_id):
-            raise InvalidGroupOperationException("Caller is not a member of the group")
+        self._assert_user_is_group_member(group_id, current_user_id)
         try:
-            user_ids = GroupOperations.get_group_members(self.db, group_id)
-            return [GroupMember(user_id=uid) for uid in user_ids]
+            memberships = self.groups.get_group_members(group_id)
+            return [GroupMember.model_validate(m, from_attributes=True) for m in memberships]
         except Exception as e:
             raise DatabaseOperationException("Failed to get group members") from e
