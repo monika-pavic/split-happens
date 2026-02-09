@@ -1,5 +1,11 @@
+from decimal import Decimal
 from pydantic import BaseModel
-from backend.app.models.settlement_model import*
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .group_model import GroupReference
+    from .user_model import UserReference
+
 
 class SettlementBase(BaseModel):
     amount: Decimal
@@ -7,8 +13,6 @@ class SettlementBase(BaseModel):
         from_attributes = True
         validate_by_name = True
 
-
-# not sure if this is needed:
 
 class SettlementResponse(SettlementBase):
     group: GroupReference

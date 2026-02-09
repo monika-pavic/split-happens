@@ -1,4 +1,4 @@
-from models.token_model import BearerToken, TokenPayload
+from models.token_model import BearerToken #, TokenPayload
 from core.exceptions import FailedToLoginException
 import httpx
 from pydantic import TypeAdapter
@@ -16,13 +16,13 @@ secret_key = cfg.FLET_SECRET_KEY
 
 def check_current_token(page: ft.Page) -> bool:
     if page.client_storage.contains_key("auth_token"):
+
         url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/users/me"
         encrypted_token: str = str(page.client_storage.get("auth_token"))
         if not encrypted_token:
             return False
         decrypted_token = decrypt(encrypted_token, secret_key)
- 
-        headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"}
+        headers = {"Authorization": f"Bearer {decrypted_token}"} #!!! 
         try:
             response = httpx.get(url, headers=headers)
             response.raise_for_status()

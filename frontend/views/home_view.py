@@ -1,4 +1,5 @@
 import flet as ft
+from controller.user_service import get_all_users
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -6,6 +7,8 @@ BG = "#EAFFFD"
 
 
 def HomeView(page: ft.Page):
+
+    get_all_users(page)
 
     def go_profile(e):
         page.go("/profile")

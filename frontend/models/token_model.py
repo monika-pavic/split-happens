@@ -1,8 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 
-# not sure here what we need here :)
-
 class BearerToken(BaseModel):
     access_token: str
     token_type: str

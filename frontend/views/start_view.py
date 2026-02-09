@@ -5,9 +5,7 @@ from controller.authentification_service import check_current_token
 
 
 def StartView(page: ft.Page):
-    if check_current_token(page):
-        page.go("/home")
-    else:
+
         return ft.View(
             route="/start",
             bgcolor="#EAFFFD",

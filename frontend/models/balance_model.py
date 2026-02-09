@@ -3,8 +3,8 @@ from pydantic import BaseModel
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from backend.app.models.user_model import UserReference
-    from backend.app.models.group_model import GroupReference
+    from .user_model import UserReference
+    from .group_model import GroupReference
 
 
 
@@ -21,3 +21,4 @@ class BalanceResponse(BalanceBase):
 
 class BalanceReference(BalanceResponse):
     user: UserReference
+

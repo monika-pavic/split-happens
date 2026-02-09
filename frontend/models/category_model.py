@@ -1,5 +1,6 @@
 from pydantic import BaseModel
-from backend.app.models.custom_types import CategoryType
+
+from .custom_types import CategoryType
 
 class CategoryBase(BaseModel):
     name: CategoryType
@@ -7,3 +8,6 @@ class CategoryBase(BaseModel):
     class Config:
         from_attributes = True
         validate_by_name = True
+
+class CategoryResponse(CategoryBase):
+    pass

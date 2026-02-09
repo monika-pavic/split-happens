@@ -16,7 +16,7 @@ def main(page: ft.Page):
     Router(page, ROUTES)
     page.go("/start")
     #test_request()
-    get_all_users()
+
 
 
 ft.app(target=main, assets_dir="assets")

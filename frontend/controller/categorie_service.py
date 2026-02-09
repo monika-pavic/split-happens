@@ -1,4 +1,4 @@
-from models.categories_model import CategoryBase
+from models.category_model import CategoryBase
 import httpx
 from pydantic import TypeAdapter
 from core.settings import get_config
