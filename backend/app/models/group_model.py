@@ -1,6 +1,5 @@
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from pydantic import BaseModel, EmailStr
-from typing import TYPE_CHECKING
 from .custom_types.role_type import GroupRole
 
 if TYPE_CHECKING:
@@ -28,7 +27,7 @@ class GroupUpdate(BaseModel):
 
 
 class GroupMember(BaseModel):
-    user: UserReference
+    user: "UserReference"
     group_role: GroupRole = GroupRole.GroupMember
 
 class GroupMemberAdd(BaseModel):
@@ -42,7 +41,7 @@ class GroupMemberUpdate(GroupMemberRemove):
 
 class GroupResponse(GroupBase):
     group_members: list[GroupMember]
-    group_balances: list[BalanceReference]
+    group_balances: list[dict] = []  # List of balance records (simplified for now)
 
 
 class GroupReference(BaseModel):

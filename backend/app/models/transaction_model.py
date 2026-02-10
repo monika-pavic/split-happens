@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from .custom_types.category_type import CategoryType
 from typing import Optional
 
@@ -8,6 +8,18 @@ from typing import Optional
 from .debit_model import DebitReference
 from .user_model import UserReference
 from .group_model import GroupReference
+
+
+class Transaction_Calculation(BaseModel):
+    """
+    Internal model for transaction calculations (used by DebitService).
+    Contains only the information needed to calculate debits.
+    """
+    transaction_id: int
+    amount: Decimal
+    user_id: int  # The payer
+    transaction_participants: list[int]  # All participants including payer
+
 
 class TransactionBase(BaseModel):
     id: int

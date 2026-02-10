@@ -15,10 +15,10 @@ class BalanceBase(BaseModel):
             validate_by_name = True
 
 class BalanceResponse(BalanceBase):
-     user: UserReference
-     group: GroupReference
+     user: "UserReference"
+     group: "GroupReference"
 
 
 class BalanceReference(BalanceResponse):
-    user: UserReference
+    user: "UserReference"
 

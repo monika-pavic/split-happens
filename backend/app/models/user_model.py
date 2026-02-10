@@ -3,6 +3,7 @@ from .custom_types import Password
 
 from pydantic import BaseModel, EmailStr
 class UserBase(BaseModel):
+    id: int
     email: EmailStr
     class Config:
             from_attributes = True
@@ -22,7 +23,9 @@ class UserUpdate(BaseModel):
     password: Optional[Password] = None
 
 class UserResponse(UserBase):
-    id: int
+    username: str
+    firstname: str
+    lastname: str
 
 class UserReference(BaseModel):
     id: int
