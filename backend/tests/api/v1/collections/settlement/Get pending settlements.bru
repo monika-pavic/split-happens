@@ -1,0 +1,20 @@
+meta {
+  name: Get pending settlements
+  type: http
+  seq: 4
+}
+
+get {
+  url: 127.0.0.1:8000/api/v1/settlements/group/10/pending
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzQxODUyLCJpYXQiOjE3NzA3MzgyNTIsInJvbGVzIjpbInVzZXIiXX0.pqgWYwzECehUhpIgEGvplGQ0JWf0XKFM96boSuqB87o
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

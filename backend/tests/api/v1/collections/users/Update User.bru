@@ -5,14 +5,18 @@ meta {
 }
 
 patch {
-  url: 127.0.0.1:8000/api/v1/users/1
+  url: 127.0.0.1:8000/api/v1/users/7
   body: json
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzQ0NzM1LCJpYXQiOjE3NzA3NDExMzUsInJvbGVzIjpbInVzZXIiXX0.AFU7oejrpEXeyN5KUtiaDGhsj1xE0PD0kHS3n098RNE
 }
 
 body:json {
   {
-    "password": "freundederkonsole1"
+    "password": "Julian1234!"
   }
 }
 
