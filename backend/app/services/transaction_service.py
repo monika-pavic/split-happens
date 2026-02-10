@@ -18,6 +18,7 @@ from exceptions import (
 )
 from pydantic import ValidationError as PydanticValidationError
 from models import DebitCreate
+from services.balance_service import BalanceService
 
 class TransactionService:
     def __init__(
@@ -52,56 +53,60 @@ class TransactionService:
             raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
         return TransactionResponse.model_validate(transaction, from_attributes=True)
     
-    def create_transaction(self,transaction_data: TransactionCreate) -> TransactionResponse:
+    def create_transaction(self, transaction_data: TransactionCreate) -> TransactionResponse:
+        """
+        Create a transaction and split costs equally among participants.
+        Calculates debits, updates balances, and persists everything atomically.
+        """
         try:
+            # Create transaction in database
             new_transaction = self.transactions.create_transaction(transaction_data)
 
-            # Create debits for participants (split equally)
+            # If no participants, return early
             if not transaction_data.participants:
                 return TransactionResponse.model_validate(
                     new_transaction,
                     from_attributes=True,
                 )
 
-            participant_users = []
+            # Validate all participants exist
             for user_id in transaction_data.participants:
                 user = self.users.get_user_by_id(user_id)
-
-                
                 if not user:
                     raise DatabaseOperationException(
                         f"Participant with id {user_id} not found"
                     )
-                participant_users.append(user)
 
-            share = (Decimal(transaction_data.amount) / Decimal(len(participant_users))).quantize(
-                Decimal("0.01")
+            # Use BalanceService to allocate expense (debits + balance update)
+            from models.transaction_model import Transaction_Calculation
+            
+            tx_calc = Transaction_Calculation(
+                transaction_id=new_transaction.id,
+                amount=Decimal(str(transaction_data.amount)),
+                user_id=transaction_data.payer_id,
+                transaction_participants=transaction_data.participants,
             )
-            debit_payloads = [
-                DebitCreate(
-                    amount=share,
-                    transaction_id=new_transaction.id,
-                    user_id=u.id,
-                )
-                for u in participant_users
-            ]
 
-            self.debits.create_debits(debit_payloads)
+            balance_service = BalanceService(self.db)
+            balance_service.allocate_expense(
+                group_id=transaction_data.group_id,
+                tx_calculation=tx_calc,
+            )
 
-            # Reload with relationships
+            # Reload transaction with relationships
             tx = self.transactions.get_transaction_by_id(new_transaction.id)
-            self.logger.info("Transaction created id=%s", new_transaction.id)
+            self.logger.info(f"Transaction created id={new_transaction.id}")
             return TransactionResponse.model_validate(tx, from_attributes=True)
 
         except EntityNotFound:
             raise
-
         except PydanticValidationError as e:
-            raise FailedToGetTransactionsException("Failed to convert created transaction to response model") from e
-
+            raise FailedToGetTransactionsException(
+                "Failed to convert created transaction to response model"
+            ) from e
         except Exception as e:
-            print("REAL ERROR:", repr(e))
-            raise
+            self.logger.exception("Error creating transaction")
+            raise DatabaseOperationException("Failed to create transaction") from e
 
         
     def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
