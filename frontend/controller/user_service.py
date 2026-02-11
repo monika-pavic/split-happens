@@ -1,4 +1,4 @@
-from models.user_model import UserBase, UserResponse
+from models.user_model import *
 import httpx
 from pydantic import TypeAdapter
 import flet as ft

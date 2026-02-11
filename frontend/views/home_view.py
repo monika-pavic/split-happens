@@ -28,14 +28,14 @@ def HomeView(page: ft.Page):
         page.go("/login")
     
     username_text = ft.Text(
-        user.email,
+        user.email, # change later to username!!
         color="white",
         size=20,
         weight=ft.FontWeight.W_400,
     )
 
 
-    groups = [
+    groups = [ # endpoint groups/my here!!
         {
             "icon": ft.Icons.PUBLIC,
             "name": "Brot Bres",
