@@ -33,7 +33,7 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
     return users
 
 @router.get("/me", response_model=UserResponse)
-def get_user_me(db: Session = Depends(get_db_session)):
+def get_user_me(db: Session = Depends(get_db_session),user_id: int = Depends(validate_jwt_user)):
     service = UserService(db)
     try:
         return service.get_user_by_id(user_id)
@@ -42,7 +42,7 @@ def get_user_me(db: Session = Depends(get_db_session)):
 
 
 @router.get("/{user_id}", response_model=UserResponse)
-def get_user_by_id(db: Session = Depends(get_db_session) ):
+def get_user_by_id(db: Session = Depends(get_db_session),user_id: int = Depends(validate_jwt_user)):
     service = UserService(db)
     try:
         return service.get_user_by_id(user_id)
