@@ -8,6 +8,7 @@ from api.v1.routes.authentication_routes import router as authentication_router
 from api.v1.routes.category_routes import router as  category_router
 from api.v1.routes.transaction_routes import router as transaction_router
 from api.v1.routes.group_routes import router as group_router
+from api.v1.routes.settlement_routes import router as settlement_router
 from core.logging import configure_logging
 from core.settings import get_config
 
@@ -49,6 +50,11 @@ app.include_router(
 app.include_router(
     prefix="/api/v1",
     router=group_router
+)
+
+app.include_router(
+    prefix="/api/v1",
+    router=settlement_router
 )
 
 app.include_router(

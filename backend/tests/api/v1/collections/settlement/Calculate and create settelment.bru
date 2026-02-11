@@ -1,0 +1,24 @@
+meta {
+  name: Calculate and create settelment
+  type: http
+  seq: 1
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/settlements/group/10/calculate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzM3NjA4LCJpYXQiOjE3NzA3MzQwMDgsInJvbGVzIjpbInVzZXIiXX0.-KL_g0KnIA3R7CnfS6Fui7Ah1DUU1ndvgKfBlJCZv8g
+}
+
+body:json {
+  []
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -5,11 +5,16 @@ meta {
 }
 
 get {
-  url: 127.0.0.1:8000/api/v1/groups
+  url: 127.0.0.1:8000/api/v1/groups/10
   body: none
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzM4NDQ5LCJpYXQiOjE3NzA3MzQ4NDksInJvbGVzIjpbInVzZXIiXX0.7Lw8G164wYc2uMSdgE-nsb7AF-jjhqh7xp-tsk2xjGQ
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

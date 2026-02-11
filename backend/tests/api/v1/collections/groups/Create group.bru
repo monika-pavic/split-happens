@@ -7,13 +7,17 @@ meta {
 post {
   url: 127.0.0.1:8000/api/v1/groups
   body: json
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzI3ODc2LCJpYXQiOjE3NzA3MjQyNzYsInJvbGVzIjpbInVzZXIiXX0.H6ShTW7obWqNDRVHSvFouPs3FKpQvxs-rjIkpR8XUoI
 }
 
 body:json {
   {
-    "title": "BrotBres",
-    "password": "1234",
+    "title": "Die Kerlen",
+    "password": "Kerlen!2",
     "group_members": []
   }
 }

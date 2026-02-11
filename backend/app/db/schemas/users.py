@@ -5,6 +5,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
     from db.schemas.debits import Debit
     from db.schemas.group_membership import GroupMembership
+    from db.schemas.balance import Balance
+    from db.schemas.settlement import Settlement
+    from db.schemas.transactions import Transaction
 from db.schemas.base import Base
 
 
@@ -24,4 +27,15 @@ class User(Base):
         "GroupMembership",
         back_populates="user",
         cascade="all, delete-orphan",
+    )
+
+    balances: Mapped[list["Balance"]] = relationship(
+        "Balance",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    transactions: Mapped[list["Transaction"]] = relationship(
+        "Transaction",
+        back_populates="user",
     )

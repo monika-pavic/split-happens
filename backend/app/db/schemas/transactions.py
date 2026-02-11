@@ -24,9 +24,10 @@ class Transaction(Base):
     category_id : Mapped[int]= mapped_column(Integer, ForeignKey('categories.id'))
     group_id: Mapped[int] = mapped_column(Integer, ForeignKey('groups.id'))
 
-    payer: Mapped["User"] = relationship(
+    user: Mapped["User"] = relationship(
         "User",
         foreign_keys=[user_id],
+        back_populates="transactions",
     )
 
     category: Mapped["Category"] = relationship(
@@ -45,3 +46,7 @@ class Transaction(Base):
         back_populates="transactions",
         foreign_keys=[group_id],
     )
+
+    @property
+    def participants(self):
+        return [d.user for d in self.debits]

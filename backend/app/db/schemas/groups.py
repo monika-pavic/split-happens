@@ -1,9 +1,24 @@
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db.schemas.group_membership import GroupMembership
 from db.schemas.transactions import Transaction
 from db.schemas.base import Base
+
+if TYPE_CHECKING:
+    from db.schemas.balance import Balance
+    from db.schemas.settlement import Settlement
+
+
+# Import at runtime for SQLAlchemy relationship resolution
+# (placed after TYPE_CHECKING to avoid circular imports)
+try:
+    from db.schemas.balance import Balance as _Balance
+    from db.schemas.settlement import Settlement as _Settlement
+except ImportError:
+    pass
 
 
 class Group(Base):
@@ -20,8 +35,15 @@ class Group(Base):
         "Transaction",
         back_populates="group",
     )
-
-    @property
-    def group_balances(self):
-        # Placeholder: balances are currently not persisted as a DB entity.
-        return []
+    
+    balances: Mapped[list["Balance"]] = relationship(
+        "Balance",
+        back_populates="group",
+        cascade="all, delete-orphan",
+    )
+    
+    settlements: Mapped[list["Settlement"]] = relationship(
+        "Settlement",
+        back_populates="group",
+        cascade="all, delete-orphan",
+    )

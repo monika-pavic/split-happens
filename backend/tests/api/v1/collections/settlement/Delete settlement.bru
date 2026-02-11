@@ -1,0 +1,15 @@
+meta {
+  name: Delete settlement
+  type: http
+  seq: 5
+}
+
+delete {
+  url: 127.0.0.1:8000/api/v1/settlement/2
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}
