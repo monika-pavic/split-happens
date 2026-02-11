@@ -4,7 +4,9 @@ from db.schemas.groups import Group
 from db.schemas.users import User
 from models import GroupCreate, GroupUpdate
 from exceptions import DatabaseOperationException
-
+from sqlalchemy import func
+from db.schemas.groups import Group
+from db.schemas.association_tables import group_members
 
 class GroupOperations:
     @staticmethod
@@ -22,6 +24,19 @@ class GroupOperations:
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
 
+    def get_groups_for_user_with_member_count(db: Session, user_id: int):
+        return (
+            db.query(
+                Group.id,
+                Group.title,
+                func.count(group_members.c.user_id).label("member_count"),
+            )
+            .join(group_members, group_members.c.group_id == Group.id)
+            .filter(group_members.c.user_id == user_id)
+            .group_by(Group.id)
+            .all()
+        )
+    
     @staticmethod
     def is_user_member(db: Session, group_id: int, user_id: int) -> bool:
         try:
@@ -164,8 +179,7 @@ class GroupOperations:
             raise DatabaseOperationException("Group not found")
         
         return [user.id for user in group.group_members]
-    
-
+        
     @staticmethod
     def get_group_admins(db: Session, group_id: int) -> list[int]:
         try:
@@ -251,3 +265,6 @@ class GroupOperations:
             raise DatabaseOperationException(
                 "Failed to remove group members"
             ) from e
+
+
+

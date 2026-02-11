@@ -3,6 +3,7 @@ from db.operations import GroupOperations
 from models.group_model import GroupBase, GroupResponse, GroupCreate, GroupUpdate, GroupMember, GroupAdmin
 from exceptions import FailedToGetGroupsException, DatabaseOperationException, GroupNotFoundException, InvalidGroupOperationException, ForbiddenOperationException
 from pydantic import ValidationError as PydanticValidationError
+from models.group_model import MyGroupResponse
 
 class GroupService:
     def __init__(self, db: Session):
@@ -39,6 +40,26 @@ class GroupService:
             return members
         except Exception as e:
             raise DatabaseOperationException("Failed to add group members") from e
+
+    def get_my_groups(self, user_id: int):
+        try:
+            rows = GroupOperations.get_groups_for_user_with_member_count(self.db, user_id)
+        except Exception as e:
+            raise DatabaseOperationException("Failed to get my groups") from e
+
+        return [
+            {
+                "id": r.id,
+                "title": r.title,
+                "member_count": r.member_count,
+                "userbalance": 0.0
+            }
+            for r in rows
+        ]
+
+
+
+
 
     def remove_group_members(
         self,

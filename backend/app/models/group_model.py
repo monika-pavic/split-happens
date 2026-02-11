@@ -25,6 +25,19 @@ class GroupUpdate(BaseModel):
 class GroupResponse(GroupBase):
     userbalance: Optional[float] = 0.0
 
+class GroupListResponse(BaseModel):
+    id: int
+    title: str
+
+class MyGroupResponse(BaseModel):
+    id: int
+    title: str
+    member_count: int
+    userbalance: float = 0.0
+
+    class Config:
+        from_attributes = True
+
 class GroupMember(BaseModel):
     user_id: int
     group_role: Optional[str] = "member"

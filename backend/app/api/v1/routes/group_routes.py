@@ -6,9 +6,10 @@ from models.group_model import GroupCreate ,GroupUpdate, GroupMember, GroupAdmin
 from services.group_service import GroupService
 from exceptions import APIServiceException, DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 from auth.jwt_bearer import validate_jwt_user
+from models.group_model import MyGroupResponse,GroupListResponse
 router = APIRouter(prefix="/groups", tags=["groups"],dependencies=[Depends(validate_jwt_user)])
 
-@router.get("/", response_model=list[GroupBase])
+@router.get("/", response_model=list[GroupListResponse])
 def get_all_groups(db: Session = Depends(get_db_session)):
     # Create service instance
     service = GroupService(db)
@@ -25,7 +26,15 @@ def get_all_groups(db: Session = Depends(get_db_session)):
 
     return groups
 
-@router.get("/{group_id}", response_model=GroupResponse)
+@router.get("/my", response_model=list[MyGroupResponse])
+def get_my_groups(
+    db: Session = Depends(get_db_session),
+    user_id: int = Depends(validate_jwt_user),
+):
+    service = GroupService(db)
+    return service.get_my_groups(user_id)
+
+@router.get("/{group_id}", response_model=GroupListResponse)
 def get_group_by_id(group_id: int,
                     db: Session = Depends(get_db_session)):
     service = GroupService(db)
