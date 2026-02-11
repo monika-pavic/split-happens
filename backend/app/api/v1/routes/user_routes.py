@@ -39,6 +39,7 @@ def get_all_users(db: Session = Depends(get_db_session)) -> list[UserResponse]:
 @router.get("/me", response_model=UserResponse)
 def get_user_me(db: Session = Depends(get_db_session), user_id: int = Depends(validate_jwt_user)):
     try:
+        print(user_id)
         service = UserService(db, logger=logger)
         return service.get_user_by_id(user_id)
     except UserNotFoundException as e:

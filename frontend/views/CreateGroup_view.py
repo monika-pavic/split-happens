@@ -1,5 +1,6 @@
 import re
 import flet as ft
+from controller.group_service import create_new_group
 
 BG = "#EAFFFD"
 SEA = "#3BBDB3"
@@ -12,7 +13,7 @@ def CreateGroupView(page: ft.Page):
 
     selected_type = {"value": "Trips"}
     selected_icon = {"value": 0}
-    members = []  
+    group_members = []  
 
    
     def content_width():
@@ -58,11 +59,11 @@ def CreateGroupView(page: ft.Page):
 
     def rebuild_members():
         members_wrap.controls.clear()
-        for em in members:
+        for em in group_members:
             def make_remove_handler(email_value: str):
                 def _remove(_):
-                    if email_value in members:
-                        members.remove(email_value)
+                    if email_value in group_members:
+                        group_members.remove(email_value)
                         rebuild_members()
                         page.update()
                 return _remove
@@ -97,11 +98,11 @@ def CreateGroupView(page: ft.Page):
             info_text.value = "That doesn't look like a valid email."
             page.update()
             return
-        if raw in members:
+        if raw in group_members:
             info_text.value = "Member already added."
             page.update()
             return
-        members.append(raw)
+        group_members.append(raw)
         email_tf.value = ""
         info_text.value = ""
         rebuild_members()
@@ -182,19 +183,28 @@ def CreateGroupView(page: ft.Page):
         icons_row.controls = [icon_circle(i, ic) for i, ic in enumerate(icon_choices)]
 
     rebuild_icons()
+    
     def done_click(_):
         name = (group_name_tf.value or "").strip()
         if not name:
             info_text.value = "Please enter a group name."
             page.update()
             return
-        if len(members) < 1:
+        if len(group_members) < 1:
             info_text.value = "Please add at least 1 member email."
             page.update()
             return
         info_text.value = ""
         page.update()
+
+        create_new_group(page, name, #group_members
+                         # important: Connect group members to input field!!
+                         )
+
         go_group_expense()
+        
+
+
     header = ft.Container(
         bgcolor=SEA,
         padding=ft.padding.only(left=18, right=18, top=18, bottom=24),

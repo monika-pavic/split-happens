@@ -48,4 +48,32 @@ def get_groups_of_user(page: ft.Page) -> GroupResponse | None:
 
     return None
 
-def create_new_user
+#models not correct yet but POST request worked!
+def create_new_group(page: ft.Page,title: str#,group_members: list[str]
+) -> GroupResponse | None:
+
+    url = "http://127.0.0.1:8000/api/v1/groups/"
+
+    mygroup = GroupCreate(
+        title="hallo!",
+        group_members=["admin@example.com"]
+    )
+
+    headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"}
+    
+    try:
+        response = httpx.post(url, headers=headers, json=mygroup.model_dump())
+        response.raise_for_status()
+        
+        adapter = TypeAdapter(GroupResponse)
+        group = adapter.validate_python(response.json())
+
+        return group.title
+    
+    except httpx.HTTPStatusError as e:
+        print("Backend returned error:", e.response.text)
+
+    except Exception as e:
+        print(f"Creating group failed: {e}")
+
+    return None

@@ -13,8 +13,8 @@ class UserCreate(BaseModel):
     username: str
     email: EmailStr
     password: Password
-    firstname: str
-    lastname: str
+    first_name: str
+    last_name: str
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
@@ -24,8 +24,8 @@ class UserUpdate(BaseModel):
 
 class UserResponse(UserBase):
     username: str
-    firstname: str
-    lastname: str
+    first_name: str
+    last_name: str
 
 class UserReference(BaseModel):
     id: int
