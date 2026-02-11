@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-
 from .custom_types import CategoryType
 
 class CategoryBase(BaseModel):
