@@ -13,7 +13,7 @@ from app.db.schemas.users import User
 from app.db.schemas.balance import Balance
 from app.models import GroupCreate, GroupUpdate
 from app.exceptions import DatabaseOperationException, EntityNotFound
-from core.settings import get_config
+from app.core.settings import get_config
 
 cfg = get_config()
 

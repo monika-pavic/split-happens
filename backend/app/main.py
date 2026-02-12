@@ -9,8 +9,8 @@ from api.v1.routes.category_routes import router as  category_router
 from api.v1.routes.transaction_routes import router as transaction_router
 from api.v1.routes.group_routes import router as group_router
 from api.v1.routes.settlement_routes import router as settlement_router
-from core.logging import configure_logging
-from core.settings import get_config
+from app.core.logging import configure_logging
+from app.core.settings import get_config
 
 
 ml_models = {}

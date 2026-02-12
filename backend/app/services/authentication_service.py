@@ -10,7 +10,7 @@ from db.operations.user_operation import UserOperations
 from app.db.schemas.users import User
 from app.exceptions import UserNotFoundException, InvalidCredentials
 from auth.jwt_handler import create_access_token
-from core.settings import get_config
+from app.core.settings import get_config
 from app.models.token_model import BearerToken
 
 

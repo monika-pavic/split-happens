@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from app.db.schemas.users import User
-from models import UserCreate, UserUpdate
+from app.models import UserCreate, UserUpdate
 from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetUsersException,
 )
-from core.settings import get_config
+from app.core.settings import get_config
 
 cfg = get_config()
 

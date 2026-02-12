@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Any, Dict, Optional, List
 from jose import jwt
-from core.settings import get_config
+from app.core.settings import get_config
 
 cfg = get_config()
 

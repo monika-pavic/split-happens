@@ -29,7 +29,7 @@ from app.exceptions import (
     InvalidUserException,
     EntityNotFound,
 )
-from core.settings import get_config
+from app.core.settings import get_config
 
 cfg = get_config()
 

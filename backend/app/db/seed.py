@@ -10,7 +10,7 @@ from app.db.schemas.roles import Role
 from app.db.schemas.users import User
 from app.models.custom_types import CategoryType, GroupRole, UserRole
 import bcrypt
-from core.settings import get_config
+from app.core.settings import get_config
 cfg = get_config()
 
 DEFAULT_CATEGORIES = [category.value for category in CategoryType]
