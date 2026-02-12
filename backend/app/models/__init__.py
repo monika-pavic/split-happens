@@ -70,6 +70,11 @@ _namespace = {
 	"GroupReference": GroupReference,
 }
 
+# ==================== PYDANTIC FORWARD REFERENCE RESOLUTION ====================
+# Pydantic v2 requires explicit model_rebuild() when models reference other models via
+# string forward-references (used with TYPE_CHECKING). This resolves those forward refs
+# so FastAPI's OpenAPI schema generation doesn't fail with "not fully defined" errors.
+# Without this, endpoints returning these models would cause 500 errors during schema generation.
 try:
 	GroupResponse.model_rebuild()
 	BalanceResponse.model_rebuild()
@@ -83,7 +88,9 @@ try:
 except Exception:
 	pass  # Models will be rebuilt on first use if needed
 
-# As a fallback, attempt to rebuild any Pydantic BaseModel subclasses
+# Fallback: Attempt to rebuild ALL Pydantic models in this module.
+# This catches any models that may have forward references but weren't explicitly
+# rebuilt above. Useful when new models are added without explicit rebuild calls.
 try:
 	from pydantic import BaseModel
 	for _name, _obj in list(globals().items()):

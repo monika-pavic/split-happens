@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import logging
 from logging import Logger
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from datetime import datetime
 
 from db.schemas.settlement import Settlement
 from models.settlement_model import SettlementCreate
@@ -18,47 +19,9 @@ class SettlementOperations:
         self.db = db
         self.logger = logger or logging.getLogger(self.__class__.__name__)
 
-    def create_settlement(self, settlement_data: SettlementCreate) -> Settlement:
-        """Create a single settlement."""
-        try:
-            settlement = Settlement(
-                group_id=settlement_data.group_id,
-                payer_id=settlement_data.payer_id,
-                receiver_id=settlement_data.receiver_id,
-                amount=settlement_data.amount,
-                is_paid=False,
-            )
-            self.db.add(settlement)
-            self.db.flush()
-            self.logger.info(f"Created settlement {settlement.id}")
-            return settlement
-        except Exception as e:
-            self.logger.exception("Failed to create settlement")
-            raise DatabaseOperationException("Failed to create settlement") from e
-
-    def create_settlements(self, settlements_data: list[SettlementCreate]) -> list[Settlement]:
-        """Create multiple settlements (bulk)."""
-        if not settlements_data:
-            return []
-
-        try:
-            settlements = [
-                Settlement(
-                    group_id=s.group_id,
-                    payer_id=s.payer_id,
-                    receiver_id=s.receiver_id,
-                    amount=s.amount,
-                    is_paid=False,
-                )
-                for s in settlements_data
-            ]
-            self.db.add_all(settlements)
-            self.db.flush()
-            self.logger.info(f"Created {len(settlements)} settlements")
-            return settlements
-        except Exception as e:
-            self.logger.exception("Failed to create settlements")
-            raise DatabaseOperationException("Failed to create settlements") from e
+    # ========================================================================
+    # GET Operations
+    # ========================================================================
 
     def get_settlement_by_id(self, settlement_id: int) -> Settlement:
         """Get a settlement by ID."""
@@ -87,7 +50,9 @@ class SettlementOperations:
             return list(settlements)
         except Exception as e:
             self.logger.exception("Failed to get settlements for group")
-            raise DatabaseOperationException("Failed to get settlements for group") from e
+            raise DatabaseOperationException(
+                "Failed to get settlements for group"
+            ) from e
 
     def get_pending_settlements(self, group_id: int) -> list[Settlement]:
         """Get all unpaid settlements for a group."""
@@ -101,7 +66,72 @@ class SettlementOperations:
             return list(settlements)
         except Exception as e:
             self.logger.exception("Failed to get pending settlements")
-            raise DatabaseOperationException("Failed to get pending settlements") from e
+            raise DatabaseOperationException(
+                "Failed to get pending settlements"
+            ) from e
+
+    # ========================================================================
+    # CREATE Operations
+    # ========================================================================
+
+    def create_settlement(self, settlement_data: SettlementCreate) -> Settlement:
+        """
+        Create a single settlement.
+
+        NOTE: Uses flush(), not commit(). Settlement creation is typically called from
+        settlement_routes.py which handles commit after all settlements are created.
+        This allows atomicity: all settlements created together or none at all.
+        """
+        try:
+            settlement = Settlement(
+                group_id=settlement_data.group_id,
+                payer_id=settlement_data.payer_id,
+                receiver_id=settlement_data.receiver_id,
+                amount=settlement_data.amount,
+                is_paid=False,
+            )
+            self.db.add(settlement)
+            self.db.flush()  # Persist to DB but don't commit; caller handles commit
+            self.logger.info(f"Created settlement {settlement.id}")
+            return settlement
+        except Exception as e:
+            self.logger.exception("Failed to create settlement")
+            raise DatabaseOperationException("Failed to create settlement") from e
+
+    def create_settlements(
+        self, settlements_data: list[SettlementCreate]
+    ) -> list[Settlement]:
+        """
+        Create multiple settlements (bulk operation).
+
+        NOTE: Uses flush(), not commit(). Caller is responsible for commit/rollback.
+        This enables batch atomicity: all settlements created in one transaction or none.
+        """
+        if not settlements_data:
+            return []
+
+        try:
+            settlements = [
+                Settlement(
+                    group_id=s.group_id,
+                    payer_id=s.payer_id,
+                    receiver_id=s.receiver_id,
+                    amount=s.amount,
+                    is_paid=False,
+                )
+                for s in settlements_data
+            ]
+            self.db.add_all(settlements)
+            self.db.flush()  # Queue to DB but don't commit; caller handles commit
+            self.logger.info(f"Created {len(settlements)} settlements")
+            return settlements
+        except Exception as e:
+            self.logger.exception("Failed to create settlements")
+            raise DatabaseOperationException("Failed to create settlements") from e
+
+    # ========================================================================
+    # PATCH Operations
+    # ========================================================================
 
     def mark_settlement_paid(self, settlement_id: int) -> Settlement:
         """Mark a settlement as paid."""
@@ -114,7 +144,13 @@ class SettlementOperations:
             return settlement
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
-            raise DatabaseOperationException("Failed to mark settlement as paid") from e
+            raise DatabaseOperationException(
+                "Failed to mark settlement as paid"
+            ) from e
+
+    # ========================================================================
+    # DELETE Operations
+    # ========================================================================
 
     def delete_settlement(self, settlement_id: int) -> None:
         """Delete a settlement."""

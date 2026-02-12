@@ -1,31 +1,56 @@
-# Architecture Decision Record: Layered Architecture  
+# Architecture Decision Record: Use of SQLite as Database
 
-**Title:** Use of Layered Architecture  
+**Title:** Use of SQLite as Database
 
-## Context  
+## Context
 
-Our development team is currently designing the overall software architecture for our upcoming project. We evaluated several architectural styles to determine which approach would best fit the structure, complexity, and goals of our application. The options considered included **Layered Architecture**, **Microkernel Architecture**, and **Microservices Architecture**.  
+Our development team is currently defining the data storage solution for the application.  
+We evaluated different database systems to determine which option would best fit the requirements, deployment model, and complexity of our project.
 
-## Decision  
+The options considered included:
 
-We have decided to implement a **Layered Architecture** (also known as a tiered architecture) for our software project.  
+- SQLite
+- PostgreSQL
+- MySQL
 
-## Justification  
+The application is designed as a lightweight group expense management system with a Python backend and a local or small-scale deployment environment.
 
-After careful consideration, we concluded that a layered architecture is the most suitable choice for our project for the following reasons:  
+## Decision
 
-1. **Simplicity and clarity:** The layered approach provides a clear separation of concerns, making the system structure easy to understand, implement, and maintain.  
-2. **Suitability for our project scope:** Given the size and complexity of our project, a layered architecture aligns best with our functional and organizational structure, ensuring manageable development and testing processes.  
-3. **Ease of maintenance and scalability:** Layers can be modified or extended independently, which simplifies future updates and potential scalability needs.  
-4. **Educational alignment:** Our team is already familiar with this architectural style due to previous coursework and practical experience, allowing us to apply it efficiently and effectively.  
+We have decided to use **SQLite** as the primary database for this project.
 
-## Alternatives  
+## Justification
 
-The other architectural options considered were:  
+The decision to use SQLite was based on the following reasons:
 
-- **Microkernel Architecture:** Offers high flexibility and plugin-based extensibility, but introduces unnecessary complexity for the scale of our project.  
-- **Microservices Architecture:** Provides strong modularization and scalability for large distributed systems; however, it would add significant overhead in terms of service orchestration and deployment, which is not required for our current project scope.  
+1. **Simplicity of setup:** SQLite does not require a separate database server, making it easy to install, configure, and run.
+2. **Lightweight and efficient:** For the size and expected usage of our application, SQLite provides sufficient performance without unnecessary overhead.
+3. **Local development friendliness:** SQLite stores data in a single file, which simplifies development, testing, and version control.
+4. **Reduced operational complexity:** Since there is no database server to maintain, deployment and configuration are significantly simpler.
+5. **Sufficient for project scope:** The expected number of users and transactions is small enough that a full-scale database server is not required.
 
-## Conclusion  
+## Alternatives
 
-Based on our analysis, we have selected the **Layered Architecture** as it offers the most straightforward, maintainable, and appropriate structure for our project. This approach allows for clear module separation, efficient collaboration, and aligns well with our team’s experience and project requirements.
+The other database options considered were:
+
+- **PostgreSQL:** A powerful and scalable relational database system. However, it requires a separate server setup and maintenance, which is unnecessary for the current project scope.
+- **MySQL:** A widely used relational database system. Similar to PostgreSQL, it introduces additional configuration and operational overhead that is not needed for this application.
+
+## Consequences
+
+### Positive
+
+- Easy setup and deployment
+- Minimal configuration required
+- Lightweight and fast for small to medium workloads
+- Suitable for local and single-instance applications
+
+### Negative
+
+- Limited scalability compared to server-based databases
+- Not ideal for high-concurrency or distributed environments
+- Migration to another database may be required for large-scale production use
+
+## Conclusion
+
+Based on the project requirements, expected usage, and simplicity goals, SQLite is the most appropriate database choice. It provides a lightweight, easy-to-manage solution that fits well with the architecture and scope of the application.

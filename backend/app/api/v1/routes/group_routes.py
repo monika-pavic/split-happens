@@ -2,22 +2,45 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from db.session import get_db_session
 from models import GroupBase, GroupResponse
-from models.group_model import GroupCreate, GroupMember, GroupMemberAdd, GroupMemberRemove, GroupUpdate
+from models.group_model import (
+    GroupCreate,
+    GroupMember,
+    GroupMemberAdd,
+    GroupMemberRemove,
+    GroupUpdate,
+    MyGroupResponse,
+)
 from services.group_service import GroupService
-from exceptions import DatabaseOperationException, FailedToGetGroupsException, GroupNotFoundException
 from auth.jwt_bearer import validate_jwt_user
-router = APIRouter(prefix="/groups", tags=["groups"],dependencies=[Depends(validate_jwt_user)])
+from exceptions import (
+    DatabaseOperationException,
+    FailedToGetGroupsException,
+    ForbiddenOperationException,
+    GroupNotFoundException,
+    InvalidGroupOperationException,
+)
+
+router = APIRouter(
+    prefix="/groups",
+    tags=["groups"],
+    dependencies=[Depends(validate_jwt_user)],
+)
 
 logger = logging.getLogger("api.v1.groups")
 
+
+# ============================================================================
+# GET Endpoints
+# ============================================================================
+
+
 @router.get("/", response_model=list[GroupBase])
-def get_all_groups(db: Session = Depends(get_db_session)):
-    # Create service instance
+def get_all_groups(db: Session = Depends(get_db_session)) -> list[GroupBase]:
     service = GroupService(db, logger=logger)
     try:
-        # Call service method to get all groups
         groups = service.get_all_groups()
         if not groups:
             raise HTTPException(status_code=404, detail="No groups found")
@@ -32,9 +55,21 @@ def get_all_groups(db: Session = Depends(get_db_session)):
         logger.exception("Unhandled error fetching groups")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
+
+@router.get("/my", response_model=list[MyGroupResponse])
+def get_my_groups(
+    db: Session = Depends(get_db_session),
+    user_id: int = Depends(validate_jwt_user),
+) -> list[MyGroupResponse]:
+    service = GroupService(db)
+    return service.get_my_groups(user_id)
+
+
 @router.get("/{group_id}", response_model=GroupResponse)
-def get_group_by_id(group_id: int,
-                    db: Session = Depends(get_db_session)):
+def get_group_by_id(
+    group_id: int,
+    db: Session = Depends(get_db_session),
+) -> GroupResponse:
     service = GroupService(db, logger=logger)
     try:
         return service.get_group_by_id(group_id)
@@ -48,14 +83,22 @@ def get_group_by_id(group_id: int,
         logger.exception("Unhandled error fetching group")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
-@router.post("/", response_model=GroupResponse)
-def create_group(group_data: GroupCreate, 
-                 db: Session = Depends(get_db_session), 
-                 current_user_id: int = Depends(validate_jwt_user)):
+
+# ============================================================================
+# POST Endpoints
+# ============================================================================
+
+
+@router.post("/", response_model=GroupResponse, status_code=201)
+def create_group(
+    group_data: GroupCreate,
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user),
+) -> GroupResponse:
     service = GroupService(db, logger=logger)
     try:
         return service.create_new_group(group_data, current_user_id=current_user_id)
-    
+
     except FailedToGetGroupsException as e:
         logger.exception("Failed to map created group")
         raise HTTPException(status_code=500, detail="Failed to create group") from e
@@ -66,33 +109,46 @@ def create_group(group_data: GroupCreate,
         logger.exception("Unhandled error creating group")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
+
+# ============================================================================
+# PATCH Endpoints
+# ============================================================================
+
+
 @router.patch("/{group_id}", response_model=GroupResponse)
-def update_group(group_id: int, 
-                 group_data: GroupUpdate, 
-                 db: Session = Depends(get_db_session)):
+def update_group(
+    group_id: int,
+    group_data: GroupUpdate,
+    db: Session = Depends(get_db_session),
+) -> GroupResponse:
     service = GroupService(db, logger=logger)
     try:
         return service.update_group(group_id, group_data)
 
     except GroupNotFoundException as e:
         logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
-
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except DatabaseOperationException as e:
         logger.exception("Database error updating group")
         raise HTTPException(status_code=500, detail="Failed to update group") from e
-
     except FailedToGetGroupsException as e:
         logger.exception("Failed to map updated group")
-        raise HTTPException(status_code=500, detail=str(e))
-
+        raise HTTPException(status_code=500, detail=str(e)) from e
     except Exception as e:
         logger.exception("Unhandled error updating group")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
+
+# ============================================================================
+# DELETE Endpoints
+# ============================================================================
+
+
 @router.delete("/{group_id}", status_code=204)
-def delete_group(group_id: int, 
-                 db: Session = Depends(get_db_session)):
+def delete_group(
+    group_id: int,
+    db: Session = Depends(get_db_session),
+) -> None:
     service = GroupService(db, logger=logger)
 
     try:
@@ -100,8 +156,7 @@ def delete_group(group_id: int,
 
     except GroupNotFoundException as e:
         logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
-
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except DatabaseOperationException as e:
         logger.exception("Database error deleting group")
         raise HTTPException(status_code=500, detail="Failed to delete group") from e
@@ -109,19 +164,48 @@ def delete_group(group_id: int,
         logger.exception("Unhandled error deleting group")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
-@router.post("/{group_id}/members",status_code=201)
+
+# ============================================================================
+# POST Special Operations (Members, Admins)
+# ============================================================================
+
+
+@router.post("/{group_id}/members", status_code=201, response_model=GroupResponse)
 def add_group_members(
     group_id: int,
-    members: list[GroupMemberAdd],
-    db: Session = Depends(get_db_session)
-):
+    members: list[GroupMemberAdd],  # Expected body: [{"user_email": "alice@example.com"}, ...]
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user),
+) -> GroupResponse:
+    """
+    Add users to a group by email address.
+
+    Payload Format:
+    [
+      {"user_email": "alice@example.com"},
+      {"user_email": "bob@example.com"}
+    ]
+
+    Returns 201 with GroupResponse if successful.
+
+    Error Handling:
+    - 403 Forbidden: current_user is not admin
+    - 400 Bad Request: invalid group operation (e.g., user already member)
+    - 404 Not Found: group_id doesn't exist
+    - 500 Internal Server Error: DB/unhandled errors
+    """
     service = GroupService(db, logger=logger)
-    caller = 1
     try:
-        return service.add_group_members(group_id, members, caller)
+        return service.add_group_members(group_id, members, current_user_id)
+    except ForbiddenOperationException as e:
+        logger.warning("Forbidden operation: %s", e)
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except InvalidGroupOperationException as e:
+        logger.warning("Invalid group operation: %s", e)
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except GroupNotFoundException as e:
         logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except DatabaseOperationException as e:
         logger.exception("Database error adding group members")
         raise HTTPException(
@@ -133,30 +217,6 @@ def add_group_members(
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
 
-@router.delete("/{group_id}/members",status_code=204)
-def remove_group_members(
-    group_id: int,
-    members: list[GroupMemberRemove],
-    db: Session = Depends(get_db_session)
-):
-    service = GroupService(db, logger=logger)
-    caller = 1
-    try:
-        service.remove_group_members(group_id, members, caller)
-    except GroupNotFoundException as e:
-        logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
-    except DatabaseOperationException as e:
-        logger.exception("Database error removing group members")
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to remove group members",
-        ) from e
-    except Exception as e:
-        logger.exception("Unhandled error removing group members")
-        raise HTTPException(status_code=500, detail="Internal Server Error") from e
-
-
 @router.post(
     "/{group_id}/admins",
     response_model=list[GroupMember],
@@ -165,16 +225,22 @@ def remove_group_members(
 def add_group_admins(
     group_id: int,
     admins: list[GroupMemberRemove],
-    db: Session = Depends(get_db_session)
-):
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user),
+) -> list[GroupMember]:
     service = GroupService(db, logger=logger)
-    caller = 1
 
     try:
-        return service.add_group_admins(group_id, admins, caller)
+        return service.add_group_admins(group_id, admins, current_user_id)
+    except ForbiddenOperationException as e:
+        logger.warning("Forbidden operation: %s", e)
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except InvalidGroupOperationException as e:
+        logger.warning("Invalid group operation: %s", e)
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except GroupNotFoundException as e:
         logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except DatabaseOperationException as e:
         logger.exception("Database error adding group admins")
         raise HTTPException(
@@ -186,44 +252,23 @@ def add_group_admins(
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
 
-@router.delete(
-    "/{group_id}/admins",
-    status_code=204,
-)
-def remove_group_admins(
-    group_id: int,
-    admins: list[GroupMemberRemove],
-    db: Session = Depends(get_db_session)
-):
-    service = GroupService(db, logger=logger)
-    caller = 1
-    try:
-        service.remove_group_admins(group_id, admins, caller)
-    except GroupNotFoundException as e:
-        logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
-    except DatabaseOperationException as e:
-        logger.exception("Database error removing group admins")
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to remove group admins",
-        ) from e
-    except Exception as e:
-        logger.exception("Unhandled error removing group admins")
-        raise HTTPException(status_code=500, detail="Internal Server Error") from e
-    
+# ============================================================================
+# GET Special Operations (Members)
+# ============================================================================
+
+
 @router.get("/{group_id}/members", response_model=list[GroupMember])
-def get_group_members( 
+def get_group_members(
     group_id: int,
     db: Session = Depends(get_db_session),
-    caller: int = 1
-):
+    caller: int = 1,
+) -> list[GroupMember]:
     service = GroupService(db, logger=logger)
     try:
         return service.get_group_members(group_id, caller)
     except GroupNotFoundException as e:
         logger.warning("Group not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except DatabaseOperationException as e:
         logger.exception("Database error fetching group members")
         raise HTTPException(
@@ -232,4 +277,72 @@ def get_group_members(
         ) from e
     except Exception as e:
         logger.exception("Unhandled error fetching group members")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
+
+
+# ============================================================================
+# DELETE Special Operations (Members, Admins)
+# ============================================================================
+
+
+@router.delete("/{group_id}/members", status_code=204)
+def remove_group_members(
+    group_id: int,
+    members: list[GroupMemberRemove],
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user),
+) -> None:
+    service = GroupService(db, logger=logger)
+    try:
+        service.remove_group_members(group_id, members, current_user_id)
+    except ForbiddenOperationException as e:
+        logger.warning("Forbidden operation: %s", e)
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except InvalidGroupOperationException as e:
+        logger.warning("Invalid group operation: %s", e)
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except GroupNotFoundException as e:
+        logger.warning("Group not found: %s", e)
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except DatabaseOperationException as e:
+        logger.exception("Database error removing group members")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to remove group members",
+        ) from e
+    except Exception as e:
+        logger.exception("Unhandled error removing group members")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
+
+
+@router.delete(
+    "/{group_id}/admins",
+    status_code=204,
+)
+def remove_group_admins(
+    group_id: int,
+    admins: list[GroupMemberRemove],
+    db: Session = Depends(get_db_session),
+    current_user_id: int = Depends(validate_jwt_user),
+) -> None:
+    service = GroupService(db, logger=logger)
+    try:
+        service.remove_group_admins(group_id, admins, current_user_id)
+    except ForbiddenOperationException as e:
+        logger.warning("Forbidden operation: %s", e)
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except InvalidGroupOperationException as e:
+        logger.warning("Invalid group operation: %s", e)
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except GroupNotFoundException as e:
+        logger.warning("Group not found: %s", e)
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except DatabaseOperationException as e:
+        logger.exception("Database error removing group admins")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to remove group admins",
+        ) from e
+    except Exception as e:
+        logger.exception("Unhandled error removing group admins")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e

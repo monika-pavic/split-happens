@@ -2,12 +2,17 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+# TYPE_CHECKING: Import only for type hints (not at runtime).
+# Avoids circular imports when User references Debit, GroupMembership, Balance, etc.
+# These are referenced as strings in relationship definitions at runtime.
 if TYPE_CHECKING:
     from db.schemas.debits import Debit
     from db.schemas.group_membership import GroupMembership
     from db.schemas.balance import Balance
     from db.schemas.settlement import Settlement
     from db.schemas.transactions import Transaction
+
 from db.schemas.base import Base
 
 
@@ -19,22 +24,30 @@ class User(Base):
     email : Mapped[str]= mapped_column(String(255), unique=True)
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
-    debits: Mapped[list["Debit"]] = relationship("Debit", back_populates="user")
     role_id : Mapped[int]= mapped_column(Integer, ForeignKey('roles.id'))
     is_active : Mapped[bool] = mapped_column(Boolean, default=True)
 
+    # Debits: shares of expenses this user is responsible for across all transactions
+    debits: Mapped[list["Debit"]] = relationship("Debit", back_populates="user")
+
+    # Many-to-many group memberships (user can be member of multiple groups)
+    # cascade="all, delete-orphan" ensures memberships are deleted when user is deleted
     group_memberships: Mapped[list["GroupMembership"]] = relationship(
         "GroupMembership",
         back_populates="user",
         cascade="all, delete-orphan",
     )
 
+    # User's balance in each group (tracks net pay/owe position)
+    # One entry per (user, group) pair
+    # cascade="all, delete-orphan" ensures balances are deleted when user is deleted
     balances: Mapped[list["Balance"]] = relationship(
         "Balance",
         back_populates="user",
         cascade="all, delete-orphan",
     )
 
+    # Transactions created by this user (as payer)
     transactions: Mapped[list["Transaction"]] = relationship(
         "Transaction",
         back_populates="user",

@@ -9,8 +9,9 @@ if TYPE_CHECKING:
 
 
 class SettlementBase(BaseModel):
+    """Base settlement model with minimal required fields."""
     amount: Decimal
-    
+
     class Config:
         from_attributes = True
         validate_by_name = True
@@ -18,8 +19,9 @@ class SettlementBase(BaseModel):
 
 class SettlementCreate(BaseModel):
     """
-    Used for creating new settlements in the database.
-    Only requires IDs, not full references.
+    Model for creating new settlements in database.
+    Only requires IDs (not full user/group references).
+    Used internally by SettlementService after calculations.
     """
     group_id: int
     payer_id: int
@@ -29,8 +31,10 @@ class SettlementCreate(BaseModel):
 
 class SettlementResponse(SettlementBase):
     """
-    Full settlement response with all details and references.
-    Includes user and group information.
+    Full settlement response with all details and references (sent to API clients).
+    Includes: unique ID, timestamps (created/paid), payment status, and related user/group info.
+    - is_paid: whether settlement has been marked as complete
+    - date_paid: when settlement was marked paid (None if pending)
     """
     id: int
     group_id: int
@@ -39,20 +43,20 @@ class SettlementResponse(SettlementBase):
     date_created: datetime
     date_paid: Optional[datetime]
     is_paid: bool
-    
-    # References to related entities
+
+    # References to related entities (lazy-loaded from database)
     group: Optional["GroupReference"] = None
     payer: Optional["UserReference"] = None
     receiver: Optional["UserReference"] = None
-    
+
     class Config:
         from_attributes = True
 
 
 class SettlementReference(SettlementResponse):
     """
-    Lightweight reference to a settlement.
-    Includes all settlement details with optional references.
+    Lightweight settlement reference (identical to SettlementResponse for now).
+    Used when embedding settlements in other responses.
     """
     pass
 
