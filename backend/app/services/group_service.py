@@ -9,8 +9,8 @@ from pydantic import ValidationError as PydanticValidationError
 
 from app.db.operations.user_operation import UserOperations
 from app.db.operations.group_operations import GroupOperations
-from models.user_model import UserReference
-from models.group_model import (
+from app.models.user_model import UserReference
+from app.models.group_model import (
     GroupBase,
     GroupCreate,
     GroupMember,
@@ -19,7 +19,7 @@ from models.group_model import (
     GroupResponse,
     GroupUpdate,
 )
-from models.custom_types.role_type import GroupRole
+from app.models.custom_types.role_type import GroupRole
 from app.exceptions import (
     FailedToGetGroupsException,
     DatabaseOperationException,

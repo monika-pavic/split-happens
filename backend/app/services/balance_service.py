@@ -6,8 +6,8 @@ from logging import Logger
 
 from app.db.schemas.balance import Balance
 from app.db.operations.debit_operation import DebitOperations
-from models.debit_model import DebitCreate
-from models.transaction_model import Transaction_Calculation
+from app.models.debit_model import DebitCreate
+from app.models.transaction_model import Transaction_Calculation
 
 module_logger = logging.getLogger(__name__)
 

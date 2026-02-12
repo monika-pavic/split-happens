@@ -11,7 +11,7 @@ from app.db.schemas.users import User
 from app.exceptions import UserNotFoundException, InvalidCredentials
 from auth.jwt_handler import create_access_token
 from core.settings import get_config
-from models.token_model import BearerToken
+from app.models.token_model import BearerToken
 
 
 class AuthenticationService:

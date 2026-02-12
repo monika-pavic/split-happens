@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from app.db.schemas.settlement import Settlement
-from models.settlement_model import SettlementCreate
+from app.models.settlement_model import SettlementCreate
 from app.exceptions import DatabaseOperationException, EntityNotFound
 
 

@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.db.schemas.transactions import Transaction
 from app.db.schemas.groups import Group
 from app.db.schemas.users import User
-from models.transaction_model import TransactionCreate, TransactionUpdate
+from app.models.transaction_model import TransactionCreate, TransactionUpdate
 from app.db.operations.category_operations import CategoryOperations
 from app.exceptions import DatabaseOperationException, EntityNotFound
 

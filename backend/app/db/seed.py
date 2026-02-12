@@ -8,7 +8,7 @@ from app.db.schemas.group_membership import GroupMembership
 from app.db.schemas.group_roles import GroupRole as GroupRoleDB
 from app.db.schemas.roles import Role
 from app.db.schemas.users import User
-from models.custom_types import CategoryType, GroupRole, UserRole
+from app.models.custom_types import CategoryType, GroupRole, UserRole
 import bcrypt
 from core.settings import get_config
 cfg = get_config()

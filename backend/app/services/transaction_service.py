@@ -94,7 +94,7 @@ class TransactionService:
                     )
 
             # Use BalanceService to allocate expense (debits + balance update)
-            from models.transaction_model import Transaction_Calculation
+            from app.models.transaction_model import Transaction_Calculation
             
             tx_calc = Transaction_Calculation(
                 transaction_id=new_transaction.id,

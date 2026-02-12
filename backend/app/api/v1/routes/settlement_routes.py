@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db_session
 from app.db.operations.settlement_operations import SettlementOperations
 from app.db.operations.group_operations import GroupOperations
-from models.settlement_model import (
+from app.models.settlement_model import (
     SettlementCreate,
     SettlementResponse,
     SettlementDetailResponse,

@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from pydantic import ValidationError
 from typing import Optional, List, Callable
-from models.token_model import TokenPayload
+from app.models.token_model import TokenPayload
 from core.settings import get_config
 from auth.jwt_handler import decode_token
 

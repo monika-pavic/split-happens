@@ -11,7 +11,7 @@ from app.db.schemas.group_membership import GroupMembership
 from app.db.schemas.groups import Group
 from app.db.schemas.users import User
 from app.db.schemas.balance import Balance
-from models import GroupCreate, GroupUpdate
+from app.models import GroupCreate, GroupUpdate
 from app.exceptions import DatabaseOperationException, EntityNotFound
 from core.settings import get_config
 

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
 from models import GroupBase, GroupResponse
-from models.group_model import (
+from app.models.group_model import (
     GroupCreate,
     GroupMember,
     GroupMemberAdd,
