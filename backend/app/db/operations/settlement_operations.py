@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.db.schemas.settlement import Settlement
 from models.settlement_model import SettlementCreate
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 
 class SettlementOperations:

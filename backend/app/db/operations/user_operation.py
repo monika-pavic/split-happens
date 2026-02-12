@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.db.schemas.users import User
 from models import UserCreate, UserUpdate
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetUsersException,

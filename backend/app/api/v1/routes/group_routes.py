@@ -15,7 +15,7 @@ from models.group_model import (
 )
 from services.group_service import GroupService
 from auth.jwt_bearer import validate_jwt_user
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     FailedToGetGroupsException,
     ForbiddenOperationException,

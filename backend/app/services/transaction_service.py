@@ -11,7 +11,7 @@ from app.db.operations.debit_operation import DebitOperations
 from app.db.operations.transaction_operations import TransactionOperations
 from app.db.operations.user_operation import UserOperations
 from models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,

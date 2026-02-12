@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 
 from app.db.schemas.categories import Category
-from exceptions import DatabaseOperationException, FailedToGetCategoriesException
+from app.exceptions import DatabaseOperationException, FailedToGetCategoriesException
 
 
 class CategoryOperations:

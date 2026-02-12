@@ -9,7 +9,7 @@ from pydantic import ValidationError as PydanticValidationError
 from db.operations.user_operation import UserOperations
 from app.db.schemas.users import User
 from models.user_model import UserResponse, UserCreate, UserUpdate
-from exceptions import (
+from app.exceptions import (
     EntityNotFound,
     FailedToGetUsersException,
     UserAlreadyExistsException,

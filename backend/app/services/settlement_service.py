@@ -8,7 +8,7 @@ from decimal import Decimal
 from services.calculation_service import CalculationService
 from app.db.operations.settlement_operations import SettlementOperations
 from models.settlement_model import SettlementCreate, SettlementResponse
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 logger = logging.getLogger(__name__)
 

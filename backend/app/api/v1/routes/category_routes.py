@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db_session
 from models import CategoryResponse
 from services import CategoryService
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     FailedToGetCategoriesException,
     CategoryNotFoundException,

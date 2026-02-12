@@ -20,7 +20,7 @@ from models.group_model import (
     GroupUpdate,
 )
 from models.custom_types.role_type import GroupRole
-from exceptions import (
+from app.exceptions import (
     FailedToGetGroupsException,
     DatabaseOperationException,
     GroupNotFoundException,

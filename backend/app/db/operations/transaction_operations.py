@@ -10,8 +10,8 @@ from app.db.schemas.transactions import Transaction
 from app.db.schemas.groups import Group
 from app.db.schemas.users import User
 from models.transaction_model import TransactionCreate, TransactionUpdate
-from db.operations.category_operations import CategoryOperations
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.db.operations.category_operations import CategoryOperations
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 
 class TransactionOperations:

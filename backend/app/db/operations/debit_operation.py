@@ -8,7 +8,7 @@ from sqlalchemy import select, delete
 
 from app.db.schemas.debits import Debit
 from models import DebitCreate
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 
 class DebitOperations:

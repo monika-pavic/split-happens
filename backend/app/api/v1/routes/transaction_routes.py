@@ -7,7 +7,7 @@ from app.db.session import get_db_session
 from models import TransactionCreate, TransactionResponse, TransactionUpdate
 from services import TransactionService
 from auth.jwt_bearer import validate_jwt_user
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db_session
 from models import BearerToken, UserCreate, UserResponse
 from services import AuthenticationService, UserService
-from exceptions import (
+from app.exceptions import (
     DatabaseOperationException,
     InvalidCredentials,
     UserAlreadyExistsException,

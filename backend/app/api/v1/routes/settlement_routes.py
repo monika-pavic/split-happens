@@ -17,7 +17,7 @@ from models.settlement_model import (
 from services.calculation_service import CalculationService
 from services.balance_service import BalanceService
 from auth.jwt_bearer import validate_jwt_user
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/settlements", tags=["settlements"])

@@ -8,7 +8,7 @@ from pydantic import ValidationError as PydanticValidationError
 
 from app.db.operations.category_operations import CategoryOperations
 from models import CategoryResponse
-from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
+from app.exceptions import FailedToGetCategoriesException, CategoryNotFoundException
 
 
 class CategoryService:
