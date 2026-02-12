@@ -2,25 +2,31 @@ from __future__ import annotations
 
 import logging
 from logging import Logger
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
-from decimal import Decimal
+from pydantic import ValidationError as PydanticValidationError
 
 from db.operations.debit_operation import DebitOperations
 from db.operations.transaction_operations import TransactionOperations
 from db.operations.user_operation import UserOperations
-from models import TransactionResponse, TransactionCreate, TransactionUpdate
+from models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
 from exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,
     TransactionNotFoundException,
 )
-from pydantic import ValidationError as PydanticValidationError
-from models import DebitCreate
 from services.balance_service import BalanceService
 
+
 class TransactionService:
+    """
+    Transaction CRUD and expense allocation operations layer.
+    - Wraps TransactionOperations with balance updates and debit calculations
+    - Orchestrates debits, balances, and transaction persistence
+    """
+
     def __init__(
         self,
         db: Session,
@@ -35,7 +41,12 @@ class TransactionService:
         self.debits = debits or DebitOperations(db, logger=self.logger)
         self.users = users or UserOperations(db, logger=self.logger)
 
+    # ========================================================================
+    # GET Operations
+    # ========================================================================
+
     def get_all_transactions(self) -> list[TransactionResponse]:
+        """Fetch all transactions from database with validation."""
         database_transactions = self.transactions.get_all_transactions()
         try:
             transactions: list[TransactionResponse] = [
@@ -43,16 +54,21 @@ class TransactionService:
                 for c in database_transactions
             ]
         except PydanticValidationError as e:
-            raise FailedToGetTransactionsException("Failed to convert database categories to pydantic model") from e
+            raise FailedToGetTransactionsException("Failed to convert database transactions to pydantic model") from e
 
         return transactions
 
     def get_transaction_by_id(self, transaction_id: int) -> TransactionResponse:
+        """Fetch transaction by ID with validation."""
         transaction = self.transactions.get_transaction_by_id(transaction_id)
         if not transaction:
             raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
         return TransactionResponse.model_validate(transaction, from_attributes=True)
-    
+
+    # ========================================================================
+    # CREATE Operations
+    # ========================================================================
+
     def create_transaction(self, transaction_data: TransactionCreate) -> TransactionResponse:
         """
         Create a transaction and split costs equally among participants.
@@ -108,7 +124,10 @@ class TransactionService:
             self.logger.exception("Error creating transaction")
             raise DatabaseOperationException("Failed to create transaction") from e
 
-        
+    # ========================================================================
+    # UPDATE Operations
+    # ========================================================================
+
     def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
         try:
             transaction = self.transactions.update_transaction(transaction_id, transaction_data)
@@ -164,9 +183,12 @@ class TransactionService:
                 "Failed to update transaction"
             ) from e
 
-            
+    # ========================================================================
+    # DELETE Operations
+    # ========================================================================
 
     def delete_transaction(self, transaction_id: int) -> None:
+        """Delete transaction by ID with error handling."""
         try:
             self.transactions.delete_transaction(transaction_id)
         except EntityNotFound as e:

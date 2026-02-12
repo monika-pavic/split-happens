@@ -24,6 +24,38 @@ class SettlementService:
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.settlement_ops = SettlementOperations(db, logger=self.logger)
 
+    # ========================================================================
+    # GET Operations
+    # ========================================================================
+
+    def get_group_settlements(self, group_id: int) -> list[SettlementResponse]:
+        """Get all settlements for a group."""
+        try:
+            settlements = self.settlement_ops.get_settlements_for_group(group_id)
+            return [
+                SettlementResponse.model_validate(s, from_attributes=True)
+                for s in settlements
+            ]
+        except Exception as e:
+            self.logger.exception("Failed to fetch settlements")
+            raise DatabaseOperationException("Failed to fetch settlements") from e
+
+    def get_pending_settlements(self, group_id: int) -> list[SettlementResponse]:
+        """Get all unpaid settlements for a group."""
+        try:
+            settlements = self.settlement_ops.get_pending_settlements(group_id)
+            return [
+                SettlementResponse.model_validate(s, from_attributes=True)
+                for s in settlements
+            ]
+        except Exception as e:
+            self.logger.exception("Failed to fetch pending settlements")
+            raise DatabaseOperationException("Failed to fetch pending settlements") from e
+
+    # ========================================================================
+    # CREATE Operations
+    # ========================================================================
+
     def calculate_and_persist_settlements(
         self,
         group_id: int,
@@ -77,38 +109,12 @@ class SettlementService:
             self.logger.exception("Failed to calculate and persist settlements")
             raise DatabaseOperationException("Failed to create settlements") from e
 
-    def get_group_settlements(self, group_id: int) -> list[SettlementResponse]:
-        """
-        Get all settlements for a group.
-        """
-        try:
-            settlements = self.settlement_ops.get_settlements_for_group(group_id)
-            return [
-                SettlementResponse.model_validate(s, from_attributes=True)
-                for s in settlements
-            ]
-        except Exception as e:
-            self.logger.exception("Failed to fetch settlements")
-            raise DatabaseOperationException("Failed to fetch settlements") from e
-
-    def get_pending_settlements(self, group_id: int) -> list[SettlementResponse]:
-        """
-        Get all unpaid settlements for a group.
-        """
-        try:
-            settlements = self.settlement_ops.get_pending_settlements(group_id)
-            return [
-                SettlementResponse.model_validate(s, from_attributes=True)
-                for s in settlements
-            ]
-        except Exception as e:
-            self.logger.exception("Failed to fetch pending settlements")
-            raise DatabaseOperationException("Failed to fetch pending settlements") from e
+    # ========================================================================
+    # UPDATE Operations
+    # ========================================================================
 
     def mark_settlement_paid(self, settlement_id: int) -> SettlementResponse:
-        """
-        Mark a settlement as paid.
-        """
+        """Mark a settlement as paid."""
         try:
             settlement = self.settlement_ops.mark_settlement_paid(settlement_id)
             return SettlementResponse.model_validate(settlement, from_attributes=True)
@@ -117,3 +123,7 @@ class SettlementService:
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
             raise DatabaseOperationException("Failed to mark settlement as paid") from e
+
+    # ========================================================================
+    # DELETE Operations
+    # ========================================================================

@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from .custom_types.category_type import CategoryType
 from typing import Optional
 
-
 from .debit_model import DebitReference
 from .user_model import UserReference
 from .group_model import GroupReference
@@ -13,7 +12,11 @@ from .group_model import GroupReference
 class Transaction_Calculation(BaseModel):
     """
     Internal model for transaction calculations (used by DebitService).
-    Contains only the information needed to calculate debits.
+    Contains only information needed to calculate debits and update balances.
+    - transaction_id: unique transaction identifier
+    - amount: total expense amount
+    - user_id: the payer (gets credited)
+    - transaction_participants: all users in expense split (including payer)
     """
     transaction_id: int
     amount: Decimal
@@ -22,6 +25,7 @@ class Transaction_Calculation(BaseModel):
 
 
 class TransactionBase(BaseModel):
+    """Base transaction model with core fields and database configuration."""
     id: int
     date: datetime
     purpose: str
@@ -35,6 +39,14 @@ class TransactionBase(BaseModel):
 
 
 class TransactionCreate(BaseModel):
+    """
+    Model for creating a new transaction.
+    - date: when expense occurred
+    - category: expense type (Enum)
+    - payer_id: user who paid
+    - group_id: which group to assign to
+    - participants: list of user IDs to split expense among
+    """
     date: datetime
     purpose: str
     amount: Decimal
@@ -45,6 +57,11 @@ class TransactionCreate(BaseModel):
 
 
 class TransactionUpdate(BaseModel):
+    """
+    Model for updating transaction details.
+    All fields optional - only provided fields are updated.
+    WARNING: Changing participants/amount triggers debit recalculation.
+    """
     purpose: Optional[str] = None
     amount: Optional[Decimal] = None
     participants: Optional[list[int]] = None
@@ -53,6 +70,10 @@ class TransactionUpdate(BaseModel):
 
 
 class TransactionResponse(TransactionBase):
+    """
+    Full transaction response with all details and relationships.
+    Includes: payer info, participant list, group, and linked debits.
+    """
     user: UserReference
     participants: list[UserReference]
     group: GroupReference
@@ -60,6 +81,9 @@ class TransactionResponse(TransactionBase):
 
 
 class TransactionDelete(BaseModel):
+    """Model for delete operations (typically used internally)."""
     id: int
 
+
+# Rebuild forward references for circular dependencies
 TransactionResponse.model_rebuild()

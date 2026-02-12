@@ -48,7 +48,7 @@ class AppConfig:
     def __post_init__(self) -> None:
         """
         Runs exactly once because AppConfig is created via a singleton factory.
-        JWT_SECRET_KEY is generated once per process.
+        JWT_SECRET_KEY is loaded from environment or generated once per process.
         """
         load_dotenv()
 
@@ -57,8 +57,11 @@ class AppConfig:
         object.__setattr__(self, "DATABASE_URL", self._require_env("DATABASE_URL"))
         object.__setattr__(self, "JWT_ISSUER", self._require_env("BACKEND_URL"))
 
-        # JWT secret: generated ONCE per process
-        object.__setattr__(self, "JWT_SECRET_KEY", secrets.token_urlsafe(32))
+        # JWT secret: from env or generate once per process
+        jwt_secret = environ.get("JWT_SECRET_KEY")
+        if not jwt_secret:
+            jwt_secret = secrets.token_urlsafe(32)
+        object.__setattr__(self, "JWT_SECRET_KEY", jwt_secret)
 
         # Logging
         raw_log_level = environ.get("LOG_LEVEL", "INFO").upper()

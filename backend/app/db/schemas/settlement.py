@@ -31,18 +31,24 @@ class Settlement(Base):
     receiver_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
 
     # Relationships
+    # Direct relationship to group: one settlement belongs to one group
     group: Mapped["Group"] = relationship(
         "Group",
         back_populates="settlements",
         foreign_keys=[group_id],
     )
 
+    # Payer relationship: who owes money (negative balance holder)
+    # backref="settlements_as_payer" creates reverse link on User for all settlements where this user is payer
+    # Separate from receiver relationship using backref to avoid ambiguous join conditions
     payer: Mapped["User"] = relationship(
         "User",
         foreign_keys=[payer_id],
         backref="settlements_as_payer",
     )
 
+    # Receiver relationship: who receives money (positive balance holder)
+    # backref="settlements_as_receiver" creates reverse link on User for all settlements where this user is receiver
     receiver: Mapped["User"] = relationship(
         "User",
         foreign_keys=[receiver_id],

@@ -2,13 +2,14 @@ from sqlalchemy.orm import Session
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List
 import logging
+from logging import Logger
 
 from db.schemas.balance import Balance
 from db.operations.debit_operation import DebitOperations
 from models.debit_model import DebitCreate
 from models.transaction_model import Transaction_Calculation
 
-logger = logging.getLogger(__name__)
+module_logger = logging.getLogger(__name__)
 
 
 class BalanceService:
@@ -16,19 +17,37 @@ class BalanceService:
     Manages group balances and expense allocation for users.
     
     Responsibilities:
-    1. Calculate debits (equal splits across participants)
-    2. Persist debits and update balances atomically
-    3. Get/add/subtract balances with proper rounding
+    - Calculate debits (equal splits across participants)
+    - Persist debits and update balances atomically
+    - Get/add/subtract balances with proper rounding (cents precision)
     """
-    def __init__(self, db: Session):
+
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
-        self.logger = logger
-        self.debit_ops = DebitOperations(db, logger=logger)
+        # Allow injection of a logger (e.g. from the caller); fall back to module logger
+        self.logger = logger or module_logger
+        self.debit_ops = DebitOperations(db, logger=self.logger)
+
+    # ========================================================================
+    # Utility Methods
+    # ========================================================================
+
+    @staticmethod
+    def _to_cents(amount: Decimal) -> int:
+        """Convert Decimal to cents (int) with proper rounding."""
+        return int((Decimal(amount) * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+    @staticmethod
+    def _from_cents(cents: int) -> Decimal:
+        """Convert cents (int) back to Decimal with 2 decimal places."""
+        return (Decimal(cents) / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    # ========================================================================
+    # GET Operations
+    # ========================================================================
 
     def _get_or_create_balance(self, group_id: int, user_id: int) -> Balance:
-        """
-        Gets or creates a balance entry for a user in a group.
-        """
+        """Gets or creates a balance entry for a user in a group."""
         balance = (
             self.db.query(Balance)
             .filter_by(group_id=group_id, user_id=user_id)
@@ -96,35 +115,41 @@ class BalanceService:
         )
         return {b.user_id: b.amount for b in balances}
 
+    def get_user_balances_for_groups(self, user_id: int, group_ids: List[int]) -> dict[int, Decimal]:
+        """
+        Fetch balances for a specific user across multiple groups in a single query.
+        Returns a mapping {group_id: Decimal(amount)}.
+        """
+        if not group_ids:
+            return {}
+
+        balances = (
+            self.db.query(Balance)
+            .filter(Balance.user_id == user_id, Balance.group_id.in_(group_ids))
+            .all()
+        )
+        return {b.group_id: b.amount for b in balances}
+
     def reset_balance(self, group_id: int, user_id: int) -> None:
-        """
-        Resets a user's balance in a group to 0.00.
-        """
+        """Resets a user's balance in a group to 0.00."""
         balance = self._get_or_create_balance(group_id, user_id)
         balance.amount = Decimal("0.00")
         self.db.flush()
         self.logger.info(f"Reset balance for user {user_id} in group {group_id}")
 
     def bulk_update_balances(self, group_id: int, balance_changes: dict[int, Decimal]) -> None:
-        """
-        Updates multiple balances at once (e.g., after settlement/transaction).
-        balance_changes: {user_id: amount_to_add}
+        """Updates multiple balances at once (e.g., after settlement/transaction).
+        
+        Args:
+            balance_changes: {user_id: amount_to_add}
         """
         for user_id, amount in balance_changes.items():
             self.add_to_balance(group_id, user_id, amount)
         self.logger.info(f"Bulk updated {len(balance_changes)} balances in group {group_id}")
 
-    # ==================== EXPENSE ALLOCATION (Debit Calculations) ====================
-
-    @staticmethod
-    def _to_cents(amount: Decimal) -> int:
-        """Convert Decimal to cents (int) with proper rounding."""
-        return int((Decimal(amount) * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-
-    @staticmethod
-    def _from_cents(cents: int) -> Decimal:
-        """Convert cents (int) back to Decimal with 2 decimal places."""
-        return (Decimal(cents) / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    # ========================================================================
+    # Calculation & Allocation Operations
+    # ========================================================================
 
     def calculate_debits(self, tx: Transaction_Calculation) -> List[DebitCreate]:
         """
@@ -192,11 +217,11 @@ class BalanceService:
         try:
             # Calculate debits
             debits = self.calculate_debits(tx_calculation)
-            
+
             if debits:
                 # Persist debits
                 self.debit_ops.create_debits(debits)
-            
+
             # Update balances
             # Payer gets credited (negative balance = they paid)
             self.subtract_from_balance(
@@ -204,7 +229,7 @@ class BalanceService:
                 user_id=tx_calculation.user_id,
                 amount=Decimal(str(tx_calculation.amount)),
             )
-            
+
             # Each participant/debtor gets charged
             for debit in debits:
                 self.add_to_balance(
@@ -212,12 +237,25 @@ class BalanceService:
                     user_id=debit.user_id,
                     amount=debit.amount,
                 )
-            
-            self.db.flush()
+
+            # Persist balance changes
+            try:
+                self.db.flush()
+                self.db.commit()
+            except Exception:
+                # Ensure we rollback if commit fails
+                self.db.rollback()
+                raise
+
             self.logger.info(f"Allocated expense of {tx_calculation.amount} in group {group_id} with {len(debits)} debits")
             return debits
-            
-        except Exception as e:
+
+        except Exception:
+            # If anything goes wrong, ensure DB rollback to avoid partial state
+            try:
+                self.db.rollback()
+            except Exception:
+                pass
             self.logger.exception("Failed to allocate expense")
             raise
 

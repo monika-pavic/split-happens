@@ -2,43 +2,62 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from db.session import get_db_session
-from models import TransactionResponse, TransactionCreate, TransactionUpdate
+from models import TransactionCreate, TransactionResponse, TransactionUpdate
 from services import TransactionService
+from auth.jwt_bearer import validate_jwt_user
 from exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,
     TransactionNotFoundException,
 )
-from auth.jwt_bearer import validate_jwt_user
 
-router = APIRouter(prefix="/transactions", tags=["transactions"], dependencies=[Depends(validate_jwt_user)])
+router = APIRouter(
+    prefix="/transactions",
+    tags=["transactions"],
+    dependencies=[Depends(validate_jwt_user)],
+)
 
 logger = logging.getLogger("api.v1.transactions")
 
-@router.get("/" , response_model=list[TransactionResponse])
-def get_all_Transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
+
+# ============================================================================
+# GET Endpoints
+# ============================================================================
+
+
+@router.get("/", response_model=list[TransactionResponse])
+def get_all_transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
     service = TransactionService(db, logger=logger)
-    try: 
-        transactions =service.get_all_transactions()
+    try:
+        transactions = service.get_all_transactions()
     except FailedToGetTransactionsException as e:
         logger.exception("Failed to map transactions")
-        raise HTTPException(status_code=500, detail="Failed to retrieve transactions") from e
+        raise HTTPException(
+            status_code=500, detail="Failed to retrieve transactions"
+        ) from e
     except DatabaseOperationException as e:
         logger.exception("Database error fetching transactions")
-        raise HTTPException(status_code=500, detail="Failed to retrieve transactions") from e
+        raise HTTPException(
+            status_code=500, detail="Failed to retrieve transactions"
+        ) from e
     except Exception as e:
         logger.exception("Unhandled error fetching transactions")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
-    
+
     if not transactions:
         raise HTTPException(status_code=404, detail="No transactions found")
 
     return transactions
 
+
 @router.get("/{transaction_id}", response_model=TransactionResponse)
-def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_session)):
+def get_transaction_by_id(
+    transaction_id: int,
+    db: Session = Depends(get_db_session),
+) -> TransactionResponse:
     service = TransactionService(db, logger=logger)
     try:
         return service.get_transaction_by_id(transaction_id)
@@ -47,13 +66,35 @@ def get_transaction_by_id(transaction_id: int,db: Session = Depends(get_db_sessi
         raise HTTPException(status_code=404, detail="Transaction not found") from e
     except DatabaseOperationException as e:
         logger.exception("Database error fetching transaction")
-        raise HTTPException(status_code=500, detail="Failed to retrieve transaction") from e
+        raise HTTPException(
+            status_code=500, detail="Failed to retrieve transaction"
+        ) from e
     except Exception as e:
         logger.exception("Unhandled error fetching transaction")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
-@router.post("/create",response_model=TransactionResponse)
-def create_transaction(transaction_data: TransactionCreate,db: Session = Depends(get_db_session)):
+
+# ============================================================================
+# POST Endpoints
+# ============================================================================
+
+
+@router.post("/", response_model=TransactionResponse, status_code=201)
+def create_transaction(
+    transaction_data: TransactionCreate,
+    db: Session = Depends(get_db_session),
+) -> TransactionResponse:
+    """
+    Create transaction and automatically calculate debits/balance updates.
+
+    Side Effects:
+    - Creates transaction record
+    - Creates debit entries for each participant (expense split)
+    - Updates group member balances (payer goes negative, debtors go positive)
+    - All changes committed atomically via get_db_session dependency
+
+    Returns 404 if referenced group, payer, or category doesn't exist.
+    """
     service = TransactionService(db, logger=logger)
 
     try:
@@ -75,19 +116,25 @@ def create_transaction(transaction_data: TransactionCreate,db: Session = Depends
         logger.exception("Unhandled error creating transaction")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
+
+# ============================================================================
+# PATCH Endpoints
+# ============================================================================
+
+
 @router.patch("/{transaction_id}", response_model=TransactionResponse)
 def update_transaction(
     transaction_id: int,
     transaction_data: TransactionUpdate,
-    db: Session = Depends(get_db_session)
-):
-    transaction = TransactionService(db, logger=logger)
+    db: Session = Depends(get_db_session),
+) -> TransactionResponse:
+    service = TransactionService(db, logger=logger)
     try:
-        return transaction.update_transaction(transaction_id, transaction_data)
+        return service.update_transaction(transaction_id, transaction_data)
 
     except TransactionNotFoundException as e:
         logger.warning("Transaction not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
     except FailedToGetTransactionsException as e:
         logger.exception("Failed to map updated transaction")
@@ -102,11 +149,16 @@ def update_transaction(
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
 
+# ============================================================================
+# DELETE Endpoints
+# ============================================================================
+
+
 @router.delete("/{transaction_id}", status_code=204)
 def delete_transaction(
     transaction_id: int,
-    db: Session = Depends(get_db_session)
-):
+    db: Session = Depends(get_db_session),
+) -> None:
     service = TransactionService(db, logger=logger)
 
     try:
@@ -114,7 +166,7 @@ def delete_transaction(
 
     except TransactionNotFoundException as e:
         logger.warning("Transaction not found: %s", e)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
     except DatabaseOperationException as e:
         logger.exception("Database error deleting transaction")

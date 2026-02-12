@@ -15,10 +15,15 @@ class DebitService:
     Calculates debits (equal split, cent-accurate) for a transaction.
     Creates DebitCreate objects; can also persist them via DebitOperations.
     """
+
     def __init__(self, db: Session, debit_ops: DebitOperations | None = None):
         self.db = db
         self.debit_ops = debit_ops or DebitOperations(db, logger=logger)
         self.logger = logger
+
+    # ========================================================================
+    # Utility Methods
+    # ========================================================================
 
     @staticmethod
     def _to_cents(amount: Decimal) -> int:
@@ -29,6 +34,10 @@ class DebitService:
     def _from_cents(cents: int) -> Decimal:
         """Convert cents (int) back to Decimal with 2 decimal places."""
         return (Decimal(cents) / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    # ========================================================================
+    # Calculation Operations
+    # ========================================================================
 
     def calculate_debits(self, tx: Transaction_Calculation) -> List[DebitCreate]:
         """
@@ -77,6 +86,10 @@ class DebitService:
             self.logger.debug(f"Calculated debit for user {uid}: {share_euro}")
 
         return debits
+
+    # ========================================================================
+    # Persistence Operations
+    # ========================================================================
 
     def persist_debits(self, debit_payloads: List[DebitCreate]) -> None:
         """

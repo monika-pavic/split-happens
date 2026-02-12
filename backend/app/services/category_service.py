@@ -4,12 +4,19 @@ import logging
 from logging import Logger
 
 from sqlalchemy.orm import Session
+from pydantic import ValidationError as PydanticValidationError
+
 from db.operations.category_operations import CategoryOperations
 from models import CategoryResponse
 from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
-from pydantic import ValidationError as PydanticValidationError
+
 
 class CategoryService:
+    """Category read-only operations layer.
+    - Wraps CategoryOperations with Pydantic validation
+    - No create/update/delete operations (reference data)
+    """
+
     def __init__(
         self,
         db: Session,
@@ -20,7 +27,13 @@ class CategoryService:
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.categories = categories or CategoryOperations(db, logger=self.logger)
 
+    # ========================================================================
+    # GET Operations
+    # ========================================================================
+
     def get_all_categories(self) -> list[CategoryResponse]:
+        """Fetch all categories from database with validation."""
+        """Fetch all categories from database with validation."""
         database_categories = self.categories.get_all_categories()
         try:
             return [
@@ -29,9 +42,9 @@ class CategoryService:
             ]
         except PydanticValidationError as e:
             raise FailedToGetCategoriesException("Failed to convert database categories to pydantic model") from e
-    
 
     def get_category_by_id(self, category_id: int) -> CategoryResponse:
+        """Fetch category by ID with validation."""
         database_category = self.categories.get_category_by_id(category_id)
 
         if not database_category:
