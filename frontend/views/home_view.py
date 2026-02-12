@@ -28,7 +28,7 @@ def HomeView(page: ft.Page):
         page.go("/login")
     
     username_text = ft.Text(
-        user.email, # change later to username!!
+        user.username,
         color="white",
         size=20,
         weight=ft.FontWeight.W_400,

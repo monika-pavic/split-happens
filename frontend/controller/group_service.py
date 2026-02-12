@@ -49,14 +49,14 @@ def get_groups_of_user(page: ft.Page) -> GroupResponse | None:
     return None
 
 #models not correct yet but POST request worked!
-def create_new_group(page: ft.Page,title: str#,group_members: list[str]
+def create_new_group(page: ft.Page,title: str,group_members: list[str]
 ) -> GroupResponse | None:
 
     url = "http://127.0.0.1:8000/api/v1/groups/"
 
     mygroup = GroupCreate(
         title="hallo!",
-        group_members=["admin@example.com"]
+        group_members=group_members
     )
 
     headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"}

@@ -32,7 +32,7 @@ def get_current_user(page: ft.Page) -> UserResponse | None:
             user_adapter = TypeAdapter(UserResponse)
             user = user_adapter.validate_python(response.json())
 
-            print(f"Current user: {user.email}")
+            print(f"Current user: {user.username}")
 
             return user
 

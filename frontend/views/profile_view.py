@@ -30,7 +30,7 @@ def ProfileView(page: ft.Page):
 
     name_field = EditableField(
         "Username",
-        page.session.get("username"),
+        user.username,
         DARK,
         update_name_db
 )

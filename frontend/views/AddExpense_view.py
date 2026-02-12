@@ -1,7 +1,10 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 from controller.categorie_service import get_categories
-
+from controller.transaction_service import create_new_transaction
+from models.custom_types import CategoryType
+from datetime import datetime
+from decimal import Decimal
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -37,16 +40,61 @@ def addExpenseView(page: ft.Page):
     except Exception as e:
         categories = []
         print("Error loading categories:", e)
-    
 
     def go_home(e):
         page.go("/groupExpense")
+
+    info_text = ft.Text("", color="red", size=12)
+
+    def done_click(e):
+        # get values from text field and dropdown menu
+        purpose = expense_name.value.strip()
+        amount_raw = amount_field.value.strip().replace(",", ".")
+        cat_name_str = category_dropdown.value 
+        #emails = [tf.value.strip() for tf in member_fields if tf.value.strip()]
+
+        if not purpose:
+            info_text.value = "Please enter a purpose or name of the Expense."
+            page.update()
+            return
+
+        if not amount_raw:
+            info_text.value = "Please enter an amount."
+            page.update()
+            return
+
+        try:
+            amount_decimal = Decimal(amount_raw)
+            cat_name_str = category_dropdown.value
+            
+            result = create_new_transaction(
+                page=page,
+                date=datetime.now(), # logic here: if not date -> No, else take date
+                purpose=purpose,
+                amount=amount_decimal,
+                category_name=cat_name_str
+            )
+
+            if result:
+                go_home(None)
+            else:
+                info_text.value = "Failed to create transaction."
+                page.update()
+
+        except ValueError:
+            info_text.value = "Invalid amount or date."
+            page.update()
+        except Exception as ex:
+            info_text.value = f"An error occurred: {str(ex)}"
+            page.update()
+
 
     content_width = min(page.width - 60, 420) if page.width else 420
     content_width = max(280, content_width)
 
     member_fields: list[ft.TextField] = []
     members_list = ft.Column(spacing=10)
+    
 
     def make_member_field():
         tf = ft.TextField(
@@ -304,7 +352,7 @@ def addExpenseView(page: ft.Page):
                             border_radius=6,
                             content=ft.TextButton(
                                 "Done",
-                                on_click=go_home,
+                                on_click=done_click,
                                 style=ft.ButtonStyle(
                                     color={"": "white"},
                                     text_style=ft.TextStyle(

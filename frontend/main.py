@@ -9,7 +9,7 @@ def main(page: ft.Page):
     page.theme_mode = "light"
     #page.bgcolor = "#EAFFFD"  define background color in every view , it will be painted over !!!
 
-    page.session.set("username", "Default") # default values for presentation
+    #page.session.set("username", "Default") # default values for presentation
     #page.session.set("email", "admin1@gmail.com")
     #page.session.set("groupname", "Brot Kolonie")
 
