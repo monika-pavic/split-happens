@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from db.session import get_db_session
+from app.db.session import get_db_session
 from models import CategoryResponse
 from services import CategoryService
 from exceptions import (

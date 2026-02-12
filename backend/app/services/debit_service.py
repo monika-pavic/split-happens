@@ -5,7 +5,7 @@ import logging
 
 from models.debit_model import DebitCreate
 from models.transaction_model import Transaction_Calculation
-from db.operations.debit_operation import DebitOperations
+from app.db.operations.debit_operation import DebitOperations
 
 logger = logging.getLogger(__name__)
 

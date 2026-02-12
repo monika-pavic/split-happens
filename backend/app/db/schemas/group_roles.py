@@ -1,6 +1,6 @@
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 
 class GroupRole(Base):

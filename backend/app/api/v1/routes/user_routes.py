@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from db.session import get_db_session
+from app.db.session import get_db_session
 from models import UserCreate, UserResponse, UserUpdate
 from services import UserService
 from auth.jwt_bearer import validate_jwt_user

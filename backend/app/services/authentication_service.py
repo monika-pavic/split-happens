@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from db.operations.user_operation import UserOperations
-from db.schemas.users import User
+from app.db.schemas.users import User
 from exceptions import UserNotFoundException, InvalidCredentials
 from auth.jwt_handler import create_access_token
 from core.settings import get_config

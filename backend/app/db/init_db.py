@@ -1,7 +1,9 @@
 from db.session import engine
 from db.seed import seed_database
-import db.schemas.base as schema
+import app.db.schemas.base as schema
 from sqlalchemy.orm import Session
+from app.db.schemas.balance import Balance
+
 
 
 def init_db(session: Session) -> None | Exception:

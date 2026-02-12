@@ -7,9 +7,9 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.operations.debit_operation import DebitOperations
-from db.operations.transaction_operations import TransactionOperations
-from db.operations.user_operation import UserOperations
+from app.db.operations.debit_operation import DebitOperations
+from app.db.operations.transaction_operations import TransactionOperations
+from app.db.operations.user_operation import UserOperations
 from models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
 from exceptions import (
     DatabaseOperationException,

@@ -7,7 +7,7 @@ from typing import cast
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from db.schemas.users import User
+from app.db.schemas.users import User
 from models import UserCreate, UserUpdate
 from exceptions import (
     DatabaseOperationException,

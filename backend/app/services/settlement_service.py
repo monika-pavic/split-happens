@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from decimal import Decimal
 
 from services.calculation_service import CalculationService
-from db.operations.settlement_operations import SettlementOperations
+from app.db.operations.settlement_operations import SettlementOperations
 from models.settlement_model import SettlementCreate, SettlementResponse
 from exceptions import DatabaseOperationException, EntityNotFound
 

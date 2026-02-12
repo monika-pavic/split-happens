@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from sqlalchemy import ForeignKey, Integer, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from db.schemas.base import Base
-from db.schemas.transactions import Transaction
-from db.schemas.users import User
+from app.db.schemas.base import Base
+from app.db.schemas.transactions import Transaction
+from app.db.schemas.users import User
 
 class Debit(Base):
     __tablename__ = "debits"

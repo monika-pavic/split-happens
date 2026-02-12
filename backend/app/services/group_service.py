@@ -7,8 +7,8 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.operations.user_operation import UserOperations
-from db.operations.group_operations import GroupOperations
+from app.db.operations.user_operation import UserOperations
+from app.db.operations.group_operations import GroupOperations
 from models.user_model import UserReference
 from models.group_model import (
     GroupBase,

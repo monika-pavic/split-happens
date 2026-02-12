@@ -5,9 +5,9 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from db.session import get_db_session
-from db.operations.settlement_operations import SettlementOperations
-from db.operations.group_operations import GroupOperations
+from app.db.session import get_db_session
+from app.db.operations.settlement_operations import SettlementOperations
+from app.db.operations.group_operations import GroupOperations
 from models.settlement_model import (
     SettlementCreate,
     SettlementResponse,

@@ -1,7 +1,7 @@
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import mapped_column , Mapped
 
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 
 class Category(Base):

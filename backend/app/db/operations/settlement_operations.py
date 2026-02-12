@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from db.schemas.settlement import Settlement
+from app.db.schemas.settlement import Settlement
 from models.settlement_model import SettlementCreate
 from exceptions import DatabaseOperationException, EntityNotFound
 

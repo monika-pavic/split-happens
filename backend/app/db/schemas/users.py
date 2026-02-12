@@ -7,13 +7,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 # Avoids circular imports when User references Debit, GroupMembership, Balance, etc.
 # These are referenced as strings in relationship definitions at runtime.
 if TYPE_CHECKING:
-    from db.schemas.debits import Debit
-    from db.schemas.group_membership import GroupMembership
-    from db.schemas.balance import Balance
-    from db.schemas.settlement import Settlement
-    from db.schemas.transactions import Transaction
+    from app.db.schemas.debits import Debit
+    from app.db.schemas.group_membership import GroupMembership
+    from app.db.schemas.balance import Balance
+    from app.db.schemas.settlement import Settlement
+    from app.db.schemas.transactions import Transaction
 
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 
 class User(Base):

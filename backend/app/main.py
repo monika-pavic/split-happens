@@ -1,8 +1,8 @@
 import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from db.init_db import init_db
-from db.session import get_db_session
+from app.db.init_db import init_db
+from app.db.session import get_db_session
 from api.v1.routes.user_routes import router as user_router
 from api.v1.routes.authentication_routes import router as authentication_router
 from api.v1.routes.category_routes import router as  category_router

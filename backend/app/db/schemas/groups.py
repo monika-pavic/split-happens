@@ -3,14 +3,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 # TYPE_CHECKING: Import only for type hints (not at runtime).
 # Avoids circular import issues between Group, Balance, Settlement, etc.
 # At runtime, these are referenced as strings ("Balance") in relationship definitions.
 if TYPE_CHECKING:
-    from db.schemas.balance import Balance
-    from db.schemas.settlement import Settlement
+    from app.db.schemas.balance import Balance
+    from app.db.schemas.settlement import Settlement
+    from app.db.schemas.transactions import Transaction
+    from app.db.schemas.group_membership import GroupMembership
 
 
 class Group(Base):
