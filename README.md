@@ -39,43 +39,110 @@ Group activities are fun until the math starts. With Split-Happens, logging expe
 
 See [Design-template](https://www.figma.com/design/XNcHIR5lLM2P4zRJ0HEhg5/Split-happens)
 
-- User Login
-- Multiple Groups
-- Simple Web UI
-- Efficient calculation
+- **User Authentication**: JWT-based login and registration
+- **Group Management**: Create and manage multiple expense groups
+- **Expense Tracking**: Log expenses with category, amount, and participant split
+- **Automatic Settlement Calculation**: Smart algorithm to minimize settlement transactions
+- **Balance Tracking**: Real-time balance tracking per user per group
+- **Role-Based Access**: Group admin and member roles with appropriate permissions
+- **Responsive UI**: Desktop application with intuitive Flet interface
+- **REST API Backend**: Fully documented FastAPI backend with comprehensive error handling
 
 ## :floppy_disk: Installation
 
-### :penguin: Linux
+### Prerequisites
+- Git
+- Python 3.10+
+- uv (fast Python package manager)
+- just (command runner)
+
+### :penguin: Linux / macOS
 
 ```bash
-# Your installation steps for Linux
+# Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install just (Linux)
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/.local/bin
+
+# Install just (macOS)
+brew install just
+
+# Clone and setup project
+git clone https://github.com/your-username/split-happens.git
+cd split-happens
+just install
 ```
 
-### :snail: Windows
+### :snail: Windows (PowerShell)
 
 ```powershell
-# Your installation steps for Windows
-```
+# Install winget (Windows Package Manager) if not already installed
+# Then run:
 
-### :apple: macOS
+winget install --id Git.Git -e --source winget
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+winget install --id Casey.Just --exact
 
-```zsh
-# Your installation steps for macOS
+# Clone and setup project
+git clone https://github.com/your-username/split-happens.git
+cd split-happens
+just install
 ```
 
 ## :rocket: Usage
 
+### Running the Backend Server
 ```bash
-# How to use the project, examples
+# Start FastAPI development server (with auto-reload)
+just serve
+# API available at http://localhost:8000
+# API documentation at http://localhost:8000/docs
+```
+
+### Running the Frontend Application
+```bash
+# Start Flet desktop application
+just run frontend
+```
+
+### Running Tests
+```bash
+# Execute test suite
+just test
+```
+
+### Development Workflow
+```bash
+# Install/update all dependencies
+just install
+
+# Sync packages with lock file
+just sync
+
+# View all available commands
+just --list
 ```
 
 
 ## :package: Dependencies
 
-- FastApi
-- Flet
-- Numpy
+### Backend
+- FastAPI - Modern Python web framework for building APIs
+- SQLAlchemy - SQL toolkit and Object-Relational Mapping (ORM)
+- Pydantic - Data validation using Python type annotations
+- Python-jose - JWT token generation and validation
+- Passlib - Password hashing and verification
+- Alembic - Database migration tool
+
+### Frontend
+- Flet - Flutter-based UI framework for Python
+- Requests - HTTP client library for API communication
+
+### Development & Quality
+- Ruff - Fast Python linter and code formatter
+- Pytest - Testing framework (tests structure prepared)
+- uv - Ultra-fast Python package installer
 
 ## :computer: Development
 ### Getting Started
