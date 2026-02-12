@@ -1,0 +1,16 @@
+meta {
+  name: Add group admins
+  type: http
+  seq: 6
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/groups/10/admins
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
