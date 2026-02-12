@@ -1,6 +1,7 @@
 import re
 import flet as ft
 from controller.group_service import create_new_group
+from controller.user_service import get_current_user
 
 BG = "#EAFFFD"
 SEA = "#3BBDB3"
@@ -10,6 +11,8 @@ TEXTFIELD = "#ECECEC"
 
 
 def CreateGroupView(page: ft.Page):
+
+    user = get_current_user(page)
 
     selected_type = {"value": "Trips"}
     selected_icon = {"value": 0}
@@ -31,7 +34,7 @@ def CreateGroupView(page: ft.Page):
     def go_group_expense():
         page.go("/groupExpense")  
 
-    group_name_tf = ft.TextField(
+    group_title_tf = ft.TextField(
         hint_text="Create Group",
         bgcolor=TEXTFIELD,
         border_radius=10,
@@ -185,8 +188,8 @@ def CreateGroupView(page: ft.Page):
     rebuild_icons()
     
     def done_click(_):
-        name = (group_name_tf.value or "").strip()
-        if not name:
+        title = (group_title_tf.value or "").strip()
+        if not title:
             info_text.value = "Please enter a group name."
             page.update()
             return
@@ -197,12 +200,18 @@ def CreateGroupView(page: ft.Page):
         info_text.value = ""
         page.update()
 
-        create_new_group(page, name, #group_members
-                         # important: Connect group members to input field!!
+        result = create_new_group(page=page, 
+                         title=title, 
+                         group_members=group_members
+                         # Creater of group ????
+                         #user = get_current_user
                          )
-
-        go_group_expense()
         
+        if result:
+            go_group_expense()
+        else:
+            info_text.value = "Failed ot create group."
+            page.update()
 
 
     header = ft.Container(
@@ -248,7 +257,7 @@ def CreateGroupView(page: ft.Page):
                                 alignment=ft.alignment.center,
                                 content=ft.Icon(ft.Icons.CREATE, size=30, color=DARK),
                             ),
-                            group_name_tf,
+                            group_title_tf,
                         ],
                     ),
                 ),
