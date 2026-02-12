@@ -10,14 +10,14 @@ from pydantic import ValidationError as PydanticValidationError
 from app.db.operations.debit_operation import DebitOperations
 from app.db.operations.transaction_operations import TransactionOperations
 from app.db.operations.user_operation import UserOperations
-from models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
+from app.models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
 from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,
     TransactionNotFoundException,
 )
-from services.balance_service import BalanceService
+from app.services.balance_service import BalanceService
 
 
 class TransactionService:
