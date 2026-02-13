@@ -1,10 +1,13 @@
-from models.group_model import *
+from models.group_model import GroupBase, GroupCreate, GroupResponse
 import httpx
 from pydantic import TypeAdapter
 import flet as ft
+from core.settings import AppConfig
+
+API_BASE_URL = AppConfig.BACKEND_URL
 
 def get_all_groups(page: ft.Page):
-    url = 'http://127.0.0.1:8000/api/v1/groups/'
+    url = f"{API_BASE_URL}/groups/"
 
     headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"} #!!! 
     try:
@@ -15,17 +18,18 @@ def get_all_groups(page: ft.Page):
 
                 groups = groups_list_adapter.validate_python(response.json())
                 print([g.title for g in groups])
-                
+                return groups
 
     except Exception as e:
             print(f"Token validation request failed: {e}")
-    return False
+    return None
 
 
 # Do this here!!!! Implement correctly!!
 
-def get_groups_of_user(page: ft.Page) -> GroupResponse | None:
-    url = "http://127.0.0.1:8000/api/v1/groups/me" # help
+def get_groups_of_user(page: ft.Page) -> list[GroupResponse] | None:
+
+    url = f"{API_BASE_URL}/groups/me"
 
     headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"}
 
@@ -34,8 +38,8 @@ def get_groups_of_user(page: ft.Page) -> GroupResponse | None:
         response.raise_for_status()
 
         if response.status_code == 200:
-            groups_list_adapter = TypeAdapter(GroupResponse)
-            groups = groups.validate_python(response.json())
+            groups_list_adapter = TypeAdapter(list[GroupResponse])
+            groups = groups_list_adapter.validate_python(response.json())
 
             groups = groups_list_adapter.validate_python(response.json())
             group_titles = [g.title for g in groups]
@@ -52,10 +56,10 @@ def get_groups_of_user(page: ft.Page) -> GroupResponse | None:
 def create_new_group(page: ft.Page,title: str,group_members: list[str]
 ) -> GroupResponse | None:
 
-    url = "http://127.0.0.1:8000/api/v1/groups/"
+    url = f"{API_BASE_URL}/groups/"
 
     mygroup = GroupCreate(
-        title="hallo!",
+        title=title,
         group_members=group_members
     )
 
