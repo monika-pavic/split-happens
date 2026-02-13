@@ -1,10 +1,12 @@
-from models.group_model import GroupBase, GroupCreate, GroupResponse
+from models.group_model import GroupBase, GroupCreate, GroupResponse, MyGroupResponse
 import httpx
 from pydantic import TypeAdapter
 import flet as ft
-from core.settings import AppConfig
+from core.settings import get_config
+from pydantic import PydanticInvalidForJsonSchema
 
-API_BASE_URL = AppConfig.BACKEND_URL
+cfg = get_config()
+API_BASE_URL = cfg.BACKEND_URL + cfg.API_VERSION_PATH
 
 def get_all_groups(page: ft.Page):
     url = f"{API_BASE_URL}/groups/"
@@ -81,3 +83,27 @@ def create_new_group(page: ft.Page,title: str,group_members: list[str]
         print(f"Creating group failed: {e}")
 
     return None
+
+def get_my_groups(page:ft.Page) -> list[MyGroupResponse] | None : 
+    print("hallo")
+    url = f"{API_BASE_URL}/groups/my"
+
+    headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"}
+
+    try: 
+        response = httpx.get(url, headers=headers)
+        response.raise_for_status()
+        groups_list_adapter = TypeAdapter(list[MyGroupResponse])
+        groups = groups_list_adapter.validate_python(response.json())
+
+        return groups 
+
+    except httpx.HTTPStatusError as e:
+        print("Backend returned error:", e.response.text)
+    except Exception as e:
+         print(e)
+
+
+
+     
+    
