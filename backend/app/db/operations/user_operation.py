@@ -126,10 +126,10 @@ class UserOperations:
             # nur Felder setzen, die nicht None sind
             if user_data.email is not None:
                 user.email = user_data.email
-            if user_data.firstname is not None:
-                user.first_name = user_data.firstname
-            if user_data.lastname is not None:
-                user.last_name = user_data.lastname
+            if user_data.first_name is not None:
+                user.first_name = user_data.first_name
+            if user_data.last_name is not None:
+                user.last_name = user_data.last_name
             if user_data.password is not None:
                 user.password = user_data.password.hashed()  # type: ignore[assignment]
 
