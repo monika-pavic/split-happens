@@ -5,7 +5,9 @@ from pydantic import TypeAdapter
 import flet as ft
 from datetime import datetime
 from decimal import Decimal
-from core.settings import AppConfig
+from core.settings import get_config
+
+cfg = get_config()
 
 # We need: 
 # def create_new_transaction
@@ -21,8 +23,8 @@ def create_new_transaction(page: ft.Page,
                            group_id: int,
                            participants: list[int])-> TransactionResponse | None:
 
-    API_BASE_URL = AppConfig.BACKEND_URL
-    url = f"{API_BASE_URL}/transactions/"
+
+    url = f"{cfg.API_BASE_URL}/transactions/"
 
     mytransaction = TransactionCreate(
         date=date,
@@ -42,8 +44,7 @@ def create_new_transaction(page: ft.Page,
         response = httpx.post(
             url,
             headers=headers,
-            json=mytransaction.model_dump(),
-            timeout=10,
+            json=mytransaction.model_dump()
         )
         response.raise_for_status()
 

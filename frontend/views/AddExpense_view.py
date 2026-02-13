@@ -73,6 +73,7 @@ def addExpenseView(page: ft.Page):
                 purpose=purpose,
                 amount=amount_decimal,
                 category_name=cat_name_str
+        
             )
 
             if result:
