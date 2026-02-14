@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from models import GroupBase, GroupResponse
+from app.models import GroupBase, GroupResponse
 from app.models.group_model import (
     GroupCreate,
     GroupMember,
@@ -13,8 +13,8 @@ from app.models.group_model import (
     GroupUpdate,
     MyGroupResponse,
 )
-from services.group_service import GroupService
-from auth.jwt_bearer import validate_jwt_user
+from app.services.group_service import GroupService
+from app.auth.jwt_bearer import validate_jwt_user
 from app.exceptions import (
     DatabaseOperationException,
     FailedToGetGroupsException,
@@ -196,7 +196,8 @@ def add_group_members(
     """
     service = GroupService(db, logger=logger)
     try:
-        return service.add_group_members(group_id, members, current_user_id)
+        service.add_group_members(group_id, members, current_user_id)
+        return service.get_group_by_id(group_id)
     except ForbiddenOperationException as e:
         logger.warning("Forbidden operation: %s", e)
         raise HTTPException(status_code=403, detail=str(e)) from e

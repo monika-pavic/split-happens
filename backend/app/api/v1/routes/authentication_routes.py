@@ -6,8 +6,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from models import BearerToken, UserCreate, UserResponse
-from services import AuthenticationService, UserService
+from app.models import BearerToken, UserCreate, UserResponse
+from app.services import AuthenticationService, UserService
 from app.exceptions import (
     DatabaseOperationException,
     InvalidCredentials,

@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from models import UserCreate, UserResponse, UserUpdate
-from services import UserService
-from auth.jwt_bearer import validate_jwt_user
+from app.models import UserCreate, UserResponse, UserUpdate
+from app.auth.jwt_bearer import validate_jwt_user
+from app.services.user_service import UserService
 from app.exceptions import (
     DatabaseOperationException,
     FailedToGetUsersException,

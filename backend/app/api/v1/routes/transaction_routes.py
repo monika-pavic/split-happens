@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from models import TransactionCreate, TransactionResponse, TransactionUpdate
-from services import TransactionService
-from auth.jwt_bearer import validate_jwt_user
+from app.models import TransactionCreate, TransactionResponse, TransactionUpdate
+from app.services import TransactionService
+from app.auth.jwt_bearer import validate_jwt_user
 from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,

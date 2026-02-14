@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from models import CategoryResponse
-from services import CategoryService
+from app.models import CategoryResponse
+from app.services import CategoryService
 from app.exceptions import (
     DatabaseOperationException,
     FailedToGetCategoriesException,
