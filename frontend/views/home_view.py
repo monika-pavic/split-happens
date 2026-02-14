@@ -1,6 +1,7 @@
+
 import flet as ft
 from controller.user_service import *
-from controller.group_service import get_my_groups 
+from controller.group_service import get_my_groups
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -20,9 +21,9 @@ def HomeView(page: ft.Page):
     def go_createGroup(e):
         page.go("/createGroup")
 
-    def go_group_expense(group_id: int):
-        # groupExpense View kann dann page.session.get("group_id") lesen
-        page.session.set("group_id", group_id)
+    def go_group_expense(g):
+        page.session.set("group_id", g.id)
+        page.session.set("groupname", g.title)
         page.go("/groupExpense")
 
     user = get_current_user(page)
@@ -36,12 +37,12 @@ def HomeView(page: ft.Page):
         weight=ft.FontWeight.W_400,
     )
 
-    my_groups = get_my_groups(page)
+    my_groups = get_my_groups(page) or []
 
     def euro(x: float) -> str:
         return f"{x:.2f}€"
 
-    total_balance = sum(g.userbalance for g in my_groups)
+    total_balance = sum(getattr(g, "userbalance", 0) for g in my_groups)
 
     def subtitle_for_balance(b: float) -> str:
         if b < 0:
@@ -51,15 +52,14 @@ def HomeView(page: ft.Page):
         return "Settled up"
 
     def group_card(g):
-        # g ist MyGroupResponse: id, title, member_count, userbalance
-        subtitle = subtitle_for_balance(g.userbalance)
+        subtitle = subtitle_for_balance(getattr(g, "userbalance", 0))
 
         return ft.Container(
             bgcolor="white",
             border_radius=16,
             padding=ft.padding.symmetric(horizontal=16, vertical=14),
             border=ft.border.all(1, "#E6F2F1"),
-            on_click=lambda e: go_group_expense(g.id),
+            on_click=lambda e: go_group_expense(g),
             content=ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -75,7 +75,7 @@ def HomeView(page: ft.Page):
                                 border=ft.border.all(3, SEA),
                                 alignment=ft.alignment.center,
                                 content=ft.Icon(
-                                    ft.Icons.GROUP,  # optional: fix icon
+                                    ft.Icons.GROUP,
                                     size=28,
                                     color=DARK,
                                 ),
@@ -99,7 +99,7 @@ def HomeView(page: ft.Page):
                         ],
                     ),
                     ft.Text(
-                        euro(abs(g.userbalance)),
+                        euro(abs(getattr(g, "userbalance", 0))),
                         color="#4E4E4E",
                         size=26,
                         weight=ft.FontWeight.W_700,

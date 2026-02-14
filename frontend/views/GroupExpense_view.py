@@ -1,4 +1,5 @@
 import flet as ft
+from controller.Settlement_service import get_group_balance
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -9,8 +10,8 @@ MUTED = "#7A8B8B"
 
 def GroupExpenseView(page: ft.Page):
 
-    
-    group_name = page.session.get("groupname") or "Example Group Name"
+    group_id = page.session.get("group_id") or 1
+    group_name = page.session.get("groupname") or f"Group {group_id}"
 
     expenses = [
         {"icon": ft.Icons.DIRECTIONS_CAR, "title": "Tank", "added_by": "Johannes", "date": "24.01.2026", "amount": 20.00},
@@ -18,7 +19,8 @@ def GroupExpenseView(page: ft.Page):
         {"icon": ft.Icons.RESTAURANT, "title": "Sushi Date", "added_by": "Sonja", "date": "14.12.2025", "amount": 5.00},
     ]
 
-    total_balance = 40.00  # Api muss hier kochen
+    # (Balance kommt später über neuen Endpoint – bis dahin hardcoded)
+    total_balance = 40.00
 
     def euro(x: float) -> str:
         return f"{x:,.2f}€".replace(",", "X").replace(".", ",").replace("X", ".")
