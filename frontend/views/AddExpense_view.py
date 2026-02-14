@@ -48,42 +48,46 @@ def addExpenseView(page: ft.Page):
     def done_click(e):
         print("hallo")
 
-        # Default date = today, change later if possible :)
-        date = datetime.now()
-
-        purpose = (expense_name.value or "").strip()
-        if not purpose:
-            info_text.value = "Please enter a purpose or name of the Expense."
-            page.update()
-            return
-
-        amount_raw = (amount_field.value or "").strip().replace(",", ".")
-
-        if not amount_raw:
-            info_text.value = "Please enter an amount."
-            page.update()
-            return
-
         try:
-            amount_decimal = Decimal(amount_raw)
-        except InvalidOperation:
-            info_text.value = "Invalid amount format."
-            page.update()
-            return
+            # Default date = today
+            date = datetime.now()
 
-        cat_name = CategoryType(category_dropdown.value)
-        payer_id = 1  # int(page.session.get("user_id"))
-        group_id = 1
-        participants = ["1", "2"] # only for testing, use this beneath!!
-        #[field.value for field in member_fields]
+            # Purpose prüfen
+            purpose = (expense_name.value or "").strip()
+            if not purpose:
+                raise ValueError("Please enter a purpose or name of the expense.")
 
-       
-        # if all arguments are passed, create new transaction:
-        #try:
-        print(amount_raw)
-        print(amount_decimal)
+            # Amount vorbereiten
+            amount_raw = (amount_field.value or "").strip().replace(",", ".")
+            if not amount_raw:
+                raise ValueError("Please enter an amount.")
 
-        result = create_new_transaction(
+            try:
+                amount_decimal = Decimal(amount_raw)
+            except InvalidOperation:
+                raise ValueError("Invalid amount format. Please enter a valid number.")
+
+            if amount_decimal <= 0:
+                raise ValueError("Amount must be greater than 0.")
+
+            # Kategorie validieren
+            try:
+                cat_name = CategoryType(category_dropdown.value)
+            except Exception:
+                raise ValueError("Invalid category selected.")
+
+            payer_id = 1  # int(page.session.get("user_id"))
+            group_id = 1
+
+            # Teilnehmer (später dynamisch machen)
+            participants = ["1", "2"]
+            # participants = [field.value for field in member_fields if field.value]
+
+            if not participants:
+                raise ValueError("Please select at least one participant.")
+
+            # Transaction erstellen
+            result = create_new_transaction(
                 page=page,
                 date=date,
                 purpose=purpose,
@@ -93,18 +97,23 @@ def addExpenseView(page: ft.Page):
                 group_id=group_id,
                 payer_id=payer_id,
             )
-        if result:
+
+            if not result:
+                raise RuntimeError("Failed to create transaction.")
+
+            # Erfolgreich → Home
             go_home(e)
-        else:
-            info_text.value = "Failed ot create group."
+
+        except ValueError as ve:
+            info_text.value = str(ve)
             page.update()
 
-        # except ValueError:
-        #     info_text.value = "Invalid amount or date."
-        #     page.update()
-        # except Exception as ex:
-        #     info_text.value = f"An error occurred: {str(ex)}"
-        #     page.update()
+        except Exception as ex:
+            # Unerwarteter Fehler
+            print(f"Unexpected error: {ex}")
+            info_text.value = "An unexpected error occurred. Please try again."
+            page.update()
+
 
 
 

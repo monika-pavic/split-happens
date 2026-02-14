@@ -27,8 +27,8 @@ def create_new_transaction(page: ft.Page,
 
     url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/"
 
-    BACKEND_URL="http://localhost:8000"
-    API_VERSION_PATH="/api/v1"
+   # BACKEND_URL="http://localhost:8000"
+# API_VERSION_PATH="/api/v1"
 
 
     new_transaction = TransactionCreate(
