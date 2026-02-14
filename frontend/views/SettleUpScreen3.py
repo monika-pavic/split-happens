@@ -128,7 +128,7 @@ def SettleUpWho(page: ft.Page):
                 padding=ft.padding.all(18),
                 border=ft.border.all(1, "#DCEDEC"),
                 content=ft.Text(
-                    "No pending settlements 🎉",
+                    "No pending settlements ",
                     size=14,
                     color="#5B5B5B",
                     weight=ft.FontWeight.W_500,
