@@ -1,7 +1,7 @@
 import flet as ft
 from user_controls.nav_buttons import NavButtons
 from ui_components.logo import ShowLogo
-from controller.authentification_service import check_current_token
+from controller.authentification_service import refresh_token
 
 
 def StartView(page: ft.Page):

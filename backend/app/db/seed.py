@@ -14,7 +14,10 @@ from core.settings import get_config
 cfg = get_config()
 
 DEFAULT_CATEGORIES = [category.value for category in CategoryType]
-DEFAULT_ROLES = [role.value for role in UserRole]
+DEFAULT_ROLES = [
+    (cfg.APP_ROLE_ADMIN_ID, UserRole.Admin.value),
+    (cfg.APP_ROLE_USER_ID, UserRole.User.value),
+]
 
 
 DEFAULT_GROUP_ROLES = [
@@ -48,19 +51,16 @@ def __seed_categories(db: Session) -> None:
             raise e
 
 def __seed_roles(db: Session) -> None:
-    """Ensure the default roles exist"""
-    # Check for existing roles by lowercase name
-    existing = db.execute(
-        select(Role.name)
-    ).all()
-
-    existing_names = {row.name.lower() for row in existing if row.name}
+    """Ensure the default roles exist (with stable IDs)."""
+    existing = db.execute(select(Role.id, Role.name)).all()
+    existing_ids = {row.id for row in existing}
+    existing_names = {row.name for row in existing if row.name}
 
     to_create: List[Role] = []
-    for name in DEFAULT_ROLES:
-        if name.lower() in existing_names:
+    for rid, name in DEFAULT_ROLES:
+        if rid in existing_ids or name in existing_names:
             continue
-        to_create.append(Role(name=name))
+        to_create.append(Role(id=rid, name=name))
 
     if to_create:
         try:
