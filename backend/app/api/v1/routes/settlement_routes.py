@@ -125,7 +125,7 @@ def calculate_and_create_settlements(
     group_id: int,
     subset_users: list[int] | None = None,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    current_user_id: int = Depends(validate_jwt_user),
 ) -> list[SettlementResponse]:
     """
     Calculate minimal settlements for a group and persist them.
@@ -194,40 +194,6 @@ def mark_settlement_paid(
         ) from e
     except Exception as e:
         logger.exception("Unexpected error marking settlement as paid")
-        raise HTTPException(
-            status_code=500,
-            detail="Internal server error",
-        ) from e
-
-
-# ============================================================================
-# DELETE Endpoints
-# ============================================================================
-
-
-@router.delete("/{settlement_id}", status_code=204)
-def delete_settlement(
-    settlement_id: int,
-    db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
-) -> None:
-    """Delete a settlement."""
-    service = SettlementService(db, logger=logger)
-    try:
-        service.delete_settlement(settlement_id)
-        db.commit()
-        logger.info(f"Deleted settlement {settlement_id}")
-    except EntityNotFound as e:
-        logger.warning(f"Settlement not found: {e}")
-        raise HTTPException(status_code=404, detail="Settlement not found") from e
-    except DatabaseOperationException as e:
-        logger.exception("Database error deleting settlement")
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to delete settlement",
-        ) from e
-    except Exception as e:
-        logger.exception("Unexpected error deleting settlement")
         raise HTTPException(
             status_code=500,
             detail="Internal server error",

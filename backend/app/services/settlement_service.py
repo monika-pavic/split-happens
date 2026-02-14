@@ -3,13 +3,12 @@ from __future__ import annotations
 import logging
 from logging import Logger
 from sqlalchemy.orm import Session
-from decimal import Decimal
 
 from services.calculation_service import CalculationService
 from db.operations.settlement_operations import SettlementOperations
 from models.settlement_model import SettlementCreate, SettlementResponse
 from exceptions import DatabaseOperationException, EntityNotFound
-
+from services.balance_service import BalanceService
 logger = logging.getLogger(__name__)
 
 
@@ -25,7 +24,7 @@ class SettlementService:
         self.settlement_ops = SettlementOperations(db, logger=self.logger)
 
     # ========================================================================
-    # GET Operations
+    # GET Service
     # ========================================================================
 
     def get_group_settlements(self, group_id: int) -> list[SettlementResponse]:
@@ -53,13 +52,12 @@ class SettlementService:
             raise DatabaseOperationException("Failed to fetch pending settlements") from e
 
     # ========================================================================
-    # CREATE Operations
+    # CREATE Service
     # ========================================================================
 
     def calculate_and_persist_settlements(
         self,
         group_id: int,
-        user_balances: dict[int, Decimal],
         subset_users: list[int] | None = None,
     ) -> list[SettlementResponse]:
         """
@@ -74,6 +72,13 @@ class SettlementService:
             List of created settlements
         """
         try:
+            balance_service = BalanceService(self.db)
+            user_balances = balance_service.get_group_balances(group_id)
+
+            if not user_balances:
+                self.logger.info(f"No balances to settle for group {group_id}")
+                return []
+
             # Calculate minimal payments
             payments = CalculationService.calculate_min_cash_flow_for_group(
                 group_id=group_id,
@@ -110,7 +115,7 @@ class SettlementService:
             raise DatabaseOperationException("Failed to create settlements") from e
 
     # ========================================================================
-    # UPDATE Operations
+    # UPDATE Service
     # ========================================================================
 
     def mark_settlement_paid(self, settlement_id: int) -> SettlementResponse:
@@ -118,12 +123,8 @@ class SettlementService:
         try:
             settlement = self.settlement_ops.mark_settlement_paid(settlement_id)
             return SettlementResponse.model_validate(settlement, from_attributes=True)
-        except EntityNotFound as e:
+        except EntityNotFound:
             raise
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
             raise DatabaseOperationException("Failed to mark settlement as paid") from e
-
-    # ========================================================================
-    # DELETE Operations
-    # ========================================================================

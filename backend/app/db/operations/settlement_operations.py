@@ -60,7 +60,7 @@ class SettlementOperations:
             settlements = self.db.execute(
                 select(Settlement)
                 .where(Settlement.group_id == group_id)
-                .where(Settlement.is_paid == False)
+                .where(not Settlement.is_paid)
             ).scalars().all()
 
             return list(settlements)
@@ -147,18 +147,3 @@ class SettlementOperations:
             raise DatabaseOperationException(
                 "Failed to mark settlement as paid"
             ) from e
-
-    # ========================================================================
-    # DELETE Operations
-    # ========================================================================
-
-    def delete_settlement(self, settlement_id: int) -> None:
-        """Delete a settlement."""
-        try:
-            settlement = self.get_settlement_by_id(settlement_id)
-            self.db.delete(settlement)
-            self.db.flush()
-            self.logger.info(f"Deleted settlement {settlement_id}")
-        except Exception as e:
-            self.logger.exception("Failed to delete settlement")
-            raise DatabaseOperationException("Failed to delete settlement") from e
