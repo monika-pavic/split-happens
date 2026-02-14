@@ -12,8 +12,6 @@ TEXTFIELD = "#ECECEC"
 
 def CreateGroupView(page: ft.Page):
 
-    user = get_current_user(page)
-
     selected_type = {"value": "Trips"}
     selected_icon = {"value": 0}
     group_members = []  
@@ -203,8 +201,6 @@ def CreateGroupView(page: ft.Page):
         result = create_new_group(page=page, 
                          title=title, 
                          group_members=group_members
-                         # Creater of group ????
-                         #user = get_current_user
                          )
         
         if result:

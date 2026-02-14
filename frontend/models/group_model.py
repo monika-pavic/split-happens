@@ -1,9 +1,7 @@
 from typing import Optional, TYPE_CHECKING
 from pydantic import BaseModel, EmailStr
 from .custom_types.role_type import GroupRole
-
-if TYPE_CHECKING:
-    from .user_model import UserReference
+from .user_model import UserReference
 
 
 class GroupBase(BaseModel):
