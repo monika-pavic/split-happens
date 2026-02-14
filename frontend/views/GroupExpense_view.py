@@ -1,5 +1,8 @@
 import flet as ft
+from datetime import datetime
 
+
+from controller.transaction_service import get_group_transactions
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -7,17 +10,13 @@ BG = "#EAFFFD"
 CARD_BG = "#FFFFFF"
 MUTED = "#7A8B8B"
 
+DEFAULT_ICON = ft.Icons.MORE_HORIZ
+
 
 def GroupExpenseView(page: ft.Page):
 
-    group_id = page.session.get("group_id") or 1
+    group_id = int(page.session.get("group_id") or 1)
     group_name = page.session.get("groupname") or f"Group {group_id}"
-
-    expenses = [
-        {"icon": ft.Icons.DIRECTIONS_CAR, "title": "Tank", "added_by": "Johannes", "date": "24.01.2026", "amount": 20.00},
-        {"icon": ft.Icons.RESTAURANT, "title": "15 mit Reis", "added_by": "Moni", "date": "01.01.2026", "amount": 15.00},
-        {"icon": ft.Icons.RESTAURANT, "title": "Sushi Date", "added_by": "Sonja", "date": "14.12.2025", "amount": 5.00},
-    ]
 
     # (Balance kommt später über neuen Endpoint – bis dahin hardcoded)
     total_balance = 40.00
@@ -93,6 +92,26 @@ def GroupExpenseView(page: ft.Page):
         ),
     )
 
+    # ---------- API LIST (design bleibt) ----------
+    info_text = ft.Text("", size=12, color="red")
+
+    def _safe_username(tx) -> str:
+        user = getattr(tx, "user", None)
+        if not user:
+            return "Unknown"
+        return getattr(user, "username", None) or getattr(user, "email", None) or "Unknown"
+
+    def _safe_date_str(tx) -> str:
+        d = getattr(tx, "date", None)
+        if isinstance(d, datetime):
+            return d.strftime("%d.%m.%Y")
+        if d is None:
+            return ""
+        try:
+            return str(d)[:10]
+        except Exception:
+            return str(d)
+
     def expense_card(item: dict):
         return ft.Container(
             bgcolor=CARD_BG,
@@ -139,8 +158,49 @@ def GroupExpenseView(page: ft.Page):
         spacing=14,
         padding=ft.padding.only(bottom=110),
         expand=True,
-        controls=[expense_card(e) for e in expenses],
+        controls=[],
     )
+
+    def load_transactions():
+        try:
+            txs = get_group_transactions(page, group_id)
+
+            # sort newest first
+            try:
+                txs.sort(key=lambda x: x.date, reverse=True)
+            except Exception:
+                pass
+
+            expenses_list.controls.clear()
+
+            if not txs:
+                # kein error, einfach leer-text
+                expenses_list.controls.append(
+                    ft.Container(
+                        padding=ft.padding.only(top=14),
+                        content=ft.Text("No expenses yet.", color=MUTED, size=13),
+                    )
+                )
+            else:
+                for tx in txs:
+                    item = {
+                        "icon": DEFAULT_ICON,
+                        "title": getattr(tx, "purpose", "") or "Expense",
+                        "added_by": _safe_username(tx),
+                        "date": _safe_date_str(tx),
+                        "amount": float(getattr(tx, "amount", 0) or 0),
+                    }
+                    expenses_list.controls.append(expense_card(item))
+
+            info_text.value = ""
+            page.update()
+
+        except Exception as e:
+            info_text.value = f"Failed to load expenses: {e}"
+            page.update()
+
+    # lädt jedes mal beim öffnen frisch
+    load_transactions()
 
     settle_button = ft.Container(
         bgcolor=DARK,
@@ -182,7 +242,13 @@ def GroupExpenseView(page: ft.Page):
         content=ft.Container(
             width=620,
             expand=True,
-            content=ft.Stack(expand=True, controls=[expenses_list, button_actions]),
+            content=ft.Stack(
+                expand=True,
+                controls=[
+                    ft.Column(spacing=6, controls=[info_text, expenses_list]),
+                    button_actions,
+                ],
+            ),
         ),
     )
 
