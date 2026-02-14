@@ -16,7 +16,7 @@ from models.settlement_model import (
 )
 from services.calculation_service import CalculationService
 from services.balance_service import BalanceService
-from auth.jwt_bearer import validate_jwt_user
+from auth.jwt_bearer import validate_access_token
 from exceptions import DatabaseOperationException, EntityNotFound
 
 logger = logging.getLogger(__name__)
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/settlements", tags=["settlements"])
 def get_group_settlements(
     group_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _current_user_id: int = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all settlements for a group."""
     try:
@@ -51,7 +51,7 @@ def get_group_settlements(
 def get_pending_settlements(
     group_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _current_user_id: int = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all unpaid settlements for a group."""
     try:
@@ -72,7 +72,7 @@ def get_pending_settlements(
 def get_settlement_detail(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _current_user_id: int = Depends(validate_access_token),
 ) -> SettlementDetailResponse:
     """Get detailed settlement information with user and group references."""
     try:
@@ -97,7 +97,7 @@ def calculate_and_create_settlements(
     group_id: int,
     subset_users: list[int] | None = None,
     db: Session = Depends(get_db_session),
-    current_user_id: int = Depends(validate_jwt_user),  # Requires JWT Bearer token (validated, but not role-checked)
+    current_user_id: int = Depends(validate_access_token),  # Requires JWT Bearer token (validated, but not role-checked)
 ) -> list[SettlementResponse]:
     """
     Calculate minimal settlements for a group and persist them.
@@ -180,7 +180,7 @@ def calculate_and_create_settlements(
 def mark_settlement_paid(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _current_user_id: int = Depends(validate_access_token),
 ) -> SettlementResponse:
     """Mark a settlement as paid."""
     try:
@@ -211,7 +211,7 @@ def mark_settlement_paid(
 def delete_settlement(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _current_user_id: int = Depends(validate_access_token),
 ) -> None:
     """Delete a settlement."""
     try:
