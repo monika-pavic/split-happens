@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from .custom_types.category_type import CategoryType
 from typing import Optional
 
@@ -47,13 +47,13 @@ class TransactionCreate(BaseModel):
     - group_id: which group to assign to
     - participants: list of user IDs to split expense among
     """
-    date: datetime
+    date: int
     purpose: str
     amount: Decimal
     category: CategoryType
     payer_id: int
     group_id: int
-    participants: list[int]
+    participants: list[EmailStr]
 
 
 class TransactionUpdate(BaseModel):

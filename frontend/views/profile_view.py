@@ -1,11 +1,16 @@
 import flet as ft
 from user_controls.editable_field import EditableField
+from controller.user_service import *
 
 SEA = "#3BBDB3"
 DARK = "#004647"
 BG = "#EAFFFD"
 
 def ProfileView(page: ft.Page):
+
+    user = get_current_user(page)
+
+    #important note: updating name and user is not connected to backend!!
 
     def update_name_db(new_val):
         page.session.set("username", new_val)
@@ -25,18 +30,17 @@ def ProfileView(page: ft.Page):
 
     name_field = EditableField(
         "Username",
-        page.session.get("username"),
+        user.username,
         DARK,
         update_name_db
 )
 
     email_field = EditableField(
         "Email",
-        page.session.get("email"),
+        user.email,
         DARK,
         update_email_db
 )
-
 
     header = ft.Container(
         bgcolor=SEA,

@@ -11,10 +11,11 @@ from models.settlement_model import (
     SettlementDetailResponse,
     SettlementListItem,
 )
+from models.token_model import TokenData
 from models.balance_model import BalanceResponse
 from services.balance_service import BalanceService
 from services.settlement_service import SettlementService
-from auth.jwt_bearer import validate_jwt_user
+from auth.jwt_bearer import validate_access_token
 from exceptions import DatabaseOperationException, EntityNotFound
 
 logger = logging.getLogger(__name__)
@@ -30,7 +31,7 @@ router = APIRouter(prefix="/settlements", tags=["settlements"])
 def get_group_settlements(
     group_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _token_data: TokenData = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all settlements for a group."""
     service = SettlementService(db, logger=logger)
@@ -52,7 +53,7 @@ def get_group_settlements(
 def get_pending_settlements(
     group_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    _token_data: TokenData = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all unpaid settlements for a group."""
     service = SettlementService(db, logger=logger)
@@ -74,12 +75,13 @@ def get_pending_settlements(
 def get_settlement_detail(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> SettlementDetailResponse:
     """Get detailed settlement information with user and group references."""
     service = SettlementService(db, logger=logger)
     try:
-        settlement = service.get_settlement_detail(settlement_id)
+        caller_id: int = token_data.user_id
+        settlement = service.get_settlement_detail(settlement_id, caller_id=caller_id)
         return SettlementDetailResponse.model_validate(
             settlement, from_attributes=True
         )
@@ -98,12 +100,13 @@ def get_settlement_detail(
 def get_my_balance_in_group(
     group_id: int,
     db: Session = Depends(get_db_session),
-    current_user_id: int = Depends(validate_jwt_user),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> BalanceResponse:
     """Get the current user's balance in a specific group."""
     service = BalanceService(db, logger=logger)
+    caller_id: int = token_data.user_id
     try:
-        balance = service.get_my_balance_in_group(current_user_id, group_id)
+        balance = service.get_my_balance_in_group(caller_id, group_id)
         if balance is None:
             raise HTTPException(status_code=404, detail="Balance not found")
         return BalanceResponse.model_validate(balance, from_attributes=True)
@@ -125,7 +128,7 @@ def calculate_and_create_settlements(
     group_id: int,
     subset_users: list[int] | None = None,
     db: Session = Depends(get_db_session),
-    current_user_id: int = Depends(validate_jwt_user),
+    _token_data: TokenData = Depends(validate_access_token),
 ) -> list[SettlementResponse]:
     """
     Calculate minimal settlements for a group and persist them.
@@ -174,10 +177,11 @@ def calculate_and_create_settlements(
 def mark_settlement_paid(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> SettlementResponse:
     """Mark a settlement as paid."""
     service = SettlementService(db, logger=logger)
+    caller_id: int = token_data.user_id
     try:
         settlement = service.mark_settlement_paid(settlement_id)
         db.commit()
@@ -194,6 +198,40 @@ def mark_settlement_paid(
         ) from e
     except Exception as e:
         logger.exception("Unexpected error marking settlement as paid")
+        raise HTTPException(
+            status_code=500,
+            detail="Internal server error",
+        ) from e
+
+
+# ============================================================================
+# DELETE Endpoints
+# ============================================================================
+
+
+@router.delete("/{settlement_id}", status_code=204)
+def delete_settlement(
+    settlement_id: int,
+    db: Session = Depends(get_db_session),
+    _current_user_id: int = Depends(validate_jwt_user),
+) -> None:
+    """Delete a settlement."""
+    service = SettlementService(db, logger=logger)
+    try:
+        service.delete_settlement(settlement_id)
+        db.commit()
+        logger.info(f"Deleted settlement {settlement_id}")
+    except EntityNotFound as e:
+        logger.warning(f"Settlement not found: {e}")
+        raise HTTPException(status_code=404, detail="Settlement not found") from e
+    except DatabaseOperationException as e:
+        logger.exception("Database error deleting settlement")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete settlement",
+        ) from e
+    except Exception as e:
+        logger.exception("Unexpected error deleting settlement")
         raise HTTPException(
             status_code=500,
             detail="Internal server error",

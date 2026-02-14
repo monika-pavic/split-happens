@@ -1,7 +1,10 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 from controller.categorie_service import get_categories
-
+from controller.transaction_service import create_new_transaction
+from models.custom_types import CategoryType
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -11,17 +14,17 @@ ORANGE = "#DE7A22"
 TEXT = "#000000"
 CIRCLES = "#E6E6E6"
 
-
-#ICON-Mapping for categories from backend
+#ICON-Mapping for getting categories from backend
 
 ICON_BY_NAME = {
-    "Food": ft.Icons.RESTAURANT,
-    "Groceries": ft.Icons.SHOPPING_CART,
-    "Transport": ft.Icons.DIRECTIONS_CAR,
-    "Travel": ft.Icons.HOTEL,
-    "Activities": ft.Icons.LOCAL_ACTIVITY,
-    "Shopping": ft.Icons.SHOPPING_BAG,
-    "Bills": ft.Icons.RECEIPT_LONG,
+    "food": ft.Icons.RESTAURANT,
+    "groceries": ft.Icons.SHOPPING_CART,
+    "transport": ft.Icons.DIRECTIONS_CAR,
+    "travel": ft.Icons.HOTEL,
+    "activities": ft.Icons.LOCAL_ACTIVITY,
+    "shopping": ft.Icons.SHOPPING_BAG,
+    "bills": ft.Icons.RECEIPT_LONG,
+    "other": ft.Icons.MORE_HORIZ,
 }
 DEFAULT_ICON = ft.Icons.MORE_HORIZ
 
@@ -36,16 +39,90 @@ def addExpenseView(page: ft.Page):
     except Exception as e:
         categories = []
         print("Error loading categories:", e)
-    
 
     def go_home(e):
         page.go("/groupExpense")
+
+    info_text = ft.Text("", color="red", size=12)
+
+    def done_click(e):
+        print("hallo")
+
+        try:
+            # Default date = today
+            date = datetime.now()
+
+            # Purpose prüfen
+            purpose = (expense_name.value or "").strip()
+            if not purpose:
+                raise ValueError("Please enter a purpose or name of the expense.")
+
+            # Amount vorbereiten
+            amount_raw = (amount_field.value or "").strip().replace(",", ".")
+            if not amount_raw:
+                raise ValueError("Please enter an amount.")
+
+            try:
+                amount_decimal = Decimal(amount_raw)
+            except InvalidOperation:
+                raise ValueError("Invalid amount format. Please enter a valid number.")
+
+            if amount_decimal <= 0:
+                raise ValueError("Amount must be greater than 0.")
+
+            # Kategorie validieren
+            try:
+                cat_name = CategoryType(category_dropdown.value)
+            except Exception:
+                raise ValueError("Invalid category selected.")
+
+            payer_id = 1  # int(page.session.get("user_id"))
+            group_id = 1
+
+            # Teilnehmer (später dynamisch machen)
+            participants = ["1", "2"]
+            # participants = [field.value for field in member_fields if field.value]
+
+            if not participants:
+                raise ValueError("Please select at least one participant.")
+
+            # Transaction erstellen
+            result = create_new_transaction(
+                page=page,
+                date=date,
+                purpose=purpose,
+                amount=amount_decimal,
+                category=cat_name,
+                participants=participants,
+                group_id=group_id,
+                payer_id=payer_id,
+            )
+
+            if not result:
+                raise RuntimeError("Failed to create transaction.")
+
+            # Erfolgreich → Home
+            go_home(e)
+
+        except ValueError as ve:
+            info_text.value = str(ve)
+            page.update()
+
+        except Exception as ex:
+            # Unerwarteter Fehler
+            print(f"Unexpected error: {ex}")
+            info_text.value = "An unexpected error occurred. Please try again."
+            page.update()
+
+
+
 
     content_width = min(page.width - 60, 420) if page.width else 420
     content_width = max(280, content_width)
 
     member_fields: list[ft.TextField] = []
     members_list = ft.Column(spacing=10)
+    
 
     def make_member_field():
         tf = ft.TextField(
@@ -98,45 +175,45 @@ def addExpenseView(page: ft.Page):
 
 
     initial_icon = (
-        ICON_BY_NAME.get(categories[0].name, ft.Icons.RESTAURANT)
+        ICON_BY_NAME.get(categories[0].name.value, ft.Icons.RESTAURANT)
         if categories
         else DEFAULT_ICON)
-
     selected_cat_icon = ft.Icon(initial_icon, size=18, color=DARK)
 
 
     def on_category_change(e: ft.ControlEvent):
-        dropdown:ft.Dropdown = e.control
+        dropdown: ft.Dropdown = e.control
         
         if dropdown.value:
-            selected_id = int(dropdown.value)
+            selected_value = dropdown.value
             
             category = next(
-                (c for c in categories if c.id == selected_id),
+                (c for c in categories if c.name.value == selected_value),
                 None
             )
 
             if category:
-                selected_cat_icon.name = ICON_BY_NAME.get(category.name, DEFAULT_ICON)
-                
+                # user category -> Icon mapping
+                selected_cat_icon.name = ICON_BY_NAME.get(category.name.value, DEFAULT_ICON)
                 selected_cat_icon.update()
 
 
     category_dropdown = ft.Dropdown(
-        value=str(categories[0].id) if categories else None,
+        value=categories[0].name.value if categories else None,
         options=[
             ft.dropdown.Option(
-                key=str(cat.id),
-                text=cat.name,
+                key=cat.name.value, 
+                text=cat.name.name, 
                 content=ft.Row(
                     spacing=10,
                     controls=[
                         ft.Icon(
-                            ICON_BY_NAME.get(cat.name, DEFAULT_ICON),
+
+                            ICON_BY_NAME.get(cat.name.value, DEFAULT_ICON),
                             size=18,
                             color=DARK,
                         ),
-                        ft.Text(cat.name, size=13, color=DARK),
+                        ft.Text(cat.name.name, size=13, color=DARK),
                     ],
                 ),
             )
@@ -148,28 +225,29 @@ def addExpenseView(page: ft.Page):
 
 
     category_row = ft.Row(
-        spacing=10,
-        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        controls=[
-            ft.Container(
-                width=34,
-                height=34,
-                alignment=ft.alignment.center,
-                bgcolor=TEXTFIELD,
-                border_radius=6,
-                content=selected_cat_icon,
-            ),
-            ft.Container(
-                height=44,  
-                alignment=ft.alignment.center_left,
-                content=category_dropdown,
-            ),
-        ],
-    )
-  
+            spacing=10,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Container(
+                    width=34,
+                    height=34,
+                    alignment=ft.alignment.center,
+                    bgcolor=TEXTFIELD,
+                    border_radius=6,
+                    content=selected_cat_icon,
+                ),
+                ft.Container(
+                    height=44,  
+                    alignment=ft.alignment.center_left,
+                    content=category_dropdown,
+                ),
+            ],
+        )
+    
 
     date_field = ft.TextField(
-        value="Today",
+        hint_text="Today",
+        #value="Today",
         bgcolor=TEXTFIELD,
         border_radius=6,
         border_color="transparent",
@@ -271,7 +349,6 @@ def addExpenseView(page: ft.Page):
 
                                 expense_name,
 
-                                # NEU: Kategorie-Auswahl
                                 ft.Column(
                                     spacing=6,
                                     controls=[
@@ -304,7 +381,7 @@ def addExpenseView(page: ft.Page):
                             border_radius=6,
                             content=ft.TextButton(
                                 "Done",
-                                on_click=go_home,
+                                on_click=done_click,
                                 style=ft.ButtonStyle(
                                     color={"": "white"},
                                     text_style=ft.TextStyle(

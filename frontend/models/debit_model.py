@@ -1,12 +1,24 @@
+from decimal import Decimal
 from pydantic import BaseModel
-from datetime import datetime
-from typing import List
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .user_model import UserReference
+
+class DebitBase(BaseModel):
+    user: UserReference
+    amount: Decimal
+    class Config:
+            from_attributes = True
+            validate_by_name = True
+
+class DebitReference(DebitBase):
+    pass
 
 
-class ExpenseCreate(BaseModel):
-    payer_id: int
-    participants: List[int]
-    amount: float
-    purpose: str
-    category_id: int
-    date: datetime
+class DebitCreate(BaseModel):
+    amount: Decimal
+    transaction_id: int
+    user_id: int
+
+
