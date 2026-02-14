@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from db.schemas.balance import Balance
     from db.schemas.settlement import Settlement
     from db.schemas.transactions import Transaction
-
+    from db.schemas.roles import Role
 from db.schemas.base import Base
 
 
@@ -24,8 +24,14 @@ class User(Base):
     email : Mapped[str]= mapped_column(String(255), unique=True)
     first_name : Mapped[str] = mapped_column(String(255))
     last_name : Mapped[str] =mapped_column(String(255))
-    role_id : Mapped[int]= mapped_column(Integer, ForeignKey('roles.id'))
     is_active : Mapped[bool] = mapped_column(Boolean, default=True)
+
+    # One role per user; many users can share the same role
+    role_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("roles.id"),
+        nullable=False,
+    )
 
     # Debits: shares of expenses this user is responsible for across all transactions
     debits: Mapped[list["Debit"]] = relationship("Debit", back_populates="user")
@@ -37,6 +43,10 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    role: Mapped["Role"] = relationship("Role", back_populates="users")
+
+
 
     # User's balance in each group (tracks net pay/owe position)
     # One entry per (user, group) pair
