@@ -7,29 +7,49 @@ if TYPE_CHECKING:
     from .group_model import GroupReference
 
 
-
 class BalanceBase(BaseModel):
-    """Base balance model for user's financial position in a group.
-    
-    amount: Decimal value of what user owes (positive) or is owed (negative) in the group.
-    Precision: cents accuracy required for monetary calculations."""
+    """
+    Base balance model.
+
+    amount:
+        Positive  -> user owes money
+        Negative  -> user should receive money
+    """
     amount: Decimal
+
     class Config:
-            from_attributes = True
-            validate_by_name = True
+        from_attributes = True
+        validate_by_name = True
+
 
 class BalanceResponse(BalanceBase):
-    """Full balance response with user and group context.
-    
-    Includes references to both the user and group involved in this balance record.
-    Used to display what a specific user owes/is owed in a specific group."""
+    """
+    Minimal balance response.
+
+    Used for simple UI display, e.g.:
+    - current user balance in a group
+    - balance list without joins
+    """
+    group_id: int
+    user_id: int
+
+
+class BalanceDetailResponse(BalanceResponse):
+    """
+    Full balance response with user and group references.
+
+    Used in detailed balance views.
+    """
     user: "UserReference"
     group: "GroupReference"
 
 
-class BalanceReference(BalanceResponse):
-    """Lightweight balance reference for nested responses.
-    
-    Contains full balance information with user details for embedding in larger responses."""
-    user: "UserReference"
+class BalanceReference(BaseModel):
+    """
+    Lightweight balance reference for nested responses.
+    """
+    user_id: int
+    amount: Decimal
 
+    class Config:
+        from_attributes = True

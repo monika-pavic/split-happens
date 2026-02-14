@@ -65,6 +65,17 @@ class BalanceService:
             self.logger.info(f"Created new balance for user {user_id} in group {group_id}")
 
         return balance
+    
+    def get_my_balance_in_group(self, user_id: int, group_id: int) -> Balance | None:
+        """
+        Get balance object for a single user in a single group.
+        """
+        return (
+            self.db.query(Balance)
+            .filter_by(user_id=user_id, group_id=group_id)
+            .first()
+        )
+
 
     def add_to_balance(self, group_id: int, user_id: int, amount: Decimal) -> Decimal:
         """

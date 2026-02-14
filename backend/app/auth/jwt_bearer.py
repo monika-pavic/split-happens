@@ -1,11 +1,12 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import logging
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from pydantic import ValidationError
-from typing import Optional, List, Callable
-from models.token_model import TokenPayload
+from typing import Callable
+from models.custom_types import UserRole
+from models.token_model import TokenPayload, TokenData
 from core.settings import get_config
 from auth.jwt_handler import decode_token
 
@@ -15,13 +16,12 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{cfg.API_VERSION_PATH}/auth/logi
 logger = logging.getLogger("api.auth.jwt")
 
 
-def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
+def __validate_token(token: str) -> TokenData:
     """
-    Validates token and returns the username
+    Only validates the token and returns the decoded payload as TokenData.
     """
     try:
         payload = decode_token(token)
-        # **payload unpacks the dictionary arguments
         token_data = TokenPayload(**payload)
         if token_data.exp is None:
             logger.warning("Token missing expiration")
@@ -31,7 +31,7 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
                 headers={"WWW-Authenticate": "Bearer"},
             )
         # Check token expiration
-        if datetime.fromtimestamp(token_data.exp) < datetime.now():
+        if datetime.fromtimestamp(token_data.exp, tz=timezone.utc) < datetime.now(timezone.utc):
             logger.warning("Token expired")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -45,68 +45,46 @@ def validate_jwt_user(token: str = Depends(oauth2_scheme)) -> int:
                 detail="Token missing subject",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        return int(token_data.sub)
-    except (JWTError, ValidationError):
-        logger.warning("Could not validate credentials")
+        return TokenData(user_id=int(token_data.sub), role=token_data.role, email=token_data.email)
+    except (JWTError, ValidationError) as e:
+        logger.warning("Could not validate credentials: %s", e)
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from e
 
 
-def validate_jwt_user_roles(
-    required_roles: Optional[List[str]] = None
-) -> Callable[..., str]:
+def validate_access_token(token: str = Depends(oauth2_scheme)) -> TokenData:
     """
-    Creates a dependency that checks if the current user has the required roles
+    Validates token and returns the username and role from the token payload.
+    Raises HTTPException if token is invalid or expired.
     """
-    if required_roles is None:
-        required_roles = []
-    def _inner(token: str = Depends(oauth2_scheme)) -> str:
-        try:
-            payload = decode_token(token)
-            token_data = TokenPayload(**payload)
-            if token_data.exp is None:
-                logger.warning("Token missing expiration")
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Token missing expiration",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            # Check token expiration
-            if datetime.fromtimestamp(token_data.exp) < datetime.now():
-                logger.warning("Token expired")
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Token expired",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            if token_data.sub is None:
-                logger.warning("Token missing subject")
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Token missing subject",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            # If no specific roles required, just authentication is enough
-            if not required_roles:
-                return token_data.sub
-            # Check if user has at least one of the required roles
-            user_roles = set(token_data.roles)
-            if not any(role in user_roles for role in required_roles) and "admin" not in user_roles:
-                logger.warning("Insufficient permissions")
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Insufficient permissions",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            return token_data.sub
-        except (JWTError, ValidationError):
-            logger.warning("Could not validate credentials")
+    return __validate_token(token)
+
+
+def validate_refresh_token(token: str = Depends(oauth2_scheme)) -> TokenData:
+    """Validates a refresh token and returns the username and role from the token payload."""
+    return __validate_token(token)
+
+
+def validate_access_token_roles(
+    required_role: UserRole
+) -> Callable[..., TokenData]:
+    """
+    Creates a dependency that checks if the current user has the required role
+    """
+    def _inner(token: str = Depends(oauth2_scheme)) -> TokenData:
+        token_data = __validate_token(token)
+        if token_data.role != required_role.value:
+            logger.warning("User role '%s' does not have access to this resource (required: '%s')", token_data.role, required_role.value)
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Could not validate credentials",
+                detail="Insufficient permissions",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        return token_data
+
     return _inner
+
+

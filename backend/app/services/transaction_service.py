@@ -7,6 +7,8 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
+from db.schemas.users import User
+from services.group_service import GroupService
 from db.operations.debit_operation import DebitOperations
 from db.operations.transaction_operations import TransactionOperations
 from db.operations.user_operation import UserOperations
@@ -34,16 +36,26 @@ class TransactionService:
         debits: DebitOperations | None = None,
         users: UserOperations | None = None,
         logger: Logger | None = None,
+        group_service: GroupService | None = None,
     ):
         self.db = db
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.transactions = transactions or TransactionOperations(db, logger=self.logger)
         self.debits = debits or DebitOperations(db, logger=self.logger)
         self.users = users or UserOperations(db, logger=self.logger)
+        self.group_service = group_service or GroupService(db, logger=self.logger)
 
     # ========================================================================
     # GET Operations
     # ========================================================================
+
+    def __assert_user_is_transactios_creator(self, transaction_id: int, user_id: int) -> None:
+        transaction = self.transactions.get_transaction_by_id(transaction_id)
+        if not transaction:
+            raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
+
+        if transaction.payer_id != user_id:
+            raise EntityNotFound(f"User {user_id} is not the creator of transaction {transaction_id}")
 
     def get_all_transactions(self) -> list[TransactionResponse]:
         """Fetch all transactions from database with validation."""
@@ -69,11 +81,12 @@ class TransactionService:
     # CREATE Operations
     # ========================================================================
 
-    def create_transaction(self, transaction_data: TransactionCreate) -> TransactionResponse:
+    def create_transaction(self, transaction_data: TransactionCreate, caller_id: int) -> TransactionResponse:
         """
         Create a transaction and split costs equally among participants.
         Calculates debits, updates balances, and persists everything atomically.
         """
+        self.group_service.validate_user_is_group_member(transaction_data.group_id, caller_id)
         try:
             # Create transaction in database
             new_transaction = self.transactions.create_transaction(transaction_data)
@@ -85,12 +98,19 @@ class TransactionService:
                     from_attributes=True,
                 )
 
+            participant_ids = []
+            for user_email in transaction_data.participants:
+                user: User = self.users.get_user_by_email(user_email)
+                if user:
+                    participant_ids.append(user.id)
+
             # Validate all participants exist
-            for user_id in transaction_data.participants:
-                user = self.users.get_user_by_id(user_id)
+            for user_email in transaction_data.participants:
+                
+                user = self.users.get_user_by_email(user_email)
                 if not user:
                     raise DatabaseOperationException(
-                        f"Participant with id {user_id} not found"
+                        f"Participant with email {user_email} not found"
                     )
 
             # Use BalanceService to allocate expense (debits + balance update)
@@ -100,7 +120,7 @@ class TransactionService:
                 transaction_id=new_transaction.id,
                 amount=Decimal(str(transaction_data.amount)),
                 user_id=transaction_data.payer_id,
-                transaction_participants=transaction_data.participants,
+                transaction_participants=participant_ids,
             )
 
             balance_service = BalanceService(self.db)
@@ -128,7 +148,8 @@ class TransactionService:
     # UPDATE Operations
     # ========================================================================
 
-    def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate) -> TransactionResponse:
+    def update_transaction(self, transaction_id: int, transaction_data: TransactionUpdate, caller_id: int) -> TransactionResponse:
+        self.__assert_user_is_transactios_creator(transaction_id, caller_id)
         try:
             transaction = self.transactions.update_transaction(transaction_id, transaction_data)
         except EntityNotFound as e:
@@ -187,7 +208,8 @@ class TransactionService:
     # DELETE Operations
     # ========================================================================
 
-    def delete_transaction(self, transaction_id: int) -> None:
+    def delete_transaction(self, transaction_id: int, caller_id: int) -> None:
+        self.__assert_user_is_transactios_creator(transaction_id, caller_id)
         """Delete transaction by ID with error handling."""
         try:
             self.transactions.delete_transaction(transaction_id)

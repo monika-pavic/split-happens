@@ -17,7 +17,7 @@ from .group_model import (
 from .balance_model import BalanceBase, BalanceReference, BalanceResponse
 from .settlement_model import SettlementBase, SettlementCreate, SettlementDetailResponse, SettlementListItem, SettlementReference, SettlementResponse
 from .category_model import CategoryBase, CategoryResponse
-from .token_model import BearerToken, TokenPayload
+from .token_model import BearerToken, TokenPayload, TokenData
 from .debit_model import (
 	DebitBase,
 	DebitCreate,
@@ -57,6 +57,7 @@ __all__ = [
 	# Tokens
 	"BearerToken",
 	"TokenPayload",
+	"TokenData",
 	# Debits
 	"DebitBase",
 	"DebitReference",

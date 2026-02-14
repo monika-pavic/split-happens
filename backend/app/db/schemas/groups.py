@@ -11,6 +11,8 @@ from db.schemas.base import Base
 if TYPE_CHECKING:
     from db.schemas.balance import Balance
     from db.schemas.settlement import Settlement
+    from db.schemas.transactions import Transaction
+    from db.schemas.group_membership import GroupMembership
 
 
 class Group(Base):

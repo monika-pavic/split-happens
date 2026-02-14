@@ -53,7 +53,7 @@ class MyGroupResponse(BaseModel):
     id: int
     title: str
     member_count: int
-    userbalance: float
+    userbalance: float # change to decimal later, but for now we can use float for simplicity
 
 
 class GroupMember(BaseModel):
