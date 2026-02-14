@@ -1,5 +1,7 @@
 import flet as ft
 
+from controller.settlement_service import get_settlement_detail, mark_settlement_paid
+
 BG = "#E7FFFD"
 DARK = "#004647"
 TEXTFIELD = "#ECECEC"
@@ -12,11 +14,34 @@ CIRCLES = "#E6E6E6"
 def SettleUp1View(page: ft.Page):
 
     def go_back(e):
-        page.go("/groupExpense")
+        page.go("/settleUpSelect")  # zurück zur Auswahl
+
+    settlement_id = page.session.get("selected_settlement_id")
+    partner_name = page.session.get("selected_partner_name") or "User"
+    amount_val = float(page.session.get("selected_amount") or 0)
+
+    # optional: detail nachladen (falls du payer/receiver etc brauchst)
+    detail = get_settlement_detail(page, settlement_id) if settlement_id else None
+    if detail and "amount" in detail:
+        try:
+            amount_val = float(detail["amount"])
+        except Exception:
+            pass
 
     def on_settle(e):
-        
-        page.go("/settleUp2")
+        if not settlement_id:
+            print("No settlement selected")
+            return
+
+        ok = mark_settlement_paid(page, settlement_id)
+        if ok:
+            page.go("/settleUp2")
+        else:
+            print("Failed to mark settlement paid")
+
+    # initials
+    left_initial = "M"  # du kannst hier später current user initial setzen
+    right_initial = (partner_name[:1] if partner_name else "U").upper()
 
     return ft.View(
         route="/settleUp1",
@@ -26,7 +51,6 @@ def SettleUp1View(page: ft.Page):
             ft.Column(
                 expand=True,
                 controls=[
-                    
                     ft.Container(
                         padding=ft.padding.only(left=12, top=12, right=12),
                         content=ft.Row(
@@ -47,15 +71,14 @@ def SettleUp1View(page: ft.Page):
                         ),
                     ),
 
-                   
                     ft.Container(
                         padding=ft.padding.only(top=8),
                         content=ft.Row(
                             alignment=ft.MainAxisAlignment.CENTER,
                             controls=[
-                                ft.Text("You owe Sonja", size=14, color=TEXT),
+                                ft.Text(f"You owe {partner_name}", size=14, color=TEXT),
                                 ft.Text(
-                                    "5.00€",
+                                    f"{amount_val:.2f}€",
                                     size=14,
                                     color=ORANGE,
                                     weight=ft.FontWeight.W_700,
@@ -64,7 +87,6 @@ def SettleUp1View(page: ft.Page):
                         ),
                     ),
 
-                    
                     ft.Container(
                         padding=ft.padding.only(top=20),
                         content=ft.Row(
@@ -81,7 +103,7 @@ def SettleUp1View(page: ft.Page):
                                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                                         controls=[
                                             ft.Text(
-                                                "M",
+                                                left_initial,
                                                 size=22,
                                                 color=SEA,
                                                 weight=ft.FontWeight.W_700,
@@ -104,7 +126,7 @@ def SettleUp1View(page: ft.Page):
                                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                                         controls=[
                                             ft.Text(
-                                                "S",
+                                                right_initial,
                                                 size=22,
                                                 color=ORANGE,
                                                 weight=ft.FontWeight.W_700,
@@ -118,7 +140,6 @@ def SettleUp1View(page: ft.Page):
 
                     ft.Container(expand=True),
 
-                    
                     ft.Container(
                         padding=ft.padding.all(20),
                         alignment=ft.alignment.center,

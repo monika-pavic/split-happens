@@ -1,5 +1,5 @@
 import flet as ft
-from controller.Settlement_service import get_group_balance
+
 
 DARK = "#004647"
 SEA = "#3BBDB3"

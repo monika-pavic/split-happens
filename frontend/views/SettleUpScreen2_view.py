@@ -3,16 +3,31 @@ import flet as ft
 BG = "#E7FFFD"
 DARK = "#004647"
 SEA = "#3BBDB3"
-TEXT = "#000000"
 
 
 def SettleUp2View(page: ft.Page):
 
+    partner_name = page.session.get("selected_partner_name") or "User"
+
     def go_back(e):
-        page.go("/settleUp1")  
+        page.go("/settleUp1")
 
     def on_done(e):
-        page.go("/home")  
+        # cleanup
+        try:
+            page.session.remove("selected_settlement_id")
+        except Exception:
+            pass
+        try:
+            page.session.remove("selected_partner_name")
+        except Exception:
+            pass
+        try:
+            page.session.remove("selected_amount")
+        except Exception:
+            pass
+
+        page.go("/groupExpense")  # oder "/home"
 
     return ft.View(
         route="/settleUp2",
@@ -63,7 +78,6 @@ def SettleUp2View(page: ft.Page):
 
                     ft.Container(height=26),
 
-                
                     ft.Row(
                         alignment=ft.MainAxisAlignment.CENTER,
                         controls=[
@@ -78,12 +92,11 @@ def SettleUp2View(page: ft.Page):
 
                     ft.Container(height=16),
 
-                
                     ft.Row(
                         alignment=ft.MainAxisAlignment.CENTER,
                         controls=[
                             ft.Text(
-                                "Your account with Sonja Ebel\nhas been settled up",
+                                f"Your account with {partner_name}\nhas been settled up",
                                 size=13,
                                 color=DARK,
                                 text_align=ft.TextAlign.CENTER,
@@ -93,7 +106,6 @@ def SettleUp2View(page: ft.Page):
 
                     ft.Container(expand=True),
 
-                 
                     ft.Container(
                         padding=ft.padding.all(20),
                         alignment=ft.alignment.center,
