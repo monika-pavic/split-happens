@@ -8,24 +8,9 @@ from core.settings import get_config
 cfg = get_config()
 
 
-# def get_all_groups(page: ft.Page):
-
-#     url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/groups/"
-
-#     headers = {"Authorization": f"Bearer {page.session.get('auth_token')}"} #!!! 
-#     try:
-#             response = httpx.get(url, headers=headers)
-#             response.raise_for_status()
-#             if response.status_code == 200:
-#                 groups_list_adapter = TypeAdapter(list[GroupBase])
-
-#                 groups = groups_list_adapter.validate_python(response.json())
-#                 print([g.title for g in groups])
-#                 return groups
-
-#     except Exception as e:
-#             print(f"Token validation request failed: {e}")
-#     return None
+def _auth_headers(page: ft.Page) -> dict:
+    token = page.session.get("auth_token")
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
 
 def create_new_group(page: ft.Page,title: str,group_members: list[str]
@@ -43,7 +28,7 @@ def create_new_group(page: ft.Page,title: str,group_members: list[str]
     try:
         response = httpx.post(
                 url,
-                headers=headers,
+                headers=_auth_headers(page),
                 json=mygroup.model_dump(mode='json'))
         print(response)
         response.raise_for_status()

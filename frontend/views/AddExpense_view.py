@@ -40,7 +40,7 @@ def addExpenseView(page: ft.Page):
         categories = []
         print("Error loading categories:", e)
 
-    def go_home(e):
+    def go_groupExpense(e):
         page.go("/groupExpense")
 
     info_text = ft.Text("", color="red", size=12)
@@ -80,8 +80,8 @@ def addExpenseView(page: ft.Page):
             group_id = 1
 
             # Teilnehmer (später dynamisch machen)
-            participants = ["1", "2"]
-            # participants = [field.value for field in member_fields if field.value]
+            #participants = ["1", "2"]
+            participants = [field.value for field in member_fields if field.value]
 
             if not participants:
                 raise ValueError("Please select at least one participant.")
@@ -102,7 +102,7 @@ def addExpenseView(page: ft.Page):
                 raise RuntimeError("Failed to create transaction.")
 
             # Erfolgreich → Home
-            go_home(e)
+            go_groupExpense(e)
 
         except ValueError as ve:
             info_text.value = str(ve)
@@ -310,7 +310,7 @@ def addExpenseView(page: ft.Page):
                                         ft.IconButton(
                                             icon=ft.Icons.ARROW_BACK,
                                             icon_color=SEA,
-                                            on_click=go_home,
+                                            on_click=go_groupExpense,
                                         ),
                                         ft.Text(
                                             "Add Expense",
