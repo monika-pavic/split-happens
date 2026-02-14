@@ -21,12 +21,17 @@ def create_new_transaction(page: ft.Page,
                            category: CategoryType,
                            payer_id: int,
                            group_id: int,
-                           participants: list[int])-> TransactionResponse | None:
+                           participants: list[str]
+                           )-> TransactionResponse | None:
 
 
-    url = f"{cfg.API_BASE_URL}/transactions/"
+    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/"
 
-    mytransaction = TransactionCreate(
+    BACKEND_URL="http://localhost:8000"
+    API_VERSION_PATH="/api/v1"
+
+
+    new_transaction = TransactionCreate(
         date=date,
         purpose=purpose,
         amount=amount,
@@ -36,23 +41,22 @@ def create_new_transaction(page: ft.Page,
         participants=participants,
     )
 
+    print("Ouh yeah")
+
     headers = {
         "Authorization": f"Bearer {page.session.get('auth_token')}"
     }
 
-    try:
-        response = httpx.post(
+    response = httpx.post(
             url,
             headers=headers,
-            json=mytransaction.model_dump()
-        )
-        response.raise_for_status()
+            json=new_transaction.model_dump(mode='json'))
+    print(response)
+    response.raise_for_status()
+    print(response.json())
 
-        adapter = TypeAdapter(TransactionResponse)
-        transaction = adapter.validate_python(response.json())
+    adapter = TypeAdapter(TransactionResponse)
+    transaction = adapter.validate_python(response.json())
+    print(transaction)
 
-        return transaction
-
-    except httpx.HTTPStatusError as e:
-        print("Backend returned error:", e.response.text)
-        return None
+    return transaction

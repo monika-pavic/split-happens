@@ -47,7 +47,7 @@ class TransactionCreate(BaseModel):
     - group_id: which group to assign to
     - participants: list of user IDs to split expense among
     """
-    date: datetime
+    date: int
     purpose: str
     amount: Decimal
     category: CategoryType

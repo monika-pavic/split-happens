@@ -4,7 +4,7 @@ from controller.categorie_service import get_categories
 from controller.transaction_service import create_new_transaction
 from models.custom_types import CategoryType
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -13,7 +13,6 @@ SEA = "#3BBDB3"
 ORANGE = "#DE7A22"
 TEXT = "#000000"
 CIRCLES = "#E6E6E6"
-
 
 #ICON-Mapping for getting categories from backend
 
@@ -47,16 +46,18 @@ def addExpenseView(page: ft.Page):
     info_text = ft.Text("", color="red", size=12)
 
     def done_click(e):
-        # get values from text field and dropdown menu
-        purpose = expense_name.value.strip()
-        amount_raw = amount_field.value.strip().replace(",", ".")
-        cat_name_str = category_dropdown.value 
-        #emails = [tf.value.strip() for tf in member_fields if tf.value.strip()]
+        print("hallo")
 
+        # Default date = today, change later if possible :)
+        date = datetime.now()
+
+        purpose = (expense_name.value or "").strip()
         if not purpose:
             info_text.value = "Please enter a purpose or name of the Expense."
             page.update()
             return
+
+        amount_raw = (amount_field.value or "").strip().replace(",", ".")
 
         if not amount_raw:
             info_text.value = "Please enter an amount."
@@ -65,29 +66,46 @@ def addExpenseView(page: ft.Page):
 
         try:
             amount_decimal = Decimal(amount_raw)
-            cat_name_str = category_dropdown.value
-            
-            result = create_new_transaction(
+        except InvalidOperation:
+            info_text.value = "Invalid amount format."
+            page.update()
+            return
+
+        cat_name = CategoryType(category_dropdown.value)
+        payer_id = 1  # int(page.session.get("user_id"))
+        group_id = 1
+        participants = ["1", "2"] # only for testing, use this beneath!!
+        #[field.value for field in member_fields]
+
+       
+        # if all arguments are passed, create new transaction:
+        #try:
+        print(amount_raw)
+        print(amount_decimal)
+
+        result = create_new_transaction(
                 page=page,
-                date=datetime.now(), # logic here: if not date -> No, else take date
+                date=date,
                 purpose=purpose,
                 amount=amount_decimal,
-                category_name=cat_name_str
-        
+                category=cat_name,
+                participants=participants,
+                group_id=group_id,
+                payer_id=payer_id,
             )
-
-            if result:
-                go_home(None)
-            else:
-                info_text.value = "Failed to create transaction."
-                page.update()
-
-        except ValueError:
-            info_text.value = "Invalid amount or date."
+        if result:
+            go_home(e)
+        else:
+            info_text.value = "Failed ot create group."
             page.update()
-        except Exception as ex:
-            info_text.value = f"An error occurred: {str(ex)}"
-            page.update()
+
+        # except ValueError:
+        #     info_text.value = "Invalid amount or date."
+        #     page.update()
+        # except Exception as ex:
+        #     info_text.value = f"An error occurred: {str(ex)}"
+        #     page.update()
+
 
 
     content_width = min(page.width - 60, 420) if page.width else 420
@@ -219,7 +237,8 @@ def addExpenseView(page: ft.Page):
     
 
     date_field = ft.TextField(
-        value="Today",
+        hint_text="Today",
+        #value="Today",
         bgcolor=TEXTFIELD,
         border_radius=6,
         border_color="transparent",

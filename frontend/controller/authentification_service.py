@@ -7,6 +7,7 @@ from core.settings import get_config
 from datetime import datetime
 from flet.security import encrypt, decrypt
 import flet as ft
+from controller.user_service import get_current_user
 
 
 
@@ -66,13 +67,13 @@ def login(page, email: str, password: str):
         # Set user data to currently logged in user
         # adapter = TypeAdapter(UserResponse)
 
-        # current_user = adapter.validate_python(response.json())
+        current_user = get_current_user(page)
 
-        # page.session.set("user_id", current_user.id)
-        # page.session.set("email", current_user.email)
-        # page.session.set("username",current_user.username)
-        # page.session.set("firstname",current_user.firstname)
-        # page.session.set("lastname", current_user.lastname)
+        page.session.set("user_id", current_user.id)
+        page.session.set("email", current_user.email)
+        page.session.set("username",current_user.username)
+        page.session.set("firstname",current_user.first_name)
+        page.session.set("lastname", current_user.last_name)
 
 
     except Exception as e:
