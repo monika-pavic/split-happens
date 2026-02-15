@@ -3,7 +3,6 @@ from datetime import datetime
 from controller.transaction_service import get_group_transactions
 from controller.settlement_service import get_my_group_balance
 from controller.user_service import get_current_user
-from controller.group_service import get_my_groups
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -17,21 +16,24 @@ DEFAULT_ICON = ft.Icons.MORE_HORIZ
 def GroupExpenseView(page: ft.Page):
 
     user = get_current_user(page)
-    user_id = user.id
-
-    my_groups = get_my_groups(page)
     group_id = int(page.session.get("group_id") or 1)
     group_name = page.session.get("groupname") or f"Group {group_id}"
 
-    group = next((g for g in my_groups if g.id == group_id), None)
+    # ---------------- BALANCE VOM BACKEND ----------------
+    balance = get_my_group_balance(page, group_id)
 
-    if group:
-        total_balance = float(group.userbalance or 0)
+    if balance:
+        total_balance = float(balance.amount or 0)
     else:
         total_balance = 0.0
 
-
-    #total_balance = get_my_group_balance(page, group_id, user_id)
+    # Farbe je nach Balance
+    if total_balance > 0:
+        balance_color = "green"
+    elif total_balance < 0:
+        balance_color = "red"
+    else:
+        balance_color = DARK
 
     def euro(x: float) -> str:
         return f"{x:,.2f}€".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -58,7 +60,12 @@ def GroupExpenseView(page: ft.Page):
             spacing=6,
             controls=[
                 ft.Text("Balance", size=14, color="#6F7C7C"),
-                ft.Text(euro(total_balance), size=34, weight=ft.FontWeight.W_800, color=DARK),
+                ft.Text(
+                    euro(total_balance),
+                    size=34,
+                    weight=ft.FontWeight.W_800,
+                    color=balance_color,
+                ),
             ],
         ),
         shadow=ft.BoxShadow(
@@ -104,7 +111,7 @@ def GroupExpenseView(page: ft.Page):
         ),
     )
 
-    # ---------- API LIST (design bleibt) ----------
+    # ---------- TRANSACTION LIST ----------
     info_text = ft.Text("", size=12, color="red")
 
     def _safe_username(tx) -> str:
@@ -177,7 +184,6 @@ def GroupExpenseView(page: ft.Page):
         try:
             txs = get_group_transactions(page, group_id)
 
-            # sort newest first
             try:
                 txs.sort(key=lambda x: x.date, reverse=True)
             except Exception:
@@ -186,7 +192,6 @@ def GroupExpenseView(page: ft.Page):
             expenses_list.controls.clear()
 
             if not txs:
-                # kein error, einfach leer-text
                 expenses_list.controls.append(
                     ft.Container(
                         padding=ft.padding.only(top=14),
@@ -211,7 +216,6 @@ def GroupExpenseView(page: ft.Page):
             info_text.value = f"Failed to load expenses: {e}"
             page.update()
 
-    # lädt jedes mal beim öffnen frisch
     load_transactions()
 
     settle_button = ft.Container(

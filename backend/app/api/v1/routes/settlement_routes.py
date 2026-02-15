@@ -30,13 +30,16 @@ router = APIRouter(prefix="/settlements", tags=["settlements"])
 @router.get("/group/{group_id}", response_model=list[SettlementListItem])
 def get_group_settlements(
     group_id: int,
+    caller_id: int ,
     db: Session = Depends(get_db_session),
     _token_data: TokenData = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all settlements for a group."""
     service = SettlementService(db, logger=logger)
     try:
-        settlements = service.get_group_settlements(group_id)
+        caller_id: int = _token_data.user_id
+        settlements = service.get_group_settlements(group_id, caller_id)
+
         return [
             SettlementListItem.model_validate(s, from_attributes=True)
             for s in settlements
@@ -52,13 +55,16 @@ def get_group_settlements(
 @router.get("/group/{group_id}/pending", response_model=list[SettlementListItem])
 def get_pending_settlements(
     group_id: int,
+    caller_id: int,
     db: Session = Depends(get_db_session),
     _token_data: TokenData = Depends(validate_access_token),
 ) -> list[SettlementListItem]:
     """Get all unpaid settlements for a group."""
     service = SettlementService(db, logger=logger)
     try:
-        settlements = service.get_pending_settlements(group_id)
+        caller_id: int = _token_data.user_id
+        settlements = service.get_pending_settlements(group_id, caller_id)
+
         return [
             SettlementListItem.model_validate(s, from_attributes=True)
             for s in settlements
@@ -105,16 +111,25 @@ def get_my_balance_in_group(
     """Get the current user's balance in a specific group."""
     service = BalanceService(db, logger=logger)
     caller_id: int = token_data.user_id
+
     try:
         balance = service.get_my_balance_in_group(caller_id, group_id)
+
+        print("DEBUG BALANCE:", balance.amount if balance else None)
+
         if balance is None:
             raise HTTPException(status_code=404, detail="Balance not found")
+
         return BalanceResponse.model_validate(balance, from_attributes=True)
+
     except HTTPException:
         raise
     except Exception as e:
         logger.exception("Failed to fetch user balance")
         raise HTTPException(status_code=500, detail="Failed to fetch user balance") from e
+
+
+
 
 
 
@@ -126,6 +141,7 @@ def get_my_balance_in_group(
 @router.post("/group/{group_id}/calculate", response_model=list[SettlementResponse])
 def calculate_and_create_settlements(
     group_id: int,
+    caller_id: int,
     subset_users: list[int] | None = None,
     db: Session = Depends(get_db_session),
     _token_data: TokenData = Depends(validate_access_token),
@@ -146,9 +162,12 @@ def calculate_and_create_settlements(
         Returns 400 if group has no balances (nothing to settle)
     """
     service = SettlementService(db, logger=logger)
+    caller_id: int = _token_data.user_id
+
     try:
         settlements = service.calculate_and_persist_settlements(
             group_id=group_id,
+            caller_id=caller_id,
             subset_users=subset_users,
         )
         db.commit()
@@ -176,14 +195,17 @@ def calculate_and_create_settlements(
 @router.patch("/{settlement_id}/mark-paid", response_model=SettlementResponse)
 def mark_settlement_paid(
     settlement_id: int,
+    caller_id: int,
     db: Session = Depends(get_db_session),
     token_data: TokenData = Depends(validate_access_token),
 ) -> SettlementResponse:
     """Mark a settlement as paid."""
     service = SettlementService(db, logger=logger)
     caller_id: int = token_data.user_id
+    settlement = service.mark_settlement_paid(settlement_id, caller_id)
+
     try:
-        settlement = service.mark_settlement_paid(settlement_id)
+        settlement = service.mark_settlement_paid(settlement_id, caller_id)
         db.commit()
         logger.info(f"Marked settlement {settlement_id} as paid")
         return settlement

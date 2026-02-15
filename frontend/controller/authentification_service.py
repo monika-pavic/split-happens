@@ -45,6 +45,17 @@ def refresh_token(page: ft.Page) -> bool:
         token: AccessToken = adapter.validate_python(response.json())
 
         page.session.set("auth_token", token.access_token)
+        current_user = get_current_user(page)
+        if current_user is None:
+            raise FailedToLoginException(
+                "Failed to retrieve user information after login."
+            )
+
+        page.session.set("user_id", current_user.id)
+        page.session.set("email", current_user.email)
+        page.session.set("username", current_user.username)
+        page.session.set("firstname", current_user.first_name)
+        page.session.set("lastname", current_user.last_name)
         return True
 
     except Exception as e:

@@ -1,6 +1,6 @@
 
 import flet as ft
-from controller.user_service import *
+from controller.user_service import get_current_user, get_all_users
 from controller.group_service import get_my_groups
 
 DARK = "#004647"
@@ -31,17 +31,15 @@ def HomeView(page: ft.Page):
         page.session.set("groupname", g.title)
         page.go("/groupExpense")
 
+    username= page.session.get("username")
 
-    user = get_current_user(page)
-    if not user:
-        page.go("/login")
 
     # ----------------------------
     # load userinformation and groups
     # ----------------------------
 
     username_text = ft.Text(
-        user.username,
+        username,
         color="white",
         size=20,
         weight=ft.FontWeight.W_400,

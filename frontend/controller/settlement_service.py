@@ -3,7 +3,7 @@ import flet as ft
 from pydantic import TypeAdapter
 from typing import Optional, Any
 from core.settings import get_config
-from models.balance_model import BalanceBase, BalanceResponse
+from models.balance_model import BalanceResponse
 
 
 cfg = get_config()
@@ -70,23 +70,22 @@ def delete_settlement(page: ft.Page, settlement_id: int) -> bool:
         return False
 
 #BRAUCHE BALANCE MODEL!! NICHT SETTLEMENT
-def get_my_group_balance(page: ft.Page, group_id: int, user_id:int) -> BalanceResponse:
+def get_my_group_balance(page: ft.Page, group_id: int) -> BalanceResponse:
     url = f"{API_BASE_URL}/settlements/groups/{group_id}/my_balance"
-
+    
     try:
         response = httpx.get(
             url,
             headers=_auth_headers(page),
             timeout=20,
         )
+        response.raise_for_status()
 
-        balance_adapter = TypeAdapter(BalanceResponse)
-        balance: BalanceResponse = balance_adapter.validate_python(response.json())
+        balance = BalanceResponse.model_validate(response.json())
+
 
         return balance
     
-    except httpx.HTTPStatusError as e:
-        print("Backend returned error:", e.response.text)
     except Exception as e:
         print("Error fetching balance:", e)
 

@@ -19,7 +19,7 @@ class SettlementService:
     Orchestrates CalculationService and SettlementOperations.
     """
 
-    def __init__(self, db: Session, logger: Logger | None = None, GroupService: GroupService | None = None):
+    def __init__(self, db: Session, logger: Logger | None = None):
         self.db = db
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.settlement_ops = SettlementOperations(db, logger=self.logger)
