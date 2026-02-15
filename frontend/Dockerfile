@@ -23,7 +23,7 @@ RUN apt-get install -y \
   pkg-config \
   libgtk-3-dev
 
-RUN uv sync --package frontend --no-dev
+RUN uv sync --all-packages
 RUN uv run flet build linux /app/frontend
 
 CMD ["uv", "run", "frontend/app/main.py"]
