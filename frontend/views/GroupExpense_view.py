@@ -3,6 +3,7 @@ from datetime import datetime
 
 from controller.transaction_service import get_group_transactions
 from controller.user_service import get_current_user
+from controller.settlement_service import get_my_group_balance
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -20,9 +21,6 @@ def GroupExpenseView(page: ft.Page):
         page.go("/login")
         return ft.View(route="/groupExpense", controls=[])
 
-    user_id = user.id
-
-    my_groups = get_my_groups(page) or []
     group_id = int(page.session.get("group_id") or 1)
     group_name = page.session.get("groupname") or f"Group {group_id}"
 
@@ -41,10 +39,7 @@ def GroupExpenseView(page: ft.Page):
         balance_color = "red"
     else:
         balance_color = DARK
-    if group:
-        total_balance = float(getattr(group, "userbalance", 0) or 0)
-    else:
-        total_balance = 0.0
+
 
     # If balance is zero, we consider the group "settled"
     is_settled = abs(total_balance) < 0.005
@@ -74,7 +69,7 @@ def GroupExpenseView(page: ft.Page):
             spacing=6,
             controls=[
                 ft.Text("Balance", size=14, color="#6F7C7C"),
-                ft.Text(euro(total_balance), size=34, weight=ft.FontWeight.W_800, color=DARK),
+                ft.Text(euro(total_balance), size=34, weight=ft.FontWeight.W_800, color=balance_color),
                 ft.Container(height=4),
                 ft.Text(
                     "Settled" if is_settled else "",

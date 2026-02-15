@@ -1,6 +1,5 @@
 
 import flet as ft
-from controller.user_service import get_current_user, get_all_users
 from controller.group_service import get_my_groups
 
 DARK = "#004647"
@@ -9,8 +8,6 @@ BG = "#EAFFFD"
 
 
 def HomeView(page: ft.Page):
-
-    get_all_users(page)  # for test purposes if endpoint works
 
     # ----------------------------
     # Navigation

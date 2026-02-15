@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .user_model import UserReference
-    from .group_model import GroupReference
 
 
 
