@@ -27,6 +27,7 @@ AI helped:
 - Structure project documentation
 - Write release notes
 - Create requirement analysis
+- Create docstrings (code)
 
 ---
 

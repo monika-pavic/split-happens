@@ -41,10 +41,20 @@ class TransactionOperations:
             return result.scalars().one_or_none()
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
+        
+    def get_transactions_for_group(self, group_id: int) -> list[Transaction]:
+        return (
+            self.db.execute(
+                select(Transaction)
+                .where(Transaction.group_id == group_id)
+                .order_by(Transaction.date.desc())
+            )
+            .scalars()
+            .all()
+        )
 
-    # ========================================================================
-    # CREATE Operations
-    # ========================================================================
+
+
     # ========================================================================
     # CREATE Operations
     # ========================================================================

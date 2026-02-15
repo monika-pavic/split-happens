@@ -126,12 +126,26 @@ class SettlementService:
 
     def mark_settlement_paid(self, settlement_id: int, caller_id: int) -> SettlementResponse:
         """Mark a settlement as paid."""
-        self.group_service.verify_user_in_group(group_id, caller_id)
         try:
-            settlement = self.settlement_ops.mark_settlement_paid(settlement_id)
-            return SettlementResponse.model_validate(settlement, from_attributes=True)
+            settlement = self.settlement_ops.get_settlement_by_id(settlement_id)
+
+            if not settlement:
+                raise EntityNotFound("Settlement", {"id": settlement_id})
+
+            # Security check: user must belong to the group
+            self.group_service.verify_user_in_group(
+                settlement.group_id,
+                caller_id
+            )
+
+            updated = self.settlement_ops.mark_settlement_paid(settlement_id)
+
+            return SettlementResponse.model_validate(updated, from_attributes=True)
+
         except EntityNotFound:
             raise
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
-            raise DatabaseOperationException("Failed to mark settlement as paid") from e
+            raise DatabaseOperationException(
+                "Failed to mark settlement as paid"
+            ) from e
