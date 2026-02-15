@@ -5,7 +5,6 @@ from logging import Logger
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from datetime import datetime
 
 
 from app.db.schemas.transactions import Transaction
@@ -81,7 +80,7 @@ class TransactionOperations:
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
                 amount=transaction_data.amount,
-                date=datetime.fromtimestamp(transaction_data.date),
+                date=transaction_data.date,
                 user_id=transaction_data.payer_id,  # payer_id is stored as user_id
                 category_id=category.id,
                 group_id=group.id,
@@ -199,4 +198,19 @@ class TransactionOperations:
             self.db.rollback()
             raise DatabaseOperationException(
                 "Failed to link transaction to group"
+            ) from e
+
+
+    def get_transactions_for_group(self, group_id: int) -> list[Transaction]:
+        try:
+            transactions = self.db.execute(
+                select(Transaction).where(Transaction.group_id == group_id)
+            ).scalars().all()
+
+            return list(transactions)
+
+        except Exception as e:
+            self.logger.exception("Failed to get transactions for group")
+            raise DatabaseOperationException(
+                "Failed to get transactions for group"
             ) from e

@@ -56,11 +56,11 @@ class DatabaseSessionManager:
             await session.close()
 
 
-__sessionmanager__ = DatabaseSessionManager(cfg.db_url, {"echo": cfg.debug_sql})
+__sessionmanager__ = DatabaseSessionManager(cfg.DATABASE_URL, {"echo": cfg.DEBUG_SQL})
 
 
 async def get_db_session():
     async with __sessionmanager__.session() as session:
         yield session
 
-engine = create_engine(cfg.db_url)
+engine = create_engine(cfg.DATABASE_URL)

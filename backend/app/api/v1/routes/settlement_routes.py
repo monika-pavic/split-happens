@@ -7,12 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db_session
-from app.db.operations.settlement_operations import SettlementOperations
-from app.db.operations.group_operations import GroupOperations
 from app.models.settlement_model import (
-    SettlementCreate,
     SettlementResponse,
-    SettlementDetailResponse,
     SettlementListItem,
 )
 from app.models.token_model import TokenData
@@ -20,8 +16,6 @@ from app.models.balance_model import BalanceResponse
 from app.services.balance_service import BalanceService
 from app.services.settlement_service import SettlementService
 from app.auth.jwt_bearer import validate_access_token
-from app.exceptions import EntityNotFound
-from app.db.session import get_db_session
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/settlements", tags=["settlements"])

@@ -6,7 +6,6 @@ from pathlib import Path
 from os import environ
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Optional
 from dotenv import load_dotenv
 
 
@@ -26,7 +25,7 @@ class AppConfig:
     DEBUG: bool = False
     DEBUG_SQL: bool = False
 
-    DATABASE_URL: Optional[str] = None
+    DATABASE_URL: str = field(init=False)
     DATABASE_USER: str = field(init=False)
     DATABASE_PASSWORD: str = field(init=False)
     DATABASE_NAME: str = field(init=False)
