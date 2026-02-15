@@ -17,8 +17,6 @@ variables:
 stages:
   - build
   - test
-  - docs
-  - package
   - release
 
 build-backend:
@@ -41,17 +39,7 @@ test:
   script:
     - uv sync --all-packages --no-dev --no-cache
     - uv run pytest backend/tests
-
-docs:
-  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
-  script:
-    - uv sync --all-packages
-    - uv run pydoc backend/app
-    - git add docs/
-    - git commit -m "Update documentation" || echo "No changes to commit"
-    - git push origin HEAD:main
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    
 
 release-frontend-tagged:
   stage: release
