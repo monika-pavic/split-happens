@@ -3,6 +3,7 @@ from datetime import datetime
 from controller.transaction_service import get_group_transactions
 from controller.settlement_service import get_my_group_balance
 from controller.user_service import get_current_user
+from controller.group_service import get_my_groups
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -15,13 +16,20 @@ DEFAULT_ICON = ft.Icons.MORE_HORIZ
 
 def GroupExpenseView(page: ft.Page):
 
-    group_id = int(page.session.get("group_id") or 1)
-    group_name = page.session.get("groupname") or f"Group {group_id}"
     user = get_current_user(page)
     user_id = user.id
 
-    balance_response = get_my_group_balance(page, group_id, user_id)
-    total_balance = float(balance_response.amount) if balance_response else 0.0
+    my_groups = get_my_groups(page)
+    group_id = int(page.session.get("group_id") or 1)
+    group_name = page.session.get("groupname") or f"Group {group_id}"
+
+    group = next((g for g in my_groups if g.id == group_id), None)
+
+    if group:
+        total_balance = float(group.userbalance or 0)
+    else:
+        total_balance = 0.0
+
 
     #total_balance = get_my_group_balance(page, group_id, user_id)
 

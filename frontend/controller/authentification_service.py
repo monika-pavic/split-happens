@@ -106,14 +106,15 @@ def login(page, email: str, password: str):
         raise FailedToLoginException(f"Login failed: {e}")
 
 
-def register_user(page: ft.Page, user: UserCreate, plain_password: str) -> UserResponse:
+def register_user(page: ft.Page, user: UserCreate) -> UserResponse:
     url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/auth/register"
 
+    # model_dump liefert password als Password(...) -> NICHT JSON-serialisierbar
     payload = user.model_dump()
-    payload["password"] = plain_password  
+    payload["password"] = str(user.password)  # <-- FIX: in String umwandeln
 
     print("[REGISTER] URL:", url)
-    print("[REGISTER] PAYLOAD:", {**payload, "password": "<hidden>"})  # nie Klartext loggen
+    print("[REGISTER] PAYLOAD:", payload)
 
     try:
         response = httpx.post(
