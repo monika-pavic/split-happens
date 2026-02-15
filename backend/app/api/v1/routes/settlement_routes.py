@@ -6,18 +6,16 @@ import traceback
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from models.settlement_model import (
+from app.db.session import get_db_session
+from app.models.settlement_model import (
     SettlementResponse,
-    SettlementDetailResponse,
     SettlementListItem,
 )
-from models.token_model import TokenData
-from models.balance_model import BalanceResponse
-from services.balance_service import BalanceService
-from services.settlement_service import SettlementService
-from auth.jwt_bearer import validate_access_token
-from exceptions import EntityNotFound
-from db.session import get_db_session
+from app.models.token_model import TokenData
+from app.models.balance_model import BalanceResponse
+from app.services.balance_service import BalanceService
+from app.services.settlement_service import SettlementService
+from app.auth.jwt_bearer import validate_access_token
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/settlements", tags=["settlements"])
@@ -141,37 +139,3 @@ def calculate_and_create_settlements(
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
-
-
-# ============================================================================
-# GET SETTLEMENT DETAIL
-# ============================================================================
-
-@router.get("/{settlement_id}", response_model=SettlementDetailResponse)
-def get_settlement_detail(
-    settlement_id: int,
-    db: Session = Depends(get_db_session),
-    token_data: TokenData = Depends(validate_access_token),
-):
-
-    service = SettlementService(db, logger=logger)
-    caller_id = token_data.user_id
-
-    try:
-        settlement = service.get_settlement_detail(
-            settlement_id=settlement_id,
-            caller_id=caller_id,
-        )
-
-        return SettlementDetailResponse.model_validate(
-            settlement,
-            from_attributes=True,
-        )
-
-    except EntityNotFound:
-        raise HTTPException(status_code=404, detail="Settlement not found")
-
-    except Exception as e:
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e))
-

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 if TYPE_CHECKING:
     from db.schemas.users import User

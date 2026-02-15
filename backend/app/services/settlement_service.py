@@ -5,12 +5,13 @@ from logging import Logger
 from decimal import Decimal
 from sqlalchemy.orm import Session
 
-from services.group_service import GroupService
-from services.calculation_service import CalculationService
-from db.operations.settlement_operations import SettlementOperations
-from models.settlement_model import SettlementCreate, SettlementResponse
-from exceptions import DatabaseOperationException, EntityNotFound
-from services.balance_service import BalanceService
+from app.services.calculation_service import CalculationService
+from app.db.operations.settlement_operations import SettlementOperations
+from app.models.settlement_model import SettlementCreate, SettlementResponse
+from app.exceptions import DatabaseOperationException, EntityNotFound
+from app.services.balance_service import BalanceService
+from app.services.group_service import GroupService
+logger = logging.getLogger(__name__)
 
 
 class SettlementService:
@@ -22,12 +23,12 @@ class SettlementService:
         self,
         db: Session,
         logger: Logger | None = None,
+        group_service: GroupService | None = None,
     ):
         self.db = db
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.settlement_ops = SettlementOperations(db, logger=self.logger)
-        self.group_service = GroupService(db, logger=self.logger)
-
+        self.group_service = group_service or GroupService(db, logger=self.logger)
     # ========================================================================
     # GET Service
     # ========================================================================

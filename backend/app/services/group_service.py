@@ -6,10 +6,10 @@ from logging import Logger
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.operations.user_operation import UserOperations
-from db.operations.group_operations import GroupOperations
-from models.user_model import UserReference
-from models.group_model import (
+from app.db.operations.user_operation import UserOperations
+from app.db.operations.group_operations import GroupOperations
+from app.models.user_model import UserReference
+from app.models.group_model import (
     GroupBase,
     GroupCreate,
     GroupMember,
@@ -19,8 +19,8 @@ from models.group_model import (
     GroupUpdate,
     MyGroupResponse
 )
-from models.custom_types.role_type import GroupRole
-from exceptions import (
+from app.models.custom_types.role_type import GroupRole
+from app.exceptions import (
     FailedToGetGroupsException,
     DatabaseOperationException,
     GroupNotFoundException,
@@ -29,7 +29,7 @@ from exceptions import (
     InvalidUserException,
     EntityNotFound,
 )
-from core.settings import get_config
+from app.core.settings import get_config
 
 cfg = get_config()
 
@@ -391,4 +391,8 @@ class GroupService:
 
     def validate_user_is_group_member(self, group_id: int, user_id: int) -> None:
         """Public method to validate if a user is a member of a group; raises ForbiddenOperationException if not."""
+        self._assert_user_is_group_member(group_id, user_id)
+
+    def verify_user_in_group(self, group_id: int, user_id: int) -> None:
+        """Public method to verify if a user is a member of a group; raises ForbiddenOperationException if not."""
         self._assert_user_is_group_member(group_id, user_id)

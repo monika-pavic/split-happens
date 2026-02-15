@@ -6,9 +6,9 @@ from logging import Logger
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.operations.category_operations import CategoryOperations
-from models import CategoryResponse
-from exceptions import FailedToGetCategoriesException, CategoryNotFoundException
+from app.db.operations.category_operations import CategoryOperations
+from app.models import CategoryResponse
+from app.exceptions import FailedToGetCategoriesException, CategoryNotFoundException
 
 
 class CategoryService:

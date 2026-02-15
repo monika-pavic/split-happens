@@ -5,12 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from auth.jwt_bearer import validate_refresh_token
-from models.token_model import AccessToken
-from db.session import get_db_session
-from models import BearerToken, UserCreate, UserResponse, TokenData
-from services import AuthenticationService, UserService
-from exceptions import (
+from app.auth.jwt_bearer import validate_refresh_token
+from app.models.token_model import AccessToken
+from app.db.session import get_db_session
+from app.models import BearerToken, UserCreate, UserResponse, TokenData
+from app.services import AuthenticationService, UserService
+from app.exceptions import (
     DatabaseOperationException,
     InvalidCredentials,
     UserAlreadyExistsException,

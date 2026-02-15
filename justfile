@@ -6,8 +6,8 @@ set windows-shell := ["powershell", "-c"]
 python-version:= "$(cat .python-version)"
 
 # Run a specific file
-run target: venv
-  uv run {{target}}/app/main.py
+flet: venv
+  uv run frontend/main.py
 
 # Run the backend server
 serve: venv
@@ -15,16 +15,16 @@ serve: venv
 
 # Run tests
 test: venv
-  # Execute tests
+  uv run pytest backend/tests
 
 # Sync all packages installed with uv
 sync:
-  uv sync --all-packages --refresh
+  uv sync --all-packages
 
 # Setup the environment
 install:
   uv python install {{python-version}}
-  uv sync --all-packages --refresh
+  uv sync --all-packages
 
 # Activate venvs
 [unix]

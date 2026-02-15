@@ -6,12 +6,12 @@ from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 if TYPE_CHECKING:
-    from db.schemas.categories import Category
-    from db.schemas.debits import Debit
-    from db.schemas.groups import Group
-    from db.schemas.users import User
+    from app.db.schemas.categories import Category
+    from app.db.schemas.debits import Debit
+    from app.db.schemas.groups import Group
+    from app.db.schemas.users import User
 
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 
 class Transaction(Base):

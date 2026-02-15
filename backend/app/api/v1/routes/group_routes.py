@@ -3,11 +3,11 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from models.custom_types.role_type import UserRole
-from models.token_model import TokenData
-from db.session import get_db_session
-from models import GroupBase, GroupResponse
-from models.group_model import (
+from app.models.custom_types.role_type import UserRole
+from app.models.token_model import TokenData
+from app.db.session import get_db_session
+from app.models import GroupBase, GroupResponse
+from app.models.group_model import (
     GroupCreate,
     GroupMember,
     GroupMemberAdd,
@@ -15,9 +15,9 @@ from models.group_model import (
     GroupUpdate,
     MyGroupResponse,
 )
-from services.group_service import GroupService
-from auth.jwt_bearer import validate_access_token, validate_access_token_roles
-from exceptions import (
+from app.services.group_service import GroupService
+from app.auth.jwt_bearer import validate_access_token, validate_access_token_roles
+from app.exceptions import (
     DatabaseOperationException,
     FailedToGetGroupsException,
     ForbiddenOperationException,

@@ -7,19 +7,19 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.schemas.users import User
-from services.group_service import GroupService
-from db.operations.debit_operation import DebitOperations
-from db.operations.transaction_operations import TransactionOperations
-from db.operations.user_operation import UserOperations
-from models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
-from exceptions import (
+from app.db.schemas.users import User
+from app.services.group_service import GroupService
+from app.db.operations.debit_operation import DebitOperations
+from app.db.operations.transaction_operations import TransactionOperations
+from app.db.operations.user_operation import UserOperations
+from app.models import TransactionResponse, TransactionCreate, TransactionUpdate, DebitCreate
+from app.exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,
     TransactionNotFoundException,
 )
-from services.balance_service import BalanceService
+from app.services.balance_service import BalanceService
 
 
 class TransactionService:
@@ -144,6 +144,9 @@ class TransactionService:
             # ----------------------------------------------------
             from models.transaction_model import Transaction_Calculation
 
+            # Use BalanceService to allocate expense (debits + balance update)
+            from app.models.transaction_model import Transaction_Calculation
+            
             tx_calc = Transaction_Calculation(
                 transaction_id=new_transaction.id,
                 amount=Decimal(str(transaction_data.amount)),
