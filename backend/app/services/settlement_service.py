@@ -3,13 +3,13 @@ from __future__ import annotations
 import logging
 from logging import Logger
 from sqlalchemy.orm import Session
-from decimal import Decimal
 
+from backend.app.services.group_service import GroupService
 from services.calculation_service import CalculationService
 from db.operations.settlement_operations import SettlementOperations
 from models.settlement_model import SettlementCreate, SettlementResponse
 from exceptions import DatabaseOperationException, EntityNotFound
-
+from services.balance_service import BalanceService
 logger = logging.getLogger(__name__)
 
 
@@ -19,17 +19,19 @@ class SettlementService:
     Orchestrates CalculationService and SettlementOperations.
     """
 
-    def __init__(self, db: Session, logger: Logger | None = None):
+    def __init__(self, db: Session, logger: Logger | None = None, GroupService: GroupService | None = None):
         self.db = db
         self.logger = logger or logging.getLogger(self.__class__.__name__)
         self.settlement_ops = SettlementOperations(db, logger=self.logger)
+        self.group_service = GroupService(db, logger=self.logger)
 
     # ========================================================================
-    # GET Operations
+    # GET Service
     # ========================================================================
 
-    def get_group_settlements(self, group_id: int) -> list[SettlementResponse]:
+    def get_group_settlements(self, group_id: int, caller_id: int) -> list[SettlementResponse]:
         """Get all settlements for a group."""
+        self.group_service.verify_user_in_group(group_id, caller_id)
         try:
             settlements = self.settlement_ops.get_settlements_for_group(group_id)
             return [
@@ -40,8 +42,9 @@ class SettlementService:
             self.logger.exception("Failed to fetch settlements")
             raise DatabaseOperationException("Failed to fetch settlements") from e
 
-    def get_pending_settlements(self, group_id: int) -> list[SettlementResponse]:
+    def get_pending_settlements(self, group_id: int, caller_id: int) -> list[SettlementResponse]:
         """Get all unpaid settlements for a group."""
+        self.group_service.verify_user_in_group(group_id, caller_id)
         try:
             settlements = self.settlement_ops.get_pending_settlements(group_id)
             return [
@@ -53,13 +56,13 @@ class SettlementService:
             raise DatabaseOperationException("Failed to fetch pending settlements") from e
 
     # ========================================================================
-    # CREATE Operations
+    # CREATE Service
     # ========================================================================
 
     def calculate_and_persist_settlements(
         self,
         group_id: int,
-        user_balances: dict[int, Decimal],
+        caller_id: int,
         subset_users: list[int] | None = None,
     ) -> list[SettlementResponse]:
         """
@@ -73,7 +76,15 @@ class SettlementService:
         Returns:
             List of created settlements
         """
+        self.group_service.verify_user_in_group(group_id, caller_id)
         try:
+            balance_service = BalanceService(self.db)
+            user_balances = balance_service.get_group_balances(group_id)
+
+            if not user_balances:
+                self.logger.info(f"No balances to settle for group {group_id}")
+                return []
+
             # Calculate minimal payments
             payments = CalculationService.calculate_min_cash_flow_for_group(
                 group_id=group_id,
@@ -110,20 +121,31 @@ class SettlementService:
             raise DatabaseOperationException("Failed to create settlements") from e
 
     # ========================================================================
-    # UPDATE Operations
+    # UPDATE Service
     # ========================================================================
 
-    def mark_settlement_paid(self, settlement_id: int) -> SettlementResponse:
+    def mark_settlement_paid(self, settlement_id: int, caller_id: int) -> SettlementResponse:
         """Mark a settlement as paid."""
         try:
-            settlement = self.settlement_ops.mark_settlement_paid(settlement_id)
-            return SettlementResponse.model_validate(settlement, from_attributes=True)
-        except EntityNotFound as e:
+            settlement = self.settlement_ops.get_settlement_by_id(settlement_id)
+
+            if not settlement:
+                raise EntityNotFound("Settlement", {"id": settlement_id})
+
+            # Security check: user must belong to the group
+            self.group_service.verify_user_in_group(
+                settlement.group_id,
+                caller_id
+            )
+
+            updated = self.settlement_ops.mark_settlement_paid(settlement_id)
+
+            return SettlementResponse.model_validate(updated, from_attributes=True)
+
+        except EntityNotFound:
             raise
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
-            raise DatabaseOperationException("Failed to mark settlement as paid") from e
-
-    # ========================================================================
-    # DELETE Operations
-    # ========================================================================
+            raise DatabaseOperationException(
+                "Failed to mark settlement as paid"
+            ) from e

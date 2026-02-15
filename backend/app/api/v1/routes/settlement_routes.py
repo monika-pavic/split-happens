@@ -213,11 +213,10 @@ def mark_settlement_paid(
 def delete_settlement(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    token_data: TokenData = Depends(validate_access_token),
+    _current_user_id: int = Depends(validate_jwt_user),
 ) -> None:
     """Delete a settlement."""
     service = SettlementService(db, logger=logger)
-    caller_id: int = token_data.user_id
     try:
         service.delete_settlement(settlement_id)
         db.commit()
