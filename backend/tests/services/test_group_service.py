@@ -44,7 +44,7 @@ def test_get_group_by_id_not_found():
     service = GroupService(db, groups=mock_groups)
 
     with pytest.raises(GroupNotFoundException):
-        service.get_group_by_id(1)
+        service.get_group_by_id(1, caller_id=1)
 
 
 def test_create_group_success(mocker):
@@ -85,7 +85,7 @@ def test_delete_group_not_found():
     service = GroupService(db, groups=mock_groups)
 
     with pytest.raises(GroupNotFoundException):
-        service.delete_group(1)
+        service.delete_group(1, caller_id=1)
 
 
 def test_add_group_members_not_admin():

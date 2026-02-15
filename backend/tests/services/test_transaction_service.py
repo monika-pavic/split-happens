@@ -92,17 +92,17 @@ def test_create_transaction_without_participants(mocker):
     )
 
     tx_data = TransactionCreate(
-        title="Dinner",
-        amount=Decimal("100"),
-        payer_id=1,
-        group_id=1,
-        participants=[],
-        date=date.today(),
-        purpose="Food",
-        category="food" 
-    )
+    date=1700000000,
+    purpose="Food",
+    amount=Decimal("100"),
+    category="food",
+    payer_id=1,
+    group_id=1,
+    participants=[]
+)
 
-    result = service.create_transaction(tx_data)
+
+    result = service.create_transaction(tx_data, caller_id=1)
 
     assert result is not None
 
@@ -134,17 +134,17 @@ def test_create_transaction_with_participants(mocker):
     )
 
     tx_data = TransactionCreate(
-        title="Trip",
-        amount=Decimal("90"),
-        payer_id=1,
-        group_id=1,
-        participants=[1, 2, 3],
-        date=date.today(),
-        purpose="Food",
-        category="food"
-    )
+    date=1700000000,
+    purpose="Food",
+    amount=Decimal("90"),
+    category="food",
+    payer_id=1,
+    group_id=1,
+    participants=["a@mail.com", "b@mail.com"]
+)
 
-    result = service.create_transaction(tx_data)
+
+    result = service.create_transaction(tx_data, caller_id=1)
 
     assert result is not None
 
@@ -158,7 +158,7 @@ def test_update_transaction_success(mocker):
     mock_tx_ops = MagicMock()
     mock_debit_ops = MagicMock()
 
-    fake_tx = MagicMock(id=1, amount=Decimal("100"), participants=[])
+    fake_tx = MagicMock(id=1, payer_id = 1, amount=Decimal("100"), participants=[])
     mock_tx_ops.update_transaction.return_value = fake_tx
     mock_tx_ops.get_transaction_by_id.return_value = fake_tx
 
@@ -175,7 +175,7 @@ def test_update_transaction_success(mocker):
 
     update_data = TransactionUpdate(amount=Decimal("50"))
 
-    result = service.update_transaction(1, update_data)
+    result = service.update_transaction(1, update_data, caller_id=1)
 
     assert result is not None
 
@@ -187,8 +187,10 @@ def test_update_transaction_not_found():
 
     service = TransactionService(db, transactions=mock_tx_ops)
 
+    mock_tx_ops.get_transaction_by_id.return_value = None
+
     with pytest.raises(TransactionNotFoundException):
-        service.update_transaction(1, TransactionUpdate())
+        service.update_transaction(1, TransactionUpdate(), caller_id=1)
 
 
 # ==========================================================
@@ -199,9 +201,15 @@ def test_delete_transaction_success():
     db = MagicMock()
     mock_tx_ops = MagicMock()
 
-    service = TransactionService(db, transactions=mock_tx_ops)
+    fake_tx = MagicMock(
+        id=1,
+        payer_id=1 
+    )
 
-    service.delete_transaction(1)
+    mock_tx_ops.get_transaction_by_id.return_value = fake_tx
+
+    service = TransactionService(db, transactions=mock_tx_ops)
+    service.delete_transaction(1, caller_id=1)
 
     mock_tx_ops.delete_transaction.assert_called_once()
 
@@ -213,5 +221,7 @@ def test_delete_transaction_not_found():
 
     service = TransactionService(db, transactions=mock_tx_ops)
 
+    mock_tx_ops.get_transaction_by_id.return_value = None
+
     with pytest.raises(TransactionNotFoundException):
-        service.delete_transaction(1)
+        service.delete_transaction(1, caller_id=1)

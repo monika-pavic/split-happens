@@ -5,10 +5,10 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from pydantic import ValidationError
 from typing import Callable
-from models.custom_types import UserRole
-from models.token_model import TokenPayload, TokenData
-from core.settings import get_config
-from auth.jwt_handler import decode_token
+from app.models.custom_types import UserRole
+from app.models.token_model import TokenPayload, TokenData
+from app.core.settings import get_config
+from app.auth.jwt_handler import decode_token
 
 cfg = get_config()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{cfg.API_VERSION_PATH}/auth/login")

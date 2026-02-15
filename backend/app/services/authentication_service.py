@@ -5,13 +5,13 @@ import bcrypt
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from models.custom_types.role_type import UserRole
-from db.operations.user_operation import UserOperations
-from db.schemas.users import User
-from exceptions import UserNotFoundException, InvalidCredentials
-from auth.jwt_handler import create_access_token, create_refresh_token
-from core.settings import get_config
-from models.token_model import AccessToken, BearerToken, TokenData
+from app.models.custom_types.role_type import UserRole
+from app.db.operations.user_operation import UserOperations
+from app.db.schemas.users import User
+from app.exceptions import UserNotFoundException, InvalidCredentials
+from app.auth.jwt_handler import create_access_token, create_refresh_token
+from app.core.settings import get_config
+from app.models.token_model import AccessToken, BearerToken, TokenData
 
 
 class AuthenticationService:
@@ -73,13 +73,13 @@ class AuthenticationService:
 
         access_token = create_access_token(
             subject=str(user.id),
-            role=UserRole(user.role.name),
+            role = UserRole(user.role.name) if user.role else UserRole.USER,
             email=user.email,
         )
 
         refresh_token = create_refresh_token(
             subject=str(user.id),
-            role=UserRole(user.role.name),
+            role = UserRole(user.role.name) if user.role else UserRole.USER,
             email=user.email,
         )
 

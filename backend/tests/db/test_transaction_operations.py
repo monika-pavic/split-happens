@@ -1,230 +1,200 @@
 import pytest
-from datetime import date
 from decimal import Decimal
+from datetime import datetime
+import time
 
 from app.db.operations.transaction_operations import TransactionOperations
 from app.db.operations.user_operation import UserOperations
 from app.db.operations.group_operations import GroupOperations
 
-from app.models.transaction_model import TransactionCreate, TransactionUpdate
 from app.models.user_model import UserCreate
 from app.models.group_model import GroupCreate
-from app.models.custom_types.category_type import CategoryType
+from app.models.transaction_model import TransactionCreate, TransactionUpdate
+from app.models.category_model import CategoryType
 
 from app.exceptions import EntityNotFound
 
 
-# ============================================================
-# CREATE
-# ============================================================
+# --------------------------------------------------
+# HELPERS
+# --------------------------------------------------
 
-def test_create_transaction_success(db):
-    user_ops = UserOperations(db)
-    group_ops = GroupOperations(db)
-    tx_ops = TransactionOperations(db)
-
-    # create user
-    user = user_ops.create_new_user(
-        UserCreate(
-            username="payer",
-            email="payer@mail.com",
-            password="Password1!",
-            firstname="Pay",
-            lastname="Er",
-        )
-    )
-
-    # create group
-    group = group_ops.create_new_group(
-        GroupCreate(
-            title="TestGroup",
-            password="1234",
-            group_members=[],
-        )
-    )
-
-    tx_data = TransactionCreate(
-        purpose="Dinner",
-        amount=Decimal("100.00"),
-        date=date.today(),
-        payer_id=user.id,
-        group_id=group.id,
-        category=CategoryType.Food,
-        participants=[],
-    )
-
-    tx = tx_ops.create_transaction(tx_data)
-
-    assert tx.id is not None
-    assert tx.amount == Decimal("100.00")
-    assert tx.purpose == "Dinner"
-
-
-def test_create_transaction_invalid_group(db):
-    tx_ops = TransactionOperations(db)
-
-    tx_data = TransactionCreate(
-        purpose="Test",
-        amount=Decimal("10.00"),
-        date=date.today(),
-        payer_id=999,
-        group_id=999,
-        category=CategoryType.Food,
-        participants=[],
-    )
-
-    with pytest.raises(EntityNotFound):
-        tx_ops.create_transaction(tx_data)
-
-
-# ============================================================
-# READ
-# ============================================================
-
-def test_get_all_transactions(db):
-    tx_ops = TransactionOperations(db)
-    result = tx_ops.get_all_transactions()
-    assert isinstance(result, list)
-
-
-# ============================================================
-# UPDATE
-# ============================================================
-
-def test_update_transaction_success(db):
-    user_ops = UserOperations(db)
-    group_ops = GroupOperations(db)
-    tx_ops = TransactionOperations(db)
-
-    user = user_ops.create_new_user(
+def create_user(db):
+    return UserOperations(db).create_new_user(
         UserCreate(
             username="u1",
-            email="u1@mail.com",
+            email="u1@test.com",
             password="Password1!",
-            firstname="A",
-            lastname="B",
+            firstname="U",
+            lastname="One",
         )
     )
 
-    group = group_ops.create_new_group(
+
+def create_group(db, owner_id):
+    return GroupOperations(db).create_new_group(
         GroupCreate(
-            title="G1",
-            password="1234",
-            group_members=[],
+            title="Test Group",
+            owner_id=owner_id,
+            group_members=["u1@test.com"],
         )
     )
 
-    tx = tx_ops.create_transaction(
-        TransactionCreate(
-            purpose="Old",
+
+
+def make_transaction(user_id: int, group_id: int):
+    return TransactionCreate(
+        purpose="Dinner",
+        amount=Decimal("30.00"),
+        date=1_700_000_000,
+        payer_id=user_id,
+        group_id=group_id,
+        category=CategoryType.Food,
+        participants=["u1@test.com"],
+    )
+
+
+# --------------------------------------------------
+# GET ALL
+# --------------------------------------------------
+
+def test_get_all_transactions(db):
+    ops = TransactionOperations(db)
+    transactions = ops.get_all_transactions()
+
+    assert isinstance(transactions, list)
+
+
+# --------------------------------------------------
+# GET BY ID
+# --------------------------------------------------
+
+def test_get_transaction_by_id(db):
+    user = create_user(db)
+    group = create_group(db, user.id)
+
+    ops = TransactionOperations(db)
+    created = ops.create_transaction(make_transaction(user.id, group.id))
+
+    found = ops.get_transaction_by_id(created.id)
+
+    assert found is not None
+    assert found.id == created.id
+
+
+def test_get_transaction_by_id_not_found(db):
+    ops = TransactionOperations(db)
+    assert ops.get_transaction_by_id(99999) is None
+
+
+# --------------------------------------------------
+# CREATE
+# --------------------------------------------------
+
+def test_create_transaction(db):
+    user = create_user(db)
+    group = create_group(db, user.id)
+
+    ops = TransactionOperations(db)
+    transaction = ops.create_transaction(make_transaction(user.id, group.id))
+
+    assert transaction.id is not None
+    assert transaction.amount == Decimal("30.00")
+    assert transaction.user_id == user.id
+
+
+def test_create_transaction_group_not_found(db):
+    user = create_user(db)
+    ops = TransactionOperations(db)
+
+    with pytest.raises(EntityNotFound):
+        ops.create_transaction(make_transaction(user.id, 9999))
+
+
+def test_create_transaction_user_not_found(db):
+    ops = TransactionOperations(db)
+
+    with pytest.raises(EntityNotFound):
+        ops.create_transaction(make_transaction(9999, 1))
+
+
+# --------------------------------------------------
+# UPDATE
+# --------------------------------------------------
+
+def test_update_transaction(db):
+    user = create_user(db)
+    group = create_group(db, user.id)
+
+    ops = TransactionOperations(db)
+    transaction = ops.create_transaction(make_transaction(user.id, group.id))
+
+    updated = ops.update_transaction(
+        transaction.id,
+        TransactionUpdate(
+            purpose="Updated purpose",
             amount=Decimal("50.00"),
-            date=date.today(),
-            payer_id=user.id,
-            group_id=group.id,
-            category=CategoryType.Food,
-            participants=[],
+        ),
+    )
+
+    assert updated.purpose == "Updated purpose"
+    assert updated.amount == Decimal("50.00")
+
+
+def test_update_transaction_not_found(db):
+    ops = TransactionOperations(db)
+
+    with pytest.raises(EntityNotFound):
+        ops.update_transaction(
+            9999,
+            TransactionUpdate(purpose="Fail"),
         )
-    )
-
-    updated = tx_ops.update_transaction(
-        tx.id,
-        TransactionUpdate(purpose="New")
-    )
-
-    assert updated.purpose == "New"
 
 
-# ============================================================
+# --------------------------------------------------
 # DELETE
-# ============================================================
+# --------------------------------------------------
 
-def test_delete_transaction_success(db):
-    user_ops = UserOperations(db)
-    group_ops = GroupOperations(db)
-    tx_ops = TransactionOperations(db)
+def test_delete_transaction(db):
+    user = create_user(db)
+    group = create_group(db, user.id)
 
-    user = user_ops.create_new_user(
-        UserCreate(
-            username="u2",
-            email="u2@mail.com",
-            password="Password1!",
-            firstname="A",
-            lastname="B",
-        )
-    )
+    ops = TransactionOperations(db)
+    transaction = ops.create_transaction(make_transaction(user.id, group.id))
 
-    group = group_ops.create_new_group(
+    result = ops.delete_transaction(transaction.id)
+    assert result is None
+
+    with pytest.raises(EntityNotFound):
+        ops.delete_transaction(transaction.id)
+
+
+# --------------------------------------------------
+# ADD TRANSACTION TO GROUP
+# --------------------------------------------------
+
+def test_add_transaction_to_group(db):
+    user = create_user(db)
+    group1 = create_group(db, user.id)
+    group2 = GroupOperations(db).create_new_group(
         GroupCreate(
-            title="G2",
-            password="1234",
-            group_members=[],
+            title="Other Group",
+            owner_id=user.id,
+            group_members=["u1@test.com"],
         )
     )
 
-    tx = tx_ops.create_transaction(
-        TransactionCreate(
-            purpose="DeleteMe",
-            amount=Decimal("20.00"),
-            date=date.today(),
-            payer_id=user.id,
-            group_id=group.id,
-            category=CategoryType.Food,
-            participants=[],
-        )
-    )
+    ops = TransactionOperations(db)
+    transaction = ops.create_transaction(make_transaction(user.id, group1.id))
 
-    tx_ops.delete_transaction(tx.id)
+    success = ops.add_transaction_to_group(transaction.id, group2.id)
 
-    assert tx_ops.get_transaction_by_id(tx.id) is None
+    assert success is True
+    assert transaction.group_id == group2.id
 
 
-# ============================================================
-# SPECIAL: MOVE TRANSACTION
-# ============================================================
+def test_add_transaction_to_group_transaction_not_found(db):
+    ops = TransactionOperations(db)
 
-def test_add_transaction_to_group_success(db):
-    user_ops = UserOperations(db)
-    group_ops = GroupOperations(db)
-    tx_ops = TransactionOperations(db)
-
-    user = user_ops.create_new_user(
-        UserCreate(
-            username="u3",
-            email="u3@mail.com",
-            password="Password1!",
-            firstname="A",
-            lastname="B",
-        )
-    )
-
-    group1 = group_ops.create_new_group(
-        GroupCreate(
-            title="G1",
-            password="1234",
-            group_members=[],
-        )
-    )
-
-    group2 = group_ops.create_new_group(
-        GroupCreate(
-            title="G2",
-            password="1234",
-            group_members=[],
-        )
-    )
-
-    tx = tx_ops.create_transaction(
-        TransactionCreate(
-            purpose="Move",
-            amount=Decimal("30.00"),
-            date=date.today(),
-            payer_id=user.id,
-            group_id=group1.id,
-            category=CategoryType.Food,
-            participants=[],
-        )
-    )
-
-    result = tx_ops.add_transaction_to_group(tx.id, group2.id)
-
-    assert result is True
+    success = ops.add_transaction_to_group(9999, 1)
+    assert success is False

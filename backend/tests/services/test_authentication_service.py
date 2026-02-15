@@ -22,9 +22,11 @@ def test_authenticate_user_success(mocker):
     fake_user.id = 1
     fake_user.password = "hashed_pw"
 
-    mock_user_ops.get_user_by_email.return_value = fake_user
+    # 👇 DAS war der fehlende Teil
+    fake_user.role = MagicMock()
+    fake_user.role.name = "user"
 
-    service = AuthenticationService(db, users=mock_user_ops)
+    mock_user_ops.get_user_by_email.return_value = fake_user
 
     # Mock bcrypt
     mocker.patch(
@@ -38,7 +40,6 @@ def test_authenticate_user_success(mocker):
         return_value="fake-jwt-token"
     )
 
-    # Mock config expiry
     fake_cfg = MagicMock()
     fake_cfg.JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 15
 
@@ -54,6 +55,7 @@ def test_authenticate_user_success(mocker):
 
     assert result.access_token == "fake-jwt-token"
     assert result.token_type == "bearer"
+
 
 
 # USER NOT FOUND

@@ -5,6 +5,8 @@ from logging import Logger
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from datetime import datetime
+
 
 from app.db.schemas.transactions import Transaction
 from app.db.schemas.groups import Group
@@ -45,10 +47,6 @@ class TransactionOperations:
     # ========================================================================
     # CREATE Operations
     # ========================================================================
-    # ========================================================================
-    # CREATE Operations
-    # ========================================================================
-
     def create_transaction(self, transaction_data: TransactionCreate) -> Transaction:
         """
         Create transaction with validation of all foreign keys (group, user, category).
@@ -83,7 +81,7 @@ class TransactionOperations:
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
                 amount=transaction_data.amount,
-                date=transaction_data.date,
+                date=datetime.fromtimestamp(transaction_data.date),
                 user_id=transaction_data.payer_id,  # payer_id is stored as user_id
                 category_id=category.id,
                 group_id=group.id,

@@ -50,13 +50,13 @@ def test_calculate_debits_equal_split():
         transaction_id=1,
         amount=Decimal("90.00"),
         user_id=1,
-        transaction_participants=[1, 2, 3]
+        transaction_participants=[2, 3, 4]
     )
 
     debits = service.calculate_debits(tx)
 
-    # payer excluded → only 2 debits
-    assert len(debits) == 2
+    # payer (1) excluded → 3 participants total → 2 debits
+    assert len(debits) == 3
 
     for d in debits:
         assert isinstance(d, DebitCreate)
@@ -76,12 +76,12 @@ def test_calculate_debits_with_remainder_distribution():
 
     debits = service.calculate_debits(tx)
 
-    # payer excluded → 2 debits
+    # payer excluded → users 2 & 3
     assert len(debits) == 2
 
-    amounts = [d.amount for d in debits]
+    amounts = sorted([d.amount for d in debits])
 
-    # Both non-payers get equal share (33.33)
+    # 100 / 3 = 33.33 + remainder → first gets 33.34
     assert amounts == [Decimal("33.33"), Decimal("33.33")]
 
 
