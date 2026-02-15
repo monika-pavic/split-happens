@@ -1,8 +1,9 @@
 import flet as ft
 from datetime import datetime
 
-
 from controller.transaction_service import get_group_transactions
+from controller.user_service import get_current_user
+from controller.settlement_service import get_my_group_balance
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -15,11 +16,33 @@ DEFAULT_ICON = ft.Icons.MORE_HORIZ
 
 def GroupExpenseView(page: ft.Page):
 
+    user = get_current_user(page)
+    if not user:
+        page.go("/login")
+        return ft.View(route="/groupExpense", controls=[])
+
     group_id = int(page.session.get("group_id") or 1)
     group_name = page.session.get("groupname") or f"Group {group_id}"
 
-    # (Balance kommt später über neuen Endpoint – bis dahin hardcoded)
-    total_balance = 40.00
+    # ---------------- BALANCE VOM BACKEND ----------------
+    balance = get_my_group_balance(page, group_id)
+
+    if balance:
+        total_balance = float(balance.amount or 0)
+    else:
+        total_balance = 0.0
+
+    # Farbe je nach Balance
+    if total_balance > 0:
+        balance_color = "green"
+    elif total_balance < 0:
+        balance_color = "red"
+    else:
+        balance_color = DARK
+
+
+    # If balance is zero, we consider the group "settled"
+    is_settled = abs(total_balance) < 0.005
 
     def euro(x: float) -> str:
         return f"{x:,.2f}€".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -46,7 +69,14 @@ def GroupExpenseView(page: ft.Page):
             spacing=6,
             controls=[
                 ft.Text("Balance", size=14, color="#6F7C7C"),
-                ft.Text(euro(total_balance), size=34, weight=ft.FontWeight.W_800, color=DARK),
+                ft.Text(euro(total_balance), size=34, weight=ft.FontWeight.W_800, color=balance_color),
+                ft.Container(height=4),
+                ft.Text(
+                    "Settled" if is_settled else "",
+                    size=12,
+                    color="#2E7D32",
+                    weight=ft.FontWeight.W_600,
+                ),
             ],
         ),
         shadow=ft.BoxShadow(
@@ -92,14 +122,14 @@ def GroupExpenseView(page: ft.Page):
         ),
     )
 
-    # ---------- API LIST (design bleibt) ----------
+    # ---------- TRANSACTION LIST ----------
     info_text = ft.Text("", size=12, color="red")
 
     def _safe_username(tx) -> str:
-        user = getattr(tx, "user", None)
-        if not user:
+        u = getattr(tx, "user", None)
+        if not u:
             return "Unknown"
-        return getattr(user, "username", None) or getattr(user, "email", None) or "Unknown"
+        return getattr(u, "username", None) or getattr(u, "email", None) or "Unknown"
 
     def _safe_date_str(tx) -> str:
         d = getattr(tx, "date", None)
@@ -112,12 +142,43 @@ def GroupExpenseView(page: ft.Page):
         except Exception:
             return str(d)
 
-    def expense_card(item: dict):
+    def settled_badge() -> ft.Control:
+        return ft.Container(
+            padding=ft.padding.symmetric(horizontal=10, vertical=4),
+            border_radius=999,
+            bgcolor="#E8F5E9",
+            border=ft.border.all(1, "#C8E6C9"),
+            content=ft.Text(
+                "SETTLED",
+                size=10,
+                color="#2E7D32",
+                weight=ft.FontWeight.W_700,
+            ),
+        )
+
+    def expense_card(item: dict, show_settled: bool):
+        # if settled, slightly grey out
+        title_color = "#6F7C7C" if show_settled else "#4E4E4E"
+        amount_color = "#6F7C7C" if show_settled else "#000000"
+
+        right_controls = [
+            ft.Text(item["date"], size=11, color="#9AA6A6"),
+        ]
+
+        if show_settled:
+            right_controls.append(settled_badge())
+
+        right_controls.extend([
+            ft.Text("Total Expense", size=12, color="#6F7C7C"),
+            ft.Text(euro(item["amount"]), size=26, weight=ft.FontWeight.W_700, color=amount_color),
+        ])
+
         return ft.Container(
             bgcolor=CARD_BG,
             border_radius=16,
             padding=ft.padding.symmetric(horizontal=18, vertical=14),
             border=ft.border.all(1, BG),
+            opacity=0.75 if show_settled else 1.0,
             content=ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
@@ -135,7 +196,7 @@ def GroupExpenseView(page: ft.Page):
                             ft.Column(
                                 spacing=4,
                                 controls=[
-                                    ft.Text(item["title"], size=16, weight=ft.FontWeight.W_700, color="#4E4E4E"),
+                                    ft.Text(item["title"], size=16, weight=ft.FontWeight.W_700, color=title_color),
                                     ft.Text(f"Added by {item['added_by']}", size=12, color=MUTED),
                                 ],
                             ),
@@ -144,11 +205,7 @@ def GroupExpenseView(page: ft.Page):
                     ft.Column(
                         horizontal_alignment=ft.CrossAxisAlignment.END,
                         spacing=6,
-                        controls=[
-                            ft.Text(item["date"], size=11, color="#9AA6A6"),
-                            ft.Text("Total Expense", size=12, color="#6F7C7C"),
-                            ft.Text(euro(item["amount"]), size=26, weight=ft.FontWeight.W_700),
-                        ],
+                        controls=right_controls,
                     ),
                 ],
             ),
@@ -165,7 +222,6 @@ def GroupExpenseView(page: ft.Page):
         try:
             txs = get_group_transactions(page, group_id)
 
-            # sort newest first
             try:
                 txs.sort(key=lambda x: x.date, reverse=True)
             except Exception:
@@ -174,7 +230,6 @@ def GroupExpenseView(page: ft.Page):
             expenses_list.controls.clear()
 
             if not txs:
-                # kein error, einfach leer-text
                 expenses_list.controls.append(
                     ft.Container(
                         padding=ft.padding.only(top=14),
@@ -182,6 +237,8 @@ def GroupExpenseView(page: ft.Page):
                     )
                 )
             else:
+                # split into two sections if settled:
+                # newest first stays same, but we label cards
                 for tx in txs:
                     item = {
                         "icon": DEFAULT_ICON,
@@ -190,7 +247,7 @@ def GroupExpenseView(page: ft.Page):
                         "date": _safe_date_str(tx),
                         "amount": float(getattr(tx, "amount", 0) or 0),
                     }
-                    expenses_list.controls.append(expense_card(item))
+                    expenses_list.controls.append(expense_card(item, show_settled=is_settled))
 
             info_text.value = ""
             page.update()
@@ -199,7 +256,6 @@ def GroupExpenseView(page: ft.Page):
             info_text.value = f"Failed to load expenses: {e}"
             page.update()
 
-    # lädt jedes mal beim öffnen frisch
     load_transactions()
 
     settle_button = ft.Container(

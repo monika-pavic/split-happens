@@ -4,6 +4,11 @@ DARK = "#004647"
 SEA = "#3BBDB3"
 BG = "#EAFFFD"
 
+# ------------------
+# This view ist not connected and therefore unreachable
+# Displaying Individual Expenses = OPTIONAL FEATURE!
+# ------------------
+
 def Home2View(page: ft.Page):
 
     def go_profile(e):

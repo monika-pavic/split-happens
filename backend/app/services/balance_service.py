@@ -227,18 +227,26 @@ class BalanceService:
         """
         try:
             # Calculate debits
+            # Calculate debits
             debits = self.calculate_debits(tx_calculation)
 
             if debits:
-                # Persist debits
                 self.debit_ops.create_debits(debits)
 
-            # Update balances
-            # Payer gets credited (negative balance = they paid)
+            # --- FIXED PAYER CREDIT LOGIC ---
+            participants = list(tx_calculation.transaction_participants or [])
+            if participants:
+                share = Decimal(str(tx_calculation.amount)) / Decimal(len(participants))
+                share = share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            else:
+                share = Decimal("0.00")
+
+            payer_credit = Decimal(str(tx_calculation.amount)) - share
+
             self.subtract_from_balance(
                 group_id=group_id,
                 user_id=tx_calculation.user_id,
-                amount=Decimal(str(tx_calculation.amount)),
+                amount=payer_credit,
             )
 
             # Each participant/debtor gets charged
@@ -248,6 +256,7 @@ class BalanceService:
                     user_id=debit.user_id,
                     amount=debit.amount,
                 )
+
 
             # Persist balance changes
             try:

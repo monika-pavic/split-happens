@@ -1,7 +1,10 @@
 import httpx
 import flet as ft
+from pydantic import TypeAdapter
 from typing import Optional, Any
 from core.settings import get_config
+from models.balance_model import BalanceResponse
+
 
 cfg = get_config()
 API_BASE_URL = cfg.BACKEND_URL + cfg.API_VERSION_PATH
@@ -65,3 +68,25 @@ def delete_settlement(page: ft.Page, settlement_id: int) -> bool:
     except Exception as e:
         print("Settlement DELETE error:", e)
         return False
+
+#BRAUCHE BALANCE MODEL!! NICHT SETTLEMENT
+def get_my_group_balance(page: ft.Page, group_id: int) -> BalanceResponse:
+    url = f"{API_BASE_URL}/settlements/groups/{group_id}/my_balance"
+    
+    try:
+        response = httpx.get(
+            url,
+            headers=_auth_headers(page),
+            timeout=20,
+        )
+        response.raise_for_status()
+
+        balance = BalanceResponse.model_validate(response.json())
+
+
+        return balance
+    
+    except Exception as e:
+        print("Error fetching balance:", e)
+
+    return None

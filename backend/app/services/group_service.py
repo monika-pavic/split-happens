@@ -388,7 +388,7 @@ class GroupService:
             self.groups.remove_group_admins(group_id, admin_user_ids)
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group admins") from e
-        
+
     def validate_user_is_group_member(self, group_id: int, user_id: int) -> None:
         """Public method to validate if a user is a member of a group; raises ForbiddenOperationException if not."""
         self._assert_user_is_group_member(group_id, user_id)

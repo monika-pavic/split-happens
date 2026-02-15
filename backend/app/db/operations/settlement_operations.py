@@ -24,16 +24,16 @@ class SettlementOperations:
     # ========================================================================
 
     def get_settlement_by_id(self, settlement_id: int) -> Settlement:
-        """Get a settlement by ID."""
         try:
             settlement = self.db.execute(
                 select(Settlement).where(Settlement.id == settlement_id)
             ).scalar_one_or_none()
 
             if not settlement:
-                raise EntityNotFound(f"Settlement {settlement_id} not found")
+                raise EntityNotFound("Settlement", {"id": settlement_id})
 
             return settlement
+
         except EntityNotFound:
             raise
         except Exception as e:
@@ -41,13 +41,14 @@ class SettlementOperations:
             raise DatabaseOperationException("Failed to get settlement") from e
 
     def get_settlements_for_group(self, group_id: int) -> list[Settlement]:
-        """Get all settlements for a group."""
         try:
             settlements = self.db.execute(
-                select(Settlement).where(Settlement.group_id == group_id)
+                select(Settlement)
+                .where(Settlement.group_id == group_id)
             ).scalars().all()
 
             return list(settlements)
+
         except Exception as e:
             self.logger.exception("Failed to get settlements for group")
             raise DatabaseOperationException(
@@ -55,15 +56,18 @@ class SettlementOperations:
             ) from e
 
     def get_pending_settlements(self, group_id: int) -> list[Settlement]:
-        """Get all unpaid settlements for a group."""
+        """
+        Correct boolean filtering for unpaid settlements.
+        """
         try:
             settlements = self.db.execute(
                 select(Settlement)
                 .where(Settlement.group_id == group_id)
-                .where(not Settlement.is_paid)
+                .where(Settlement.is_paid.is_(False))
             ).scalars().all()
 
             return list(settlements)
+
         except Exception as e:
             self.logger.exception("Failed to get pending settlements")
             raise DatabaseOperationException(
@@ -71,17 +75,34 @@ class SettlementOperations:
             ) from e
 
     # ========================================================================
+    # DELETE Operations
+    # ========================================================================
+
+    def delete_pending_settlements(self, group_id: int) -> None:
+        """
+        Delete all unpaid settlements for a group.
+        """
+        try:
+            self.db.query(Settlement)\
+                .filter(Settlement.group_id == group_id)\
+                .filter(Settlement.is_paid.is_(False))\
+                .delete(synchronize_session=False)
+
+            self.db.flush()
+
+            self.logger.info(f"Deleted pending settlements for group {group_id}")
+
+        except Exception as e:
+            self.logger.exception("Failed to delete pending settlements")
+            raise DatabaseOperationException(
+                "Failed to delete pending settlements"
+            ) from e
+
+    # ========================================================================
     # CREATE Operations
     # ========================================================================
 
     def create_settlement(self, settlement_data: SettlementCreate) -> Settlement:
-        """
-        Create a single settlement.
-
-        NOTE: Uses flush(), not commit(). Settlement creation is typically called from
-        settlement_routes.py which handles commit after all settlements are created.
-        This allows atomicity: all settlements created together or none at all.
-        """
         try:
             settlement = Settlement(
                 group_id=settlement_data.group_id,
@@ -91,22 +112,20 @@ class SettlementOperations:
                 is_paid=False,
             )
             self.db.add(settlement)
-            self.db.flush()  # Persist to DB but don't commit; caller handles commit
+            self.db.flush()
+
             self.logger.info(f"Created settlement {settlement.id}")
             return settlement
+
         except Exception as e:
             self.logger.exception("Failed to create settlement")
             raise DatabaseOperationException("Failed to create settlement") from e
 
     def create_settlements(
-        self, settlements_data: list[SettlementCreate]
+        self,
+        settlements_data: list[SettlementCreate],
     ) -> list[Settlement]:
-        """
-        Create multiple settlements (bulk operation).
 
-        NOTE: Uses flush(), not commit(). Caller is responsible for commit/rollback.
-        This enables batch atomicity: all settlements created in one transaction or none.
-        """
         if not settlements_data:
             return []
 
@@ -121,10 +140,13 @@ class SettlementOperations:
                 )
                 for s in settlements_data
             ]
+
             self.db.add_all(settlements)
-            self.db.flush()  # Queue to DB but don't commit; caller handles commit
+            self.db.flush()
+
             self.logger.info(f"Created {len(settlements)} settlements")
             return settlements
+
         except Exception as e:
             self.logger.exception("Failed to create settlements")
             raise DatabaseOperationException("Failed to create settlements") from e
@@ -134,14 +156,17 @@ class SettlementOperations:
     # ========================================================================
 
     def mark_settlement_paid(self, settlement_id: int) -> Settlement:
-        """Mark a settlement as paid."""
         try:
             settlement = self.get_settlement_by_id(settlement_id)
+
             settlement.is_paid = True
             settlement.date_paid = datetime.utcnow()
+
             self.db.flush()
+
             self.logger.info(f"Marked settlement {settlement_id} as paid")
             return settlement
+
         except Exception as e:
             self.logger.exception("Failed to mark settlement as paid")
             raise DatabaseOperationException(

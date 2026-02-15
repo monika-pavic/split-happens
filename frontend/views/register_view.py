@@ -1,6 +1,9 @@
 import flet as ft
 from ui_components.logo import ShowLogo
 
+from controller.authentification_service import register_user, login
+from models.user_model import UserCreate
+
 BG = "#E7FFFD"
 DARK = "#004647"
 TEXTFIELD = "#ECECEC"
@@ -9,14 +12,19 @@ SEA = "#3BBDB3"
 
 def RegisterView(page: ft.Page):
 
-   
+    def snack(msg: str):
+        page.snack_bar = ft.SnackBar(ft.Text(msg))
+        page.snack_bar.open = True
+        page.update()
+
     def go_login(e):
         page.go("/login")
 
-    def go_home(e):
+    def go_home(e=None):
         page.go("/home")
 
-   
+    
+
     header = ft.Container(
         width=float("inf"),
         height=240,
@@ -73,6 +81,9 @@ def RegisterView(page: ft.Page):
             ],
         ),
     )
+
+    
+
     name_tf = ft.TextField(
         bgcolor=TEXTFIELD,
         border=ft.InputBorder.NONE,
@@ -124,6 +135,54 @@ def RegisterView(page: ft.Page):
         ),
     )
 
+   
+
+    def on_done(e):
+        print("[UI] Done clicked")
+
+        # einfache Validierung
+        if not firstname_tf.value or not name_tf.value:
+            snack("Please enter name and firstname.")
+            return
+
+        if not username_tf.value:
+            snack("Please enter username.")
+            return
+
+        if not email_tf.value or "@" not in email_tf.value:
+            snack("Please enter a valid email.")
+            return
+
+        if not password_tf.value:
+            snack("Please enter password.")
+            return
+
+        plain_password = password_tf.value
+
+        user = UserCreate(
+            username=username_tf.value.strip(),
+            email=email_tf.value.strip(),
+            password=plain_password,  # für Pydantic-Validation im Frontend
+            firstname=firstname_tf.value.strip(),
+            lastname=name_tf.value.strip(),
+        )
+
+        try:
+            created = register_user(page, user, plain_password)
+            snack(f"Account created: {created.email}")
+
+            # Optional Auto-Login
+            try:
+                login(page, user.email, plain_password)
+                go_home()
+            except Exception:
+                page.go("/login")
+
+        except Exception as ex:
+            snack(str(ex))
+
+   
+
     box = ft.Container(
         width=340,
         bgcolor="white",
@@ -164,7 +223,7 @@ def RegisterView(page: ft.Page):
             border_radius=6,
             content=ft.TextButton(
                 "Done",
-                on_click=go_home,
+                on_click=on_done,
                 style=ft.ButtonStyle(
                     color={"": "white"},
                     text_style=ft.TextStyle(
@@ -183,7 +242,6 @@ def RegisterView(page: ft.Page):
             expand=True,
             controls=[
                 header,
-
                 ft.Container(
                     margin=ft.margin.only(top=140),
                     content=ft.Row(
@@ -191,7 +249,6 @@ def RegisterView(page: ft.Page):
                         controls=[box],
                     ),
                 ),
-
                 done_button_bar,
             ],
         ),
