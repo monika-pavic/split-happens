@@ -56,7 +56,7 @@ wheels = [
 [[package]]
 name = "backend"
 version = "0.1.0"
-source = { virtual = "backend" }
+source = { editable = "backend" }
 dependencies = [
     { name = "bcrypt" },
     { name = "fastapi", extra = ["standard"] },
@@ -509,9 +509,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "flet", extras = ["all"], specifier = ">=0.28.3" },
+    { name = "flet", extras = ["all"], specifier = "==0.28.3" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "pydantic", specifier = ">=2.12.3" },
+    { name = "pydantic", specifier = "==2.12.3" },
 ]
 
 [[package]]
@@ -1047,6 +1047,13 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+build-flet = [
+    { name = "flet" },
+    { name = "flet-cli" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "pydantic-core" },
+]
 dev = [
     { name = "eralchemy", extra = ["graphviz"] },
     { name = "ruff" },
@@ -1059,6 +1066,13 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+build-flet = [
+    { name = "flet", specifier = "==0.28.3" },
+    { name = "flet-cli", specifier = "==0.28.3" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "pydantic", specifier = "==2.12.3" },
+    { name = "pydantic-core", specifier = "==2.41.4" },
+]
 dev = [
     { name = "eralchemy", extras = ["graphviz"], specifier = ">=1.6.0" },
     { name = "ruff", specifier = ">=0.14.2" },
