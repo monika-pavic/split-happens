@@ -73,13 +73,13 @@ class AuthenticationService:
 
         access_token = create_access_token(
             subject=str(user.id),
-            role = UserRole(user.role.name) if user.role else UserRole.USER,
+            role = UserRole(user.role.name) if user.role else UserRole.User,
             email=user.email,
         )
 
         refresh_token = create_refresh_token(
             subject=str(user.id),
-            role = UserRole(user.role.name) if user.role else UserRole.USER,
+            role = UserRole(user.role.name) if user.role else UserRole.User,
             email=user.email,
         )
 

@@ -27,11 +27,11 @@ build-backend:
     - uv build backend  
 
 
-# test:
-#   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
-#   script:
-#     - uv sync --all-packages --no-dev --no-cache
-#     - uv run pytest backend/tests
+test:
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
+  script:
+    - uv sync --all-packages --no-dev --no-cache
+    - uv run pytest backend/tests
 
 
 release-frontend-tagged:

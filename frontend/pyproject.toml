@@ -9,7 +9,3 @@ dependencies = [
     "httpx>=0.28.1",
     "pydantic==2.12.3",
 ]
-
-[build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"

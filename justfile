@@ -21,6 +21,9 @@ test: venv
 sync:
   uv sync --all-packages
 
+docs: venv
+  uv run pdoc -d markdown backend/app
+
 # Setup the environment
 install:
   uv python install {{python-version}}

@@ -76,5 +76,15 @@ just install
 
 To run the app run:
 ```sh
-just run backend
+just serve
+```
+
+To run the frontend:
+```sh
+just flet
+```
+
+To get the api documentation:
+```sh
+just docs
 ```
