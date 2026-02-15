@@ -1,6 +1,9 @@
 import flet as ft
 
-from controller.settlement_service import get_pending_settlements
+from controller.settlement_service import (
+    get_pending_settlements,
+    calculate_settlements,
+)
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -25,12 +28,31 @@ def SettleUpWho(page: ft.Page):
             page.go("/settleUp1")
         return _handler
 
-    # width helper
+    # ----------------------------
+    # WIDTH HELPER
+    # ----------------------------
     content_width = 520
     if page.width:
         content_width = min(page.width - 40, 520)
         content_width = max(280, content_width)
 
+    # ----------------------------
+    # LOAD DATA
+    # ----------------------------
+    group_id = page.session.get("group_id")
+
+    settlements = []
+
+    if group_id:
+        # 🔥 WICHTIG: zuerst settlements neu berechnen
+        calculate_settlements(page, group_id)
+
+        # danach pending settlements holen
+        settlements = get_pending_settlements(page, group_id) or []
+
+    # ----------------------------
+    # CARD BUILDER
+    # ----------------------------
     def person_card(
         initial: str,
         initial_color: str,
@@ -87,19 +109,16 @@ def SettleUpWho(page: ft.Page):
             ),
         )
 
-    group_id = page.session.get("active_group_id")
-    settlements = get_pending_settlements(page, group_id) if group_id else None
-    if settlements is None:
-        settlements = []
-
-    # build cards
+    # ----------------------------
+    # BUILD CARDS
+    # ----------------------------
     cards: list[ft.Control] = []
+
     for s in settlements:
         receiver = s.get("receiver") or {}
         payer = s.get("payer") or {}
 
-        # UI decision: show receiver as the person you owe (common)
-        partner_name = receiver.get("name") or f"User {s.get('receiver_id')}"
+        partner_name = receiver.get("username") or receiver.get("email") or "User"
         partner_email = receiver.get("email") or ""
         amount_val = float(s.get("amount", 0) or 0)
 
@@ -128,7 +147,7 @@ def SettleUpWho(page: ft.Page):
                 padding=ft.padding.all(18),
                 border=ft.border.all(1, "#DCEDEC"),
                 content=ft.Text(
-                    "No pending settlements ",
+                    "No pending settlements",
                     size=14,
                     color="#5B5B5B",
                     weight=ft.FontWeight.W_500,
@@ -136,6 +155,9 @@ def SettleUpWho(page: ft.Page):
             )
         ]
 
+    # ----------------------------
+    # VIEW
+    # ----------------------------
     return ft.View(
         route="/settleUpSelect",
         bgcolor=BG,
