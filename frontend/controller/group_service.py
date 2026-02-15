@@ -1,4 +1,4 @@
-from models.group_model import GroupCreate, GroupResponse, MyGroupResponse
+from models.group_model import GroupCreate, GroupResponse, MyGroupResponse, GroupMember
 import httpx
 from pydantic import TypeAdapter
 import flet as ft
@@ -59,3 +59,29 @@ def get_my_groups(page: ft.Page) -> list[MyGroupResponse] | None:
         print(e)
 
     return None
+
+
+def get_group_members(page: ft.Page, group_id: int) -> list[GroupMember]:
+    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/groups/{group_id}/members"
+
+    try:
+        response = httpx.get(
+            url,
+            headers=_auth_headers(page),
+            timeout=20,
+        )
+
+        member_list_adapter = TypeAdapter(list[GroupMember])
+        members = member_list_adapter.validate_python(response.json())
+
+        return members
+
+    except httpx.HTTPStatusError as e:
+        print("Backend returned error:", e.response.text)
+    except Exception as e:
+        print(e)
+
+    return None
+
+
+
