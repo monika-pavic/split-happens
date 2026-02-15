@@ -27,12 +27,7 @@ def create_new_transaction(page: ft.Page,
                            participants: list[str]
                            )-> TransactionResponse | None:
 
-
-    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/"
-
-    # BACKEND_URL="http://localhost:8000"
-    # API_VERSION_PATH="/api/v1"
-
+    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/create"
 
     new_transaction = TransactionCreate(
         date=date,
@@ -44,45 +39,29 @@ def create_new_transaction(page: ft.Page,
         participants=participants,
     )
 
-    print("Ouh yeah")
-
-    # headers = {
-    #     "Authorization": f"Bearer {page.session.get('auth_token')}"
-    # }
-
     response = httpx.post(
-            url,
-            headers=_auth_headers(page),
-            json=new_transaction.model_dump(mode='json'))
-    print(response)
-    response.raise_for_status()
-    print(response.json())
+        url,
+        headers=_auth_headers(page),
+        json=new_transaction.model_dump(mode="json"),
+    )
+
+    if response.status_code >= 400:
+        raise RuntimeError(response.text)
 
     adapter = TypeAdapter(TransactionResponse)
-    transaction = adapter.validate_python(response.json())
-    print(transaction)
-
-    return transaction
+    return adapter.validate_python(response.json())
 
 
 
 def get_group_transactions(page: ft.Page, group_id: int) -> list[TransactionResponse]:
-    """
-    Minimal service for GroupExpenseView:
-    - calls GET /transactions/
-    - returns only transactions of given group_id
-    - backend may return 404 when empty -> []
-    """
-    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/"
+    url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/group/{group_id}"
 
     r = httpx.get(
         url,
         headers=_auth_headers(page),
         timeout=20,
-        follow_redirects=True,
     )
 
-    # Backend gibt 404 wenn leer -> als [] behandeln
     if r.status_code == 404:
         return []
 
@@ -94,7 +73,5 @@ def get_group_transactions(page: ft.Page, group_id: int) -> list[TransactionResp
         raise RuntimeError(f"{r.status_code} backend error: {detail}")
 
     adapter = TypeAdapter(list[TransactionResponse])
-    txs = adapter.validate_python(r.json())
+    return adapter.validate_python(r.json())
 
-    gid = int(group_id)
-    return [t for t in txs if getattr(getattr(t, "group", None), "id", None) == gid]

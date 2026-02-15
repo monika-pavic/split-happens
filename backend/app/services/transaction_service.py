@@ -76,6 +76,29 @@ class TransactionService:
         if not transaction:
             raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
         return TransactionResponse.model_validate(transaction, from_attributes=True)
+    
+    def get_transactions_for_group(
+        self, group_id: int, caller_id: int
+    ) -> list[TransactionResponse]:
+        """
+        Return all transactions for a group if caller is member.
+        """
+        # Check membership
+        self.group_service.validate_user_is_group_member(group_id, caller_id)
+
+        try:
+            txs = self.transactions.get_transactions_for_group(group_id)
+
+            return [
+                TransactionResponse.model_validate(tx, from_attributes=True)
+                for tx in txs
+            ]
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to get group transactions"
+            ) from e
+
 
     # ========================================================================
     # CREATE Operations

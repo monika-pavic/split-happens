@@ -77,46 +77,35 @@ class GroupOperations:
             ) from e
 
     @staticmethod
-    def get_groups_for_user_with_member_count(db: Session, user_id: int):
-        try:
-            return (
-                db.query(
-                    Group.id,
-                    Group.title,
-                    func.count(GroupMembership.user_id).label("member_count"),
-                    func.coalesce(func.sum(Balance.amount), 0).label("user_balance"),
-                )
-                .join(GroupMembership, GroupMembership.group_id == Group.id)
-                .outerjoin(
-                    Balance,
-                    (Balance.group_id == Group.id) & (Balance.user_id == user_id),
-                )
-                .filter(GroupMembership.user_id == user_id)
-                .group_by(Group.id)
-                .all()
+    def get_groups_for_user_with_member_count(db, user_id: int):
+        """
+        Returns groups of a user including:
+        - group id
+        - title
+        - member count
+        - user's balance in the group
+        """
+
+        rows = (
+            db.query(
+                Group.id.label("id"),
+                Group.title.label("title"),
+                func.count(GroupMembership.user_id).label("member_count"),
+                func.coalesce(Balance.amount, 0).label("balance"),
             )
-        except Exception as e:
-            raise DatabaseOperationException(
-                "Failed to retrieve user groups"
-            ) from e
+            .join(GroupMembership, GroupMembership.group_id == Group.id)
+            .outerjoin(
+                Balance,
+                (Balance.group_id == Group.id)
+                & (Balance.user_id == user_id),
+            )
+            .filter(GroupMembership.user_id == user_id)
+            .group_by(Group.id, Group.title, Balance.amount)
+            .all()
+        )
 
-    # ========================================================================
-    # Helper Methods (Membership checks)
-    # ========================================================================
+        return rows
 
-    def is_user_member(self, group_id: int, user_id: int) -> bool:
-        try:
-            result = self.db.execute(
-                select(GroupMembership).where(
-                    (GroupMembership.group_id == group_id)
-                    & (GroupMembership.user_id == user_id)
-                )
-            ).scalar_one_or_none()
-            return result is not None
-        except Exception as e:
-            raise DatabaseOperationException(
-                "Failed to check group membership"
-            ) from e
 
     def is_user_admin(self, group_id: int, user_id: int) -> bool:
         try:
@@ -130,6 +119,18 @@ class GroupOperations:
             return result is not None
         except Exception as e:
             raise DatabaseOperationException("Failed to check group admin status") from e
+
+    def is_user_member(self, group_id: int, user_id: int) -> bool:
+        """
+        Check if a user is a member of a specific group.
+        Returns True if membership exists.
+        """
+        stmt = select(GroupMembership).where(
+            GroupMembership.group_id == group_id,
+            GroupMembership.user_id == user_id,
+        )
+        result = self.db.execute(stmt).scalar_one_or_none()
+        return result is not None
 
     # ========================================================================
     # CREATE Operations

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 from logging import Logger
-from decimal import Decimal
 
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
@@ -112,7 +111,7 @@ class GroupService:
                 id=r.id,
                 title=r.title,
                 member_count=r.member_count,
-                userbalance=float(r.balance) if r.balance is not None else 0.0,
+                userbalance=float(r.balance or 0)
             )
             for r in rows
         ]
@@ -134,18 +133,11 @@ class GroupService:
     def create_new_group(self, group_data: GroupCreate, current_user_id: int) -> GroupResponse:
         """
         Create new group and add creator as admin.
-        
-        Args:
-            group_data: GroupCreate model with title and initial members (emails)
-            current_user_id: User ID of the creator (automatically added as admin)
-            
-        Returns:
-            GroupResponse with created group and members
         """
         try:
             new_group = self.groups.create_new_group(group_data)
 
-            # Resolve provided emails to user IDs (default role: group member)
+            # Resolve provided emails to user IDs
             member_user_ids: list[int] = []
             for email in group_data.group_members:
                 user = self.users.get_user_by_email(str(email))
@@ -154,11 +146,15 @@ class GroupService:
                 if user.id not in member_user_ids:
                     member_user_ids.append(user.id)
 
-            # Add resolved members
+            # === CHANGE: ensure creator is included ===
+            if current_user_id not in member_user_ids:
+                member_user_ids.append(current_user_id)
+
+            # === CHANGE: add all members at once ===
             if member_user_ids:
                 self.groups.add_group_members(new_group.id, member_user_ids)
 
-            # Add creator as admin
+            # === unchanged: set creator as admin ===
             self.groups.upsert_group_member(
                 new_group.id,
                 current_user_id,
@@ -170,7 +166,9 @@ class GroupService:
             return GroupResponse.model_validate(reloaded_group, from_attributes=True)
 
         except PydanticValidationError as e:
-            raise FailedToGetGroupsException("Failed to convert created group to response model") from e
+            raise FailedToGetGroupsException(
+                "Failed to convert created group to response model"
+            ) from e
         except Exception as e:
             raise DatabaseOperationException("Failed to create group") from e
 

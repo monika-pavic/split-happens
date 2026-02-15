@@ -31,7 +31,8 @@ logger = logging.getLogger("api.v1.transactions")
 
 
 @router.get("/", response_model=list[TransactionResponse])
-def get_all_transactions(db: Session = Depends(get_db_session), token_data: TokenData = Depends(validate_access_token_roles(UserRole.Admin))) -> list[TransactionResponse]:
+def get_all_transactions(db: Session = Depends(get_db_session), 
+                         token_data: TokenData = Depends(validate_access_token_roles(UserRole.Admin))) -> list[TransactionResponse]:
     """Admin endpoint to get all transactions in the system"""
     service = TransactionService(db, logger=logger)
     try:
@@ -54,6 +55,25 @@ def get_all_transactions(db: Session = Depends(get_db_session), token_data: Toke
         raise HTTPException(status_code=404, detail="No transactions found")
 
     return transactions
+
+@router.get("/group/{group_id}", response_model=list[TransactionResponse])
+def get_group_transactions(
+    group_id: int,
+    db: Session = Depends(get_db_session),
+    token_data: TokenData = Depends(validate_access_token),
+) -> list[TransactionResponse]:
+    """Get all transactions for a specific group (member-only)."""
+    service = TransactionService(db, logger=logger)
+    caller_id = token_data.user_id
+    try:
+        return service.get_transactions_for_group(group_id, caller_id)
+    except EntityNotFound as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except DatabaseOperationException as e:
+        raise HTTPException(status_code=500, detail="Failed to fetch transactions") from e
+    except Exception as e:
+        logger.exception("Unhandled error fetching group transactions")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
 
 @router.get("/{transaction_id}", response_model=TransactionResponse)
