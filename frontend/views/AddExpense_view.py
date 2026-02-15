@@ -69,7 +69,7 @@ def addExpenseView(page: ft.Page):
     )
 
     # ----------------------------
-    # Date field (read-only)
+    # Date field
     # ----------------------------
     date_field = ft.TextField(
         value=datetime.now().strftime("%d.%m.%Y"),
@@ -86,7 +86,7 @@ def addExpenseView(page: ft.Page):
     # Category dropdown
     # ----------------------------
     initial_icon = (
-        ICON_BY_NAME.get(categories[0].name.value, DEFAULT_ICON) # ICON-Mapping
+        ICON_BY_NAME.get(categories[0].name.value, DEFAULT_ICON)
         if categories
         else DEFAULT_ICON
     )
@@ -160,14 +160,14 @@ def addExpenseView(page: ft.Page):
     # ----------------------------
     def go_home(e):
         page.go("/home")
-    
+
     def go_groupExpense(e):
         page.go("/groupExpense")
 
     # ----------------------------
-    # DONE CLICK HANDLER
+    # DONE CLICK HANDLER (ASYNC)
     # ----------------------------
-    def done_click(e):
+    async def done_click(e):
         try:
             date = datetime.now()
 
@@ -205,7 +205,7 @@ def addExpenseView(page: ft.Page):
             if not participants:
                 raise ValueError("Please add at least one participant.")
 
-            result = create_new_transaction(
+            result = await create_new_transaction(
                 page=page,
                 date=date,
                 purpose=purpose,

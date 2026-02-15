@@ -17,15 +17,16 @@ def _auth_headers(page: ft.Page) -> dict:
     return {"Authorization": f"Bearer {token}"} if token else {}
 
 
-def create_new_transaction(page: ft.Page,
-                           date: datetime,
-                           purpose: str,
-                           amount: Decimal,
-                           category: CategoryType,
-                           payer_id: int,
-                           group_id: int,
-                           participants: list[str]
-                           )-> TransactionResponse | None:
+async def create_new_transaction(
+    page: ft.Page,
+    date: datetime,
+    purpose: str,
+    amount: Decimal,
+    category: CategoryType,
+    payer_id: int,
+    group_id: int,
+    participants: list[str],
+) -> TransactionResponse | None:
 
     url = f"{cfg.BACKEND_URL}{cfg.API_VERSION_PATH}/transactions/create"
 
@@ -39,17 +40,27 @@ def create_new_transaction(page: ft.Page,
         participants=participants,
     )
 
-    response = httpx.post(
-        url,
-        headers=_auth_headers(page),
-        json=new_transaction.model_dump(mode="json"),
-    )
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.post(
+                url,
+                headers=_auth_headers(page),
+                json=new_transaction.model_dump(mode="json"),
+            )
 
-    if response.status_code >= 400:
-        raise RuntimeError(response.text)
+        if response.status_code >= 400:
+            raise RuntimeError(response.text)
 
-    adapter = TypeAdapter(TransactionResponse)
-    return adapter.validate_python(response.json())
+        adapter = TypeAdapter(TransactionResponse)
+        return adapter.validate_python(response.json())
+
+    except httpx.HTTPStatusError as e:
+        print("Backend returned error:", e.response.text)
+    except Exception as e:
+        print("Creating transaction failed:", e)
+
+    return None
+
 
 
 
