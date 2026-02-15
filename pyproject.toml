@@ -16,5 +16,6 @@ members = [
 [dependency-groups]
 dev = [
     "eralchemy[graphviz]>=1.6.0",
+    "pytest>=9.0.2",
     "ruff>=0.14.2",
 ]

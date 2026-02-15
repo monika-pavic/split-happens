@@ -392,3 +392,7 @@ class GroupService:
     def validate_user_is_group_member(self, group_id: int, user_id: int) -> None:
         """Public method to validate if a user is a member of a group; raises ForbiddenOperationException if not."""
         self._assert_user_is_group_member(group_id, user_id)
+
+    def verify_user_in_group(self, group_id: int, user_id: int) -> None:
+        """Public method to verify if a user is a member of a group; raises ForbiddenOperationException if not."""
+        self._assert_user_is_group_member(group_id, user_id)
