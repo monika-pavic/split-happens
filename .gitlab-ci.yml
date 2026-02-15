@@ -28,7 +28,7 @@ build-backend:
     - uv sync --packages backend --no-dev --no-cache
     - uv build --package backend  
 
-  build-frontend:
+build-frontend:
   # Use local dockerfile 
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
