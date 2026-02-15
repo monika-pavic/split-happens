@@ -25,7 +25,7 @@ build-backend:
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
     # your `uv` commands
-    - uv sync --packages backend --no-dev --no-cache
+    - uv sync --package backend --no-dev --no-cache
     - uv build --package backend  
 
   build-frontend:
@@ -33,7 +33,7 @@ build-backend:
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
     # your `uv` commands
-    - uv sync --packages frontend --no-dev --no-cache
+    - uv sync --package frontend --no-dev --no-cache
     - uv flet build web frontend/app/main.py
 
 test:
