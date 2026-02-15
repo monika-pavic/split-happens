@@ -26,7 +26,7 @@ build-backend:
   script:
     # your `uv` commands
     - uv sync --package backend --no-dev --no-cache
-    - uv build --package backend  
+    - uv build backend  
 
 build-frontend:
   # Use local dockerfile 
@@ -34,7 +34,7 @@ build-frontend:
   script:
     # your `uv` commands
     - uv sync --package frontend --no-dev --no-cache
-    - uv flet build web frontend/app/main.py
+    - uv build --package frontend
 
 test:
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
@@ -80,8 +80,6 @@ release-frontend-latest:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - buildah build -t $IMAGE_NAME -f frontend/Dockerfile .
     - buildah push $IMAGE_NAME
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
 
 release-tagged:
   stage: release
@@ -110,5 +108,3 @@ release-latest:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - buildah build -t $IMAGE_NAME -f backend/Dockerfile .
     - buildah push $IMAGE_NAME
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
