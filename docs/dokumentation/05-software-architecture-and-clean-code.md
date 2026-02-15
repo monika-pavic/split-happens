@@ -24,6 +24,7 @@ The system uses a **layered architecture**.
    - SQLite database
    - SQLAlchemy ORM models
 
+![Layer Diagram](../SchichtenModell.png)
 ---
 
 ## Main Architectural Decisions
