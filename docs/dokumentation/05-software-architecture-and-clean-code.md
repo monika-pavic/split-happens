@@ -25,6 +25,7 @@ The system uses a **layered architecture**.
    - SQLAlchemy ORM models
 
 ![Layer Diagram](../SchichtenModell.png)
+![ER Diagram](../er_diagram.pdf)
 ---
 
 ## Main Architectural Decisions
