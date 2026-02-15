@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from logging import Logger
+from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from services.group_service import GroupService
@@ -44,7 +45,7 @@ class SettlementService:
         return [SettlementResponse.model_validate(s, from_attributes=True) for s in settlements]
 
     # ========================================================================
-    # CREATE Service
+    # CALCULATE & CREATE
     # ========================================================================
 
     def calculate_and_persist_settlements(
@@ -95,18 +96,50 @@ class SettlementService:
             raise DatabaseOperationException("Failed to create settlements") from e
 
     # ========================================================================
-    # UPDATE Service
+    # UPDATE
     # ========================================================================
 
     def mark_settlement_paid(self, settlement_id: int, caller_id: int) -> SettlementResponse:
-        settlement = self.settlement_ops.get_settlement_by_id(settlement_id)
+        """
+        Mark settlement paid AND apply the payment to balances so group balances update.
+        """
+        try:
+            settlement = self.settlement_ops.get_settlement_by_id(settlement_id)
 
-        if not settlement:
-            raise EntityNotFound("Settlement", {"id": settlement_id})
+            if not settlement:
+                raise EntityNotFound("Settlement", {"id": settlement_id})
 
-        self.group_service.validate_user_is_group_member(settlement.group_id, caller_id)
+            # Security: caller must be member of the group
+            self.group_service.validate_user_is_group_member(settlement.group_id, caller_id)
 
-        updated = self.settlement_ops.mark_settlement_paid(settlement_id)
-        self.db.commit()
+            # --- APPLY BALANCE CHANGES ---
+            # debtor (payer_id) pays -> debtor moves toward 0  => +amount
+            # creditor (receiver_id) receives -> creditor moves toward 0 => -amount
+            balance_service = BalanceService(self.db)
+            amount: Decimal = Decimal(str(settlement.amount))
 
-        return SettlementResponse.model_validate(updated, from_attributes=True)
+            balance_service.add_to_balance(
+                group_id=settlement.group_id,
+                user_id=settlement.payer_id,
+                amount=amount,
+            )
+
+            balance_service.subtract_from_balance(
+                group_id=settlement.group_id,
+                user_id=settlement.receiver_id,
+                amount=amount,
+            )
+
+            # Mark settlement paid
+            updated = self.settlement_ops.mark_settlement_paid(settlement_id)
+
+            self.db.commit()
+
+            return SettlementResponse.model_validate(updated, from_attributes=True)
+
+        except EntityNotFound:
+            raise
+        except Exception as e:
+            self.db.rollback()
+            self.logger.exception("Failed to mark settlement as paid")
+            raise DatabaseOperationException("Failed to mark settlement as paid") from e
