@@ -158,6 +158,9 @@ def addExpenseView(page: ft.Page):
     # ----------------------------
     # Navigation
     # ----------------------------
+    def go_home(e):
+        page.go("/home")
+    
     def go_groupExpense(e):
         page.go("/groupExpense")
 
@@ -216,7 +219,7 @@ def addExpenseView(page: ft.Page):
             if not result:
                 raise RuntimeError("Failed to create transaction.")
 
-            go_groupExpense(e)
+            go_home(e)
 
         except ValueError as ve:
             info_text.value = str(ve)

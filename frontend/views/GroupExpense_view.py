@@ -1,8 +1,8 @@
 import flet as ft
 from datetime import datetime
-
-
 from controller.transaction_service import get_group_transactions
+from controller.settlement_service import get_my_group_balance
+from controller.user_service import get_current_user
 
 DARK = "#004647"
 SEA = "#3BBDB3"
@@ -17,9 +17,13 @@ def GroupExpenseView(page: ft.Page):
 
     group_id = int(page.session.get("group_id") or 1)
     group_name = page.session.get("groupname") or f"Group {group_id}"
+    user = get_current_user(page)
+    user_id = user.id
 
-    # (Balance kommt später über neuen Endpoint – bis dahin hardcoded)
-    total_balance = 40.00
+    balance_response = get_my_group_balance(page, group_id, user_id)
+    total_balance = float(balance_response.amount) if balance_response else 0.0
+
+    #total_balance = get_my_group_balance(page, group_id, user_id)
 
     def euro(x: float) -> str:
         return f"{x:,.2f}€".replace(",", "X").replace(".", ",").replace("X", ".")
