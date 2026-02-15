@@ -2,9 +2,9 @@ from datetime import datetime, timedelta, timezone
 from collections.abc import MutableMapping
 from typing import Any, Dict
 from jose import jwt, JWTError, ExpiredSignatureError
-from models.token_model import TokenPayload
-from models.custom_types import UserRole
-from core.settings import get_config
+from app.models.token_model import TokenPayload
+from app.models.custom_types import UserRole
+from app.core.settings import get_config
 
 cfg = get_config()
 

@@ -6,9 +6,9 @@ from logging import Logger
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
 
-from db.schemas.debits import Debit
-from models import DebitCreate
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.db.schemas.debits import Debit
+from app.models import DebitCreate
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 
 class DebitOperations:

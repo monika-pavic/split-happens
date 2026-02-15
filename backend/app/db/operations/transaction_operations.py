@@ -5,13 +5,15 @@ from logging import Logger
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from datetime import datetime
 
-from db.schemas.transactions import Transaction
-from db.schemas.groups import Group
-from db.schemas.users import User
-from models.transaction_model import TransactionCreate, TransactionUpdate
-from db.operations.category_operations import CategoryOperations
-from exceptions import DatabaseOperationException, EntityNotFound
+
+from app.db.schemas.transactions import Transaction
+from app.db.schemas.groups import Group
+from app.db.schemas.users import User
+from app.models.transaction_model import TransactionCreate, TransactionUpdate
+from app.db.operations.category_operations import CategoryOperations
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 
 class TransactionOperations:
@@ -41,24 +43,10 @@ class TransactionOperations:
             return result.scalars().one_or_none()
         except Exception as e:
             raise DatabaseOperationException("Failed to execute query") from e
-        
-    def get_transactions_for_group(self, group_id: int) -> list[Transaction]:
-        return (
-            self.db.execute(
-                select(Transaction)
-                .where(Transaction.group_id == group_id)
-                .order_by(Transaction.date.desc())
-            )
-            .scalars()
-            .all()
-        )
-
-
 
     # ========================================================================
     # CREATE Operations
     # ========================================================================
-
     def create_transaction(self, transaction_data: TransactionCreate) -> Transaction:
         """
         Create transaction with validation of all foreign keys (group, user, category).
@@ -93,7 +81,7 @@ class TransactionOperations:
             new_transaction = Transaction(
                 purpose=transaction_data.purpose,
                 amount=transaction_data.amount,
-                date=transaction_data.date,
+                date=datetime.fromtimestamp(transaction_data.date),
                 user_id=transaction_data.payer_id,  # payer_id is stored as user_id
                 category_id=category.id,
                 group_id=group.id,

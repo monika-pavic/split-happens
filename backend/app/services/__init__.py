@@ -6,3 +6,5 @@ from .user_service import UserService
 from .authentication_service import AuthenticationService
 from .calculation_service import CalculationService
 from .settlement_service import SettlementService   
+
+from app.services.calculation_service import CalculationService

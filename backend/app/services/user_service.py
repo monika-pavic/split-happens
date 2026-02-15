@@ -6,15 +6,16 @@ from logging import Logger
 from sqlalchemy.orm import Session
 from pydantic import ValidationError as PydanticValidationError
 
-from db.operations.user_operation import UserOperations
-from db.schemas.users import User
-from models.user_model import UserResponse, UserCreate, UserUpdate
-from exceptions import (
+from app.db.operations.user_operation import UserOperations
+from app.db.schemas.users import User
+from app.models.user_model import UserResponse, UserCreate, UserUpdate
+from app.exceptions import (
     EntityNotFound,
     FailedToGetUsersException,
     UserAlreadyExistsException,
     UserNotFoundException,
 )
+
 
 
 class UserService:

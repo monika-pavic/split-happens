@@ -2,12 +2,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 if TYPE_CHECKING:
-    from db.schemas.group_roles import GroupRole
-    from db.schemas.groups import Group
-    from db.schemas.users import User
+    from app.db.schemas.group_roles import GroupRole
+    from app.db.schemas.groups import Group
+    from app.db.schemas.users import User
 
 
 class GroupMembership(Base):

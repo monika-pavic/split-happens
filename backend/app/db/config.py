@@ -1,7 +1,7 @@
 import contextlib
 from typing import Any, AsyncIterator
 from sqlalchemy import create_engine
-from core.settings import get_config
+from app.core.settings import get_config
 from sqlalchemy.ext.asyncio import (
     AsyncConnection,
     AsyncSession,

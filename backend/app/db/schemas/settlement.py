@@ -6,10 +6,10 @@ from sqlalchemy import Boolean, ForeignKey, Integer, Numeric, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 if TYPE_CHECKING:
-    from db.schemas.groups import Group
-    from db.schemas.users import User
+    from app.db.schemas.groups import Group
+    from app.db.schemas.users import User
 
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 
 class Settlement(Base):

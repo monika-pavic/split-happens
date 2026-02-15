@@ -3,13 +3,13 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from models.custom_types.role_type import UserRole
-from models.token_model import TokenData
-from db.session import get_db_session
-from models import UserResponse, UserUpdate
-from services import UserService
-from auth.jwt_bearer import validate_access_token, validate_access_token_roles
-from exceptions import (
+from app.models.custom_types.role_type import UserRole
+from app.models.token_model import TokenData
+from app.db.session import get_db_session
+from app.models import UserResponse, UserUpdate
+from app.auth.jwt_bearer import validate_access_token, validate_access_token_roles
+from app.services.user_service import UserService
+from app.exceptions import (
     DatabaseOperationException,
     FailedToGetUsersException,
     UserNotFoundException,

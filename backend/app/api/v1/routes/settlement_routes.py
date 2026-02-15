@@ -5,18 +5,21 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from db.session import get_db_session
-from models.settlement_model import (
+from app.db.session import get_db_session
+from app.db.operations.settlement_operations import SettlementOperations
+from app.db.operations.group_operations import GroupOperations
+from app.models.settlement_model import (
+    SettlementCreate,
     SettlementResponse,
     SettlementDetailResponse,
     SettlementListItem,
 )
-from models.token_model import TokenData
-from models.balance_model import BalanceResponse
-from services.balance_service import BalanceService
-from services.settlement_service import SettlementService
-from auth.jwt_bearer import validate_access_token
-from exceptions import DatabaseOperationException, EntityNotFound
+from app.models.token_model import TokenData
+from app.models.balance_model import BalanceResponse
+from app.services.balance_service import BalanceService
+from app.services.settlement_service import SettlementService
+from app.auth.jwt_bearer import validate_access_token
+from app.exceptions import DatabaseOperationException, EntityNotFound
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/settlements", tags=["settlements"])
@@ -213,12 +216,13 @@ def mark_settlement_paid(
 def delete_settlement(
     settlement_id: int,
     db: Session = Depends(get_db_session),
-    _current_user_id: int = Depends(validate_jwt_user),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> None:
     """Delete a settlement."""
     service = SettlementService(db, logger=logger)
+    caller_id: int = token_data.user_id
     try:
-        service.delete_settlement(settlement_id)
+        service.delete_settlement(settlement_id, caller_id=caller_id)
         db.commit()
         logger.info(f"Deleted settlement {settlement_id}")
     except EntityNotFound as e:

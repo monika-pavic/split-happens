@@ -3,9 +3,9 @@ from typing import List
 from sqlalchemy.orm import Session
 import logging
 
-from models.debit_model import DebitCreate
-from models.transaction_model import Transaction_Calculation
-from db.operations.debit_operation import DebitOperations
+from app.models.debit_model import DebitCreate
+from app.models.transaction_model import Transaction_Calculation
+from app.db.operations.debit_operation import DebitOperations
 
 logger = logging.getLogger(__name__)
 

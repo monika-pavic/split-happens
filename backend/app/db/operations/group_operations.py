@@ -7,13 +7,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import selectinload
 
-from db.schemas.group_membership import GroupMembership
-from db.schemas.groups import Group
-from db.schemas.users import User
-from db.schemas.balance import Balance
-from models import GroupCreate, GroupUpdate
-from exceptions import DatabaseOperationException, EntityNotFound
-from core.settings import get_config
+from app.db.schemas.group_membership import GroupMembership
+from app.db.schemas.groups import Group
+from app.db.schemas.users import User
+from app.db.schemas.balance import Balance
+from app.models import GroupCreate, GroupUpdate
+from app.exceptions import DatabaseOperationException, EntityNotFound
+from app.core.settings import get_config
 
 cfg = get_config()
 

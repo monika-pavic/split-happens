@@ -1,11 +1,11 @@
 from sqlalchemy import Integer, ForeignKey, Numeric, UniqueConstraint
 from sqlalchemy.orm import relationship, mapped_column, Mapped
 from typing import TYPE_CHECKING
-from db.schemas.base import Base
+from app.db.schemas.base import Base
 
 if TYPE_CHECKING:
-    from db.schemas.users import User
-    from db.schemas.groups import Group
+    from app.db.schemas.users import User
+    from app.db.schemas.groups import Group
 
 
 class Balance(Base):

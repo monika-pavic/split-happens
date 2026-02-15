@@ -2,15 +2,15 @@ from __future__ import annotations
 from typing import List
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from db.schemas.categories import Category
-from db.schemas.groups import Group
-from db.schemas.group_membership import GroupMembership
-from db.schemas.group_roles import GroupRole as GroupRoleDB
-from db.schemas.roles import Role
-from db.schemas.users import User
-from models.custom_types import CategoryType, GroupRole, UserRole
+from app.db.schemas.categories import Category
+from app.db.schemas.groups import Group
+from app.db.schemas.group_membership import GroupMembership
+from app.db.schemas.group_roles import GroupRole as GroupRoleDB
+from app.db.schemas.roles import Role
+from app.db.schemas.users import User
+from app.models.custom_types import CategoryType, GroupRole, UserRole
 import bcrypt
-from core.settings import get_config
+from app.core.settings import get_config
 cfg = get_config()
 
 DEFAULT_CATEGORIES = [category.value for category in CategoryType]
