@@ -1,0 +1,20 @@
+meta {
+  name: get_my_balance_in_group
+  type: http
+  seq: 11
+}
+
+get {
+  url: 127.0.0.1:8000/api/v1/settlements/groups/1/my_balance
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwiZXhwIjoxNzcxMDk2NjA2LCJpYXQiOjE3NzEwOTMwMDYsInJvbGVzIjpbInVzZXIiXX0.gxgQRAfYtsoVzDDpWwhgmAqJJDXSy-EtVU5c1FxmHOg
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

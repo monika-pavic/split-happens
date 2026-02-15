@@ -2,6 +2,7 @@ import flet as ft
 from ui_components.logo import ShowLogo
 from controller.authentification_service import login
 from core.exceptions import FailedToLoginException
+from controller.authentification_service import refresh_token
 
 BG = "#E7FFFD"
 DARK = "#004647"
@@ -10,6 +11,9 @@ SEA = "#3BBDB3"
 
 
 def LoginView(page: ft.Page):
+
+    if refresh_token(page):
+        page.go("/home")
     
     def go_register(e):
         page.go("/register")

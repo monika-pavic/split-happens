@@ -1,17 +1,17 @@
 import logging
 from logging import Logger
-from datetime import timedelta
 
 import bcrypt
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.db.operations.user_operation import UserOperations
-from app.db.schemas.users import User
-from app.exceptions import UserNotFoundException, InvalidCredentials
-from app.auth.jwt_handler import create_access_token
-from app.core.settings import get_config
-from app.models.token_model import BearerToken
+from models.custom_types.role_type import UserRole
+from db.operations.user_operation import UserOperations
+from db.schemas.users import User
+from exceptions import UserNotFoundException, InvalidCredentials
+from auth.jwt_handler import create_access_token, create_refresh_token
+from core.settings import get_config
+from models.token_model import AccessToken, BearerToken, TokenData
 
 
 class AuthenticationService:
@@ -71,15 +71,47 @@ class AuthenticationService:
         if not self.__is_valid_user_password(form_data.password, str(user.password)):
             raise InvalidCredentials("User is unauthenticated")
 
-        # Generate JWT token with configured expiry
-        access_token_expires = timedelta(minutes=self.cfg.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
             subject=str(user.id),
-            roles=["user"],  # TODO: implement role-based access control from database
-            expires_delta=access_token_expires
+            role=UserRole(user.role.name),
+            email=user.email,
+        )
+
+        refresh_token = create_refresh_token(
+            subject=str(user.id),
+            role=UserRole(user.role.name),
+            email=user.email,
         )
 
         return BearerToken(
             access_token=access_token,
-            token_type="bearer"
+            refresh_token=refresh_token,
+            token_type="bearer",
+            expires_in=self.cfg.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        )
+
+    def refresh_access_token(self, token_data: TokenData) -> AccessToken:
+        """
+        Refresh access token using a valid refresh token.
+        
+        Args:
+            refresh_token: JWT refresh token string
+            
+        Returns:
+            AccessToken with new access_token and token_type
+            
+        Raises:
+            InvalidCredentials: Refresh token is invalid or expired
+        """
+        # Refresh token validation is handled by the dependency, so if we are here, the token is valid
+        new_access_token = create_access_token(
+            subject=str(token_data.user_id),
+            role=UserRole(token_data.role),
+            email=token_data.email,
+        )
+        
+        return AccessToken(
+            access_token=new_access_token,
+            token_type="bearer",
+            expires_in=self.cfg.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         )

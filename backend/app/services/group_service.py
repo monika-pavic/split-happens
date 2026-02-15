@@ -18,6 +18,7 @@ from app.models.group_model import (
     GroupMemberRemove,
     GroupResponse,
     GroupUpdate,
+    MyGroupResponse
 )
 from app.models.custom_types.role_type import GroupRole
 from app.exceptions import (
@@ -92,26 +93,27 @@ class GroupService:
 
         return groups
 
-    def get_group_by_id(self, group_id: int) -> GroupResponse:
+    def get_group_by_id(self, group_id: int, caller_id: int) -> GroupResponse:
         """Fetch group by ID with validation."""
         group = self.groups.get_group_by_id(group_id)
         if not group:
             raise GroupNotFoundException(f"Group with id {group_id} not found")
+        self._assert_user_is_group_member(group_id, caller_id)
         return GroupResponse.model_validate(group, from_attributes=True)
 
-    def get_my_groups(self, user_id: int) -> list[dict]:
+    def get_my_groups(self, user_id: int) -> list[MyGroupResponse]:
         """Fetch all groups for a user with member count and balance information."""
         try:
             rows = GroupOperations.get_groups_for_user_with_member_count(self.db, user_id)
         except Exception as e:
             raise DatabaseOperationException("Failed to get my groups") from e
         return [
-            {
-                "id": r.id,
-                "title": r.title,
-                "member_count": r.member_count,
-                "userbalance": float(getattr(r, "user_balance", Decimal("0.00"))),
-            }
+            MyGroupResponse(
+                id=r.id,
+                title=r.title,
+                member_count=r.member_count,
+                userbalance=float(r.balance) if r.balance is not None else 0.0,
+            )
             for r in rows
         ]
 
@@ -176,8 +178,9 @@ class GroupService:
     # UPDATE Operations
     # ========================================================================
 
-    def update_group(self, group_id: int, group_data: GroupUpdate) -> GroupResponse:
+    def update_group(self, group_id: int, group_data: GroupUpdate, caller_id: int) -> GroupResponse:
         """Update group title and/or member list with validation."""
+        self._assert_user_is_group_admin(group_id, caller_id)
         try:
             updated_group = self.groups.update_group(group_id, group_data)
         except EntityNotFound as e:
@@ -192,8 +195,9 @@ class GroupService:
     # DELETE Operations
     # ========================================================================
 
-    def delete_group(self, group_id: int) -> None:
+    def delete_group(self, group_id: int, caller_id: int) -> None:
         """Delete group by ID with error handling."""
+        self._assert_user_is_group_admin(group_id, caller_id)
         try:
             deleted = self.groups.delete_group(group_id)
         except EntityNotFound as e:
@@ -386,3 +390,7 @@ class GroupService:
             self.groups.remove_group_admins(group_id, admin_user_ids)
         except Exception as e:
             raise DatabaseOperationException("Failed to remove group admins") from e
+        
+    def validate_user_is_group_member(self, group_id: int, user_id: int) -> None:
+        """Public method to validate if a user is a member of a group; raises ForbiddenOperationException if not."""
+        self._assert_user_is_group_member(group_id, user_id)

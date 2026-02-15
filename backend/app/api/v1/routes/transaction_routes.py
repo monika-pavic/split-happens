@@ -3,11 +3,13 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db_session
-from app.models import TransactionCreate, TransactionResponse, TransactionUpdate
-from app.services import TransactionService
-from app.auth.jwt_bearer import validate_jwt_user
-from app.exceptions import (
+from db.session import get_db_session
+from models.custom_types.role_type import UserRole
+from models import TransactionCreate, TransactionResponse, TransactionUpdate
+from models.token_model import TokenData
+from services import TransactionService
+from auth.jwt_bearer import validate_access_token, validate_access_token_roles
+from exceptions import (
     DatabaseOperationException,
     EntityNotFound,
     FailedToGetTransactionsException,
@@ -17,7 +19,7 @@ from app.exceptions import (
 router = APIRouter(
     prefix="/transactions",
     tags=["transactions"],
-    dependencies=[Depends(validate_jwt_user)],
+    dependencies=[Depends(validate_access_token)],
 )
 
 logger = logging.getLogger("api.v1.transactions")
@@ -29,7 +31,8 @@ logger = logging.getLogger("api.v1.transactions")
 
 
 @router.get("/", response_model=list[TransactionResponse])
-def get_all_transactions(db: Session = Depends(get_db_session)) -> list[TransactionResponse]:
+def get_all_transactions(db: Session = Depends(get_db_session), token_data: TokenData = Depends(validate_access_token_roles(UserRole.Admin))) -> list[TransactionResponse]:
+    """Admin endpoint to get all transactions in the system"""
     service = TransactionService(db, logger=logger)
     try:
         transactions = service.get_all_transactions()
@@ -57,7 +60,9 @@ def get_all_transactions(db: Session = Depends(get_db_session)) -> list[Transact
 def get_transaction_by_id(
     transaction_id: int,
     db: Session = Depends(get_db_session),
+    token_data: TokenData = Depends(validate_access_token_roles(UserRole.Admin)),
 ) -> TransactionResponse:
+    """Get transaction by ID. Admin endpoint."""
     service = TransactionService(db, logger=logger)
     try:
         return service.get_transaction_by_id(transaction_id)
@@ -79,10 +84,11 @@ def get_transaction_by_id(
 # ============================================================================
 
 
-@router.post("/", response_model=TransactionResponse, status_code=201)
+@router.post("/create", response_model=TransactionResponse, status_code=201)
 def create_transaction(
     transaction_data: TransactionCreate,
     db: Session = Depends(get_db_session),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> TransactionResponse:
     """
     Create transaction and automatically calculate debits/balance updates.
@@ -98,7 +104,7 @@ def create_transaction(
     service = TransactionService(db, logger=logger)
 
     try:
-        return service.create_transaction(transaction_data)
+        return service.create_transaction(transaction_data, caller_id=token_data.user_id)
 
     except FailedToGetTransactionsException as e:
         logger.exception("Failed to map created transaction")
@@ -127,11 +133,11 @@ def update_transaction(
     transaction_id: int,
     transaction_data: TransactionUpdate,
     db: Session = Depends(get_db_session),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> TransactionResponse:
     service = TransactionService(db, logger=logger)
     try:
-        return service.update_transaction(transaction_id, transaction_data)
-
+        return service.update_transaction(transaction_id, transaction_data, caller_id=token_data.user_id)
     except TransactionNotFoundException as e:
         logger.warning("Transaction not found: %s", e)
         raise HTTPException(status_code=404, detail=str(e)) from e
@@ -158,11 +164,12 @@ def update_transaction(
 def delete_transaction(
     transaction_id: int,
     db: Session = Depends(get_db_session),
+    token_data: TokenData = Depends(validate_access_token),
 ) -> None:
     service = TransactionService(db, logger=logger)
 
     try:
-        service.delete_transaction(transaction_id)
+        service.delete_transaction(transaction_id, caller_id=token_data.user_id)
 
     except TransactionNotFoundException as e:
         logger.warning("Transaction not found: %s", e)

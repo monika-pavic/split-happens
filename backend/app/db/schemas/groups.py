@@ -9,10 +9,10 @@ from app.db.schemas.base import Base
 # Avoids circular import issues between Group, Balance, Settlement, etc.
 # At runtime, these are referenced as strings ("Balance") in relationship definitions.
 if TYPE_CHECKING:
-    from app.db.schemas.balance import Balance
-    from app.db.schemas.settlement import Settlement
-    from app.db.schemas.transactions import Transaction
-    from app.db.schemas.group_membership import GroupMembership
+    from db.schemas.balance import Balance
+    from db.schemas.settlement import Settlement
+    from db.schemas.transactions import Transaction
+    from db.schemas.group_membership import GroupMembership
 
 
 class Group(Base):

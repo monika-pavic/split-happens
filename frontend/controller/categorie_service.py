@@ -1,4 +1,4 @@
-from models.categories_model import CategoryBase
+from models.category_model import *
 import httpx
 from pydantic import TypeAdapter
 from core.settings import get_config
@@ -15,5 +15,4 @@ def get_categories():
     adapter = TypeAdapter(list[CategoryBase])
 
     return adapter.validate_python(response.json())
-    
 

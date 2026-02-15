@@ -5,10 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db_session
-from app.models import BearerToken, UserCreate, UserResponse
-from app.services import AuthenticationService, UserService
-from app.exceptions import (
+from auth.jwt_bearer import validate_refresh_token
+from models.token_model import AccessToken
+from db.session import get_db_session
+from models import BearerToken, UserCreate, UserResponse, TokenData
+from services import AuthenticationService, UserService
+from exceptions import (
     DatabaseOperationException,
     InvalidCredentials,
     UserAlreadyExistsException,
@@ -16,7 +18,6 @@ from app.exceptions import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
 logger = logging.getLogger("api.v1.auth")
 
 
@@ -85,3 +86,25 @@ def register_user(
         logger.exception("Unhandled error during registration")
         raise HTTPException(status_code=500, detail="Internal Server Error") from e
 
+
+@router.post("/refresh", response_model=AccessToken)
+def refresh_access_token(
+    token_data: TokenData = Depends(validate_refresh_token),
+    db: Session = Depends(get_db_session),
+) -> AccessToken:
+    """
+    Refresh access token using valid refresh token.
+    Expects valid refresh token in Authorization header (Bearer <token>).
+
+    Returns new AccessToken with access_token and token_type="bearer".
+
+    Error Responses:
+    - 401 Unauthorized: invalid or expired refresh token + WWW-Authenticate header (OAuth2 standard)
+    """
+    service = AuthenticationService(db, logger=logger)
+    try:
+        return service.refresh_access_token(token_data)
+
+    except Exception as e:
+        logger.exception("Unhandled error during token refresh")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from e
