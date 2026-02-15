@@ -1,0 +1,20 @@
+meta {
+  name: Get all Users
+  type: http
+  seq: 4
+}
+
+get {
+  url: 127.0.0.1:8000/api/v1/users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzQ0NzM1LCJpYXQiOjE3NzA3NDExMzUsInJvbGVzIjpbInVzZXIiXX0.AFU7oejrpEXeyN5KUtiaDGhsj1xE0PD0kHS3n098RNE
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

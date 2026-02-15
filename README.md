@@ -1,7 +1,7 @@
 <div align="center">
 
 # :rocket: Split Happens
-h
+
 ![Project logo](path/to/logo.png)
 
 "Split the bill, keep the squad."
@@ -37,43 +37,111 @@ Group activities are fun until the math starts. With Split-Happens, logging expe
 
 ## :art: Features
 
-- User Login
-- Multiple Groups
-- Simple Web UI
-- Efficient calculation
+See [Design-template](https://www.figma.com/design/XNcHIR5lLM2P4zRJ0HEhg5/Split-happens)
+
+- **User Authentication**: JWT-based login and registration
+- **Group Management**: Create and manage multiple expense groups
+- **Expense Tracking**: Log expenses with category, amount, and participant split
+- **Automatic Settlement Calculation**: Smart algorithm to minimize settlement transactions
+- **Balance Tracking**: Real-time balance tracking per user per group
+- **Role-Based Access**: Group admin and member roles with appropriate permissions
+- **Responsive UI**: Desktop application with intuitive Flet interface
+- **REST API Backend**: Fully documented FastAPI backend with comprehensive error handling
 
 ## :floppy_disk: Installation
 
-### :penguin: Linux
+### Prerequisites
+- Git
+- uv (fast Python package manager)
+- just (command runner)
+
+### :penguin: Linux / macOS
 
 ```bash
-# Your installation steps for Linux
+# Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install just (Linux)
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/.local/bin
+
+# Install just (macOS)
+brew install just
+
+# Clone and setup project
+git clone https://gitlab.mi.hdm-stuttgart.de/jf142/split-happens.git
+cd split-happens
+just install
 ```
 
-### :snail: Windows
+### :snail: Windows (PowerShell)
 
 ```powershell
-# Your installation steps for Windows
-```
+# Install winget (Windows Package Manager) if not already installed
+# Then run:
 
-### :apple: macOS
+winget install --id Git.Git -e --source winget
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+winget install --id Casey.Just --exact
 
-```zsh
-# Your installation steps for macOS
+# Clone and setup project
+git clone https://gitlab.mi.hdm-stuttgart.de/jf142/split-happens.git
+cd split-happens
+just install
 ```
 
 ## :rocket: Usage
 
+### Running the Backend Server
 ```bash
-# How to use the project, examples
+# Start FastAPI development server (with auto-reload)
+just serve
+# API available at http://localhost:8000
+# API documentation at http://localhost:8000/docs
+```
+
+### Running the Frontend Application
+```bash
+# Start Flet desktop application
+just flet
+```
+
+### Running Tests
+```bash
+# Execute test suite
+just test
+```
+
+### Development Workflow
+```bash
+# Install/update all dependencies
+just install
+
+# Sync packages with lock file
+just sync
+
+# View all available commands
+just --list
 ```
 
 
 ## :package: Dependencies
 
-- FastApi
-- Flet
-- Numpy
+### Backend
+- FastAPI - Modern Python web framework for building APIs
+- SQLAlchemy - SQL toolkit and Object-Relational Mapping (ORM)
+- Pydantic - Data validation using Python type annotations
+- Python-jose - JWT token generation and validation
+- Passlib - Password hashing and verification
+- Alembic - Database migration tool
+
+### Frontend
+- Flet - Flutter-based UI framework for Python
+- Requests - HTTP client library for API communication
+
+### Development & Quality
+- Ruff - Fast Python linter and code formatter
+- Pytest - Testing framework (tests structure prepared)
+- uv - Ultra-fast Python package installer
 
 ## :computer: Development
 ### Getting Started
@@ -89,21 +157,172 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started.
 
 ```text
 .
+├── backend
+│   ├── app
+│   │   ├── api
+│   │   │   └── v1
+│   │   │       ├── __init__.py
+│   │   │       └── routes
+│   │   │           ├── authentication_routes.py
+│   │   │           ├── category_routes.py
+│   │   │           ├── group_routes.py
+│   │   │           ├── settlement_routes.py
+│   │   │           ├── transaction_routes.py
+│   │   │           └── user_routes.py
+│   │   ├── auth
+│   │   │   ├── jwt_bearer.py
+│   │   │   ├── jwt_handler.py
+│   │   ├── core
+│   │   │   ├── logging.py
+│   │   │   └── settings.py
+│   │   ├── db
+│   │   │   ├── config.py
+│   │   │   ├── init_db.py
+│   │   │   ├── operations
+│   │   │   │   ├── category_operations.py
+│   │   │   │   ├── debit_operation.py
+│   │   │   │   ├── group_operations.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── settlement_operations.py
+│   │   │   │   ├── transaction_operations.py
+│   │   │   │   └── user_operation.py
+│   │   │   ├── schemas
+│   │   │   │   ├── balance.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── categories.py
+│   │   │   │   ├── debits.py
+│   │   │   │   ├── group_membership.py
+│   │   │   │   ├── group_roles.py
+│   │   │   │   ├── groups.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── roles.py
+│   │   │   │   ├── settlement.py
+│   │   │   │   ├── transactions.py
+│   │   │   │   └── users.py
+│   │   │   ├── seed.py
+│   │   │   └── session.py
+│   │   ├── exceptions
+│   │   │   ├── api_service_exceptions.py
+│   │   │   ├── authentication_exceptions.py
+│   │   │   ├── base_exceptions.py
+│   │   │   ├── db_operation_exceptions.py
+│   │   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── models
+│   │   │   ├── balance_model.py
+│   │   │   ├── category_model.py
+│   │   │   ├── custom_types
+│   │   │   │   ├── category_type.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── password_type.py
+│   │   │   │   └── role_type.py
+│   │   │   ├── debit_model.py
+│   │   │   ├── group_model.py
+│   │   │   ├── __init__.py
+│   │   │   ├── settlement_model.py
+│   │   │   ├── token_model.py
+│   │   │   ├── transaction_model.py
+│   │   │   └── user_model.py
+│   │   └── services
+│   │       ├── authentication_service.py
+│   │       ├── balance_service.py
+│   │       ├── calculation_service.py
+│   │       ├── category_service.py
+│   │       ├── debit_service.py
+│   │       ├── group_service.py
+│   │       ├── __init__.py
+│   │       ├── settlement_service.py
+│   │       ├── transaction_service.py
+│   │       └── user_service.py
+│   ├── backend.egg-info
+│   ├── Dockerfile
+│   ├── pyproject.toml
+│   ├── pytest.ini
+│   └── tests
+├── CHANGELOG.md
+├── conftest.py
 ├── docs
-│   └── DEVELOPMENT.md
+├── frontend
+│   ├── assets
+│   │   ├── LogoCutted.png
+│   │   └── text_assets.py
+│   ├── controller
+│   │   ├── authentification_service.py
+│   │   ├── categorie_service.py
+│   │   ├── debit_service.py
+│   │   ├── group_service.py
+│   │   ├── settlement_service.py
+│   │   ├── transaction_service.py
+│   │   └── user_service.py
+│   ├── core
+│   │   ├── exceptions.py
+│   │   └── settings.py
+│   ├── Dockerfile
+│   ├── icons
+│   ├── main.py
+│   ├── models
+│   │   ├── balance_model.py
+│   │   ├── category_model.py
+│   │   ├── custom_types
+│   │   │   ├── category_type.py
+│   │   │   ├── __init__.py
+│   │   │   ├── password_type.py
+│   │   │   └── role_type.py
+│   │   ├── debit_model.py
+│   │   ├── group_model.py
+│   │   ├── __init__.py
+│   │   ├── settlement_model.py
+│   │   ├── token_model.py
+│   │   ├── transaction_model.py
+│   │   └── user_model.py
+│   ├── __pycache__
+│   │   ├── router.cpython-314.pyc
+│   │   └── routes.cpython-314.pyc
+│   ├── pyproject.toml
+│   ├── README.md
+│   ├── router.py
+│   ├── routes.py
+│   ├── storage
+│   │   ├── data
+│   │   └── temp
+│   ├── ui_assets
+│   ├── ui_components
+│   │   ├── logo.py
+│   ├── user_controls
+│   │   ├── editable_field.py
+│   │   ├── floating_buttons.py
+│   │   ├── nav_buttons.py
+│   │   └── __pycache__
+│   │       ├── editable_field.cpython-314.pyc
+│   │       └── nav_buttons.cpython-314.pyc
+│   └── views
+│       ├── AddExpense_view.py
+│       ├── CreateGroup_view.py
+│       ├── GroupExpense_view.py
+│       ├── group_view.py
+│       ├── home2_view.py
+│       ├── home_view.py
+│       ├── IndividualExpense_view.py
+│       ├── login_view.py
+│       ├── profile_view.py
+│       ├── register_view.py
+│       └── start_view.py
 ├── justfile
+├── presentations
+│   └── mvp
+│       ├── content.md
+│       ├── flet.png
+│       ├── gitflow.png
+│       ├── SchichtenModell.png
+│       └── SplitHappens.odp
 ├── pyproject.toml
 ├── README.md
-├── src
-│   ├── app
-│   │   ├── main.py
-│   │   ├── pyproject.toml
-│   │   └── README.md
-│   └── server
-│       ├── main.py
-│       ├── pyproject.toml
-│       └── README.md
+├── release
+│   ├── pr_description_v0.2.0.md
+│   └── v0.2.0_release_notes.md
+├── split_happens.db
 └── uv.lock
+
 
 
 ```
@@ -117,23 +336,8 @@ Contributors:
 
 ## :hammer_and_wrench: Building
 
-### :penguin: Linux
-
-```bash
-# Your build steps for Linux
-```
-
-### :snail: Windows
-
-```powershell
-# Your build steps for Windows
-```
-
-### :apple: macOS
-
-```zsh
-# Your build steps for macOS
-```
+The backend is build in the pipeline and can be run via docker
+docker run registry.mi.hdm-stuttgart.de/jf142/split-happens/split_happens:latest
 
 
 ## :world_map: Roadmap
@@ -143,13 +347,6 @@ See our [ROADMAP.md](ROADMAP.md) for the future plans for this project.
 ## :book: Wiki
 
 Check out our [Wiki](your-wiki-link) for more in-depth details about this project.
-
-## :question: FAQ
-
-- **Question 1**
-  - Answer 1
-- **Question 2**
-  - Answer 2
 
 ## :clap: Credits
 

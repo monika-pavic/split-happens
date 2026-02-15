@@ -1,0 +1,5 @@
+bcrypt>=5.0.0
+fastapi[standard]>=0.120.2
+pytest-mock>=3.15.1
+python-jose[cryptography]>=3.5.0
+sqlalchemy>=2.0.44

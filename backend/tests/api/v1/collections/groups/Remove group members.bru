@@ -1,0 +1,16 @@
+meta {
+  name: Remove group members
+  type: http
+  seq: 10
+}
+
+patch {
+  url: 127.0.0.1:8000/api/v1/groups/1/members
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

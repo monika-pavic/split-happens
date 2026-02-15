@@ -1,0 +1,32 @@
+meta {
+  name: create Transaction
+  type: http
+  seq: 3
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/transactions/create
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzM3NjA4LCJpYXQiOjE3NzA3MzQwMDgsInJvbGVzIjpbInVzZXIiXX0.-KL_g0KnIA3R7CnfS6Fui7Ah1DUU1ndvgKfBlJCZv8g
+}
+
+body:json {
+  {
+    "purpose" : "die 17 mit/ohne Reis",
+    "amount" : 5463,
+    "date" : "2025-01-15T18:30:00",
+    "group_id" :10 ,
+    "payer_id" :4,
+    "category": "food",
+    "participants": [3,2]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

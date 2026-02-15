@@ -1,0 +1,24 @@
+meta {
+  name: update transaction
+  type: http
+  seq: 2
+}
+
+patch {
+  url: 127.0.0.1:8000/api/v1/transactions/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzQ0NzM1LCJpYXQiOjE3NzA3NDExMzUsInJvbGVzIjpbInVzZXIiXX0.AFU7oejrpEXeyN5KUtiaDGhsj1xE0PD0kHS3n098RNE
+}
+
+body:json {
+  {"purpose": "einfach so"}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

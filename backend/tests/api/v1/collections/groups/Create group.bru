@@ -1,0 +1,28 @@
+meta {
+  name: Create group
+  type: http
+  seq: 6
+}
+
+post {
+  url: 127.0.0.1:8000/api/v1/groups
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzcwNzI3ODc2LCJpYXQiOjE3NzA3MjQyNzYsInJvbGVzIjpbInVzZXIiXX0.H6ShTW7obWqNDRVHSvFouPs3FKpQvxs-rjIkpR8XUoI
+}
+
+body:json {
+  {
+    "title": "Die Kerlen",
+    "password": "Kerlen!2",
+    "group_members": []
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
