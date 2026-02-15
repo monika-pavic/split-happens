@@ -1,6 +1,6 @@
 import flet as ft
 from user_controls.editable_field import EditableField
-from controller.user_service import *
+from controller.user_service import get_current_user
 
 SEA = "#3BBDB3"
 DARK = "#004647"
@@ -25,12 +25,16 @@ def ProfileView(page: ft.Page):
         page.update()
         page.go("/home")
 
-    def go_start(e):
-         page.go("/start")
+    def log_out(e):
+        page.session.remove("refresh_token")
+        page.update()
+        page.go("/start")
+
+    username= page.session.get("username")
 
     name_field = EditableField(
         "Username",
-        user.username,
+        username,
         DARK,
         update_name_db
 )
@@ -95,7 +99,7 @@ def ProfileView(page: ft.Page):
                 ft.ElevatedButton("Change Username", color=DARK, width=250, on_click=name_field.edit),
                 ft.ElevatedButton("Change E-Mail", color=DARK, width=250, on_click=email_field.edit),
                 ft.ElevatedButton("Change Password", color=DARK, width=250),
-                ft.ElevatedButton("Log out", color=DARK, width=250, on_click=go_start),
+                ft.ElevatedButton("Log out", color=DARK, width=250, on_click=log_out),
             ],
         ),
     )

@@ -12,7 +12,11 @@ SEA = "#3BBDB3"
 
 def LoginView(page: ft.Page):
 
-    if refresh_token(page):
+    # ----------------------------
+    # Navigation
+    # ----------------------------
+
+    if refresh_token(page):    # Auto Login via Refresh Token!
         page.go("/home")
     
     def go_register(e):
@@ -20,6 +24,10 @@ def LoginView(page: ft.Page):
 
     def go_home(e):
         page.go("/home")
+
+    # ----------------------------
+    # Authentication Service
+    # ----------------------------
 
     def authenticate_user(email_tf, password_tf):
         try:
@@ -34,6 +42,10 @@ def LoginView(page: ft.Page):
             open=True,
             )
             page.open(banner)
+
+    # ----------------------------
+    # Header Layout
+    # ----------------------------
 
     header = ft.Container(
         width=float("inf"),
@@ -71,6 +83,10 @@ def LoginView(page: ft.Page):
         ),
     )
 
+    # ----------------------------
+    # Input fields (username & password)
+    # ----------------------------
+
     email_tf = ft.TextField(
         bgcolor=TEXTFIELD,
         border=ft.InputBorder.NONE,
@@ -87,6 +103,10 @@ def LoginView(page: ft.Page):
         content_padding=ft.padding.symmetric(horizontal=12, vertical=10),
         expand=True,
     )
+
+    # ----------------------------
+    # Show or hide password 
+    # ----------------------------
 
     def toggle_password(e):
         password_tf.password = not password_tf.password
@@ -122,6 +142,10 @@ def LoginView(page: ft.Page):
         ),
     )
 
+    # ----------------------------
+    # Submit Button (Authentication Trigger)
+    # ----------------------------
+
     done_button_bar = ft.Container(
         left=0,
         right=0,
@@ -144,6 +168,9 @@ def LoginView(page: ft.Page):
         ),
     )
 
+    # ----------------------------
+    # Layout & View
+    # ----------------------------
    
     body = ft.Container(
         expand=True,

@@ -1,5 +1,6 @@
 import flet as ft
 from user_controls.editable_field import EditableField
+from controller.group_service import get_group_members
 
 SEA = "#3BBDB3"
 DARK = "#004647"
@@ -12,12 +13,18 @@ def GroupView(page: ft.Page):
    
     group_id = page.session.get("group_id")
     group_name = page.session.get("groupname") or f"Group {group_id}"
+    group_members = get_group_members(page, group_id) or []
+
+
+
 
     def go_groupExpense(e):
         page.go("/groupExpense")
 
+
+# updating groupname is not connected to backend - optional feature:
+
     def update_groupname_db(new_val):
-        #  später API call hier rein
         page.session.set("groupname", new_val)
 
     groupname_field = EditableField(
@@ -27,13 +34,7 @@ def GroupView(page: ft.Page):
         update_groupname_db,
     )
 
-    members_key = f"group_members_{group_id}"  
-
-    if not page.session.get(members_key):
-        page.session.set(
-            members_key,
-            ["Sonja Ebel", "Monika Pavic", "Johanni", "Poli"],
-        )
+    members_key = f"group_members_{group_id}"  # not used!!!
 
     members_container_ref = ft.Ref[ft.Container]()
     members_list_ref = ft.Ref[ft.Column]()
@@ -42,12 +43,12 @@ def GroupView(page: ft.Page):
     email_tf_ref = ft.Ref[ft.TextField]()
 
     def refresh_members():
-        members = page.session.get(members_key) or []
         if members_list_ref.current:
             members_list_ref.current.controls = [
-                ft.Text(m, size=12, color=DARK) for m in members
-            ]
-        page.update()
+            ft.Text(member.user.email, size=12, color=DARK)
+            for member in group_members
+        ]
+    page.update()
 
     def toggle_members(e):
         members_container_ref.current.visible = not members_container_ref.current.visible
@@ -57,6 +58,10 @@ def GroupView(page: ft.Page):
             else "Show groupmembers"
         )
         page.update()
+
+    # -------------------
+    # adding members is not connected to backend - optional feature !!!!
+    # -------------------
 
     def toggle_add_email(e):
         email_container_ref.current.visible = not email_container_ref.current.visible
@@ -183,7 +188,9 @@ def GroupView(page: ft.Page):
                     "Add groupmember",
                     width=250,
                     color=DARK,
-                    on_click=toggle_add_email,
+                    tooltip="Feature coming soon",
+                    # add group members is not impleneted yet!
+                    # on_click=toggle_add_email,
                 ),
                 email_field_with_check,
             ],

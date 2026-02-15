@@ -1,6 +1,5 @@
 
 import flet as ft
-from controller.user_service import *
 from controller.group_service import get_my_groups
 
 DARK = "#004647"
@@ -10,13 +9,16 @@ BG = "#EAFFFD"
 
 def HomeView(page: ft.Page):
 
-    get_all_users(page)  # for test purposes if endpoint works
+    # ----------------------------
+    # Navigation
+    # ----------------------------
 
     def go_profile(e):
         page.go("/profile")
 
     def go_home2(e):
         page.go("/home2")
+        # /home2 route leads to "Indivudial expense"-Tab, which is an optional feature and not implemented yet!
 
     def go_createGroup(e):
         page.go("/createGroup")
@@ -26,12 +28,15 @@ def HomeView(page: ft.Page):
         page.session.set("groupname", g.title)
         page.go("/groupExpense")
 
-    user = get_current_user(page)
-    if not user:
-        page.go("/login")
+    username= page.session.get("username")
+
+
+    # ----------------------------
+    # load userinformation and groups
+    # ----------------------------
 
     username_text = ft.Text(
-        user.username,
+        username,
         color="white",
         size=20,
         weight=ft.FontWeight.W_400,
@@ -41,6 +46,10 @@ def HomeView(page: ft.Page):
 
     def euro(x: float) -> str:
         return f"{x:.2f}€"
+    
+    # ----------------------------
+    # helper methods
+    # ----------------------------
 
     total_balance = sum(getattr(g, "userbalance", 0) for g in my_groups)
 
@@ -50,6 +59,10 @@ def HomeView(page: ft.Page):
         if b > 0:
             return "You are owed"
         return "Settled up"
+    
+    # ----------------------------
+    # Build group cards
+    # ---------------------------- 
 
     def group_card(g):
         subtitle = subtitle_for_balance(getattr(g, "userbalance", 0))
@@ -107,12 +120,20 @@ def HomeView(page: ft.Page):
                 ],
             ),
         )
+    
+    # ----------------------------
+    # List all groups
+    # ---------------------------- 
 
     groups_list = ft.ListView(
         spacing=14,
         expand=True,
         controls=[group_card(g) for g in my_groups],
     )
+
+    # ----------------------------
+    # Number of groups & total balance
+    # ----------------------------
 
     stats_box = ft.Container(
         bgcolor=BG,
@@ -139,6 +160,9 @@ def HomeView(page: ft.Page):
             ],
         ),
     )
+    # ----------------------------
+    # Header Layout
+    # ----------------------------
 
     header = ft.Container(
         bgcolor=SEA,
@@ -171,6 +195,9 @@ def HomeView(page: ft.Page):
             ],
         ),
     )
+    # ----------------------------
+    # Footer Layout
+    # ----------------------------
 
     footer = ft.Container(
         expand=True,
@@ -205,6 +232,9 @@ def HomeView(page: ft.Page):
             ],
         ),
     )
+    # ----------------------------
+    # Layout helper
+    # ----------------------------
 
     layout = ft.Column(
         expand=True,
@@ -214,6 +244,9 @@ def HomeView(page: ft.Page):
             footer,
         ],
     )
+    # ----------------------------
+    # View
+    # ----------------------------
 
     return ft.View(
         route="/home",

@@ -32,6 +32,7 @@ class BalanceResponse(BalanceBase):
     """
     group_id: int
     user_id: int
+    amount: Decimal
 
 
 class BalanceDetailResponse(BalanceResponse):

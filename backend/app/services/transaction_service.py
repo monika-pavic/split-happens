@@ -76,6 +76,29 @@ class TransactionService:
         if not transaction:
             raise TransactionNotFoundException(f"Transaction with id {transaction_id} not found")
         return TransactionResponse.model_validate(transaction, from_attributes=True)
+    
+    def get_transactions_for_group(
+        self, group_id: int, caller_id: int
+    ) -> list[TransactionResponse]:
+        """
+        Return all transactions for a group if caller is member.
+        """
+        # Check membership
+        self.group_service.validate_user_is_group_member(group_id, caller_id)
+
+        try:
+            txs = self.transactions.get_transactions_for_group(group_id)
+
+            return [
+                TransactionResponse.model_validate(tx, from_attributes=True)
+                for tx in txs
+            ]
+
+        except Exception as e:
+            raise DatabaseOperationException(
+                "Failed to get group transactions"
+            ) from e
+
 
     # ========================================================================
     # CREATE Operations
@@ -90,6 +113,7 @@ class TransactionService:
         try:
             # Create transaction in database
             new_transaction = self.transactions.create_transaction(transaction_data)
+            print("DEBUG participants:", transaction_data.participants)
 
             # If no participants, return early
             if not transaction_data.participants:
@@ -98,24 +122,28 @@ class TransactionService:
                     from_attributes=True,
                 )
 
+            # ----------------------------------------------------
+            # Build participant list
+            # ----------------------------------------------------
             participant_ids = []
+
             for user_email in transaction_data.participants:
                 user: User = self.users.get_user_by_email(user_email)
-                if user:
-                    participant_ids.append(user.id)
-
-            # Validate all participants exist
-            for user_email in transaction_data.participants:
-                
-                user = self.users.get_user_by_email(user_email)
                 if not user:
                     raise DatabaseOperationException(
                         f"Participant with email {user_email} not found"
                     )
+                participant_ids.append(user.id)
 
-            # Use BalanceService to allocate expense (debits + balance update)
+            # FIX: payer muss immer Teilnehmer sein
+            if transaction_data.payer_id not in participant_ids:
+                participant_ids.append(transaction_data.payer_id)
+
+            # ----------------------------------------------------
+            # Allocate expense
+            # ----------------------------------------------------
             from models.transaction_model import Transaction_Calculation
-            
+
             tx_calc = Transaction_Calculation(
                 transaction_id=new_transaction.id,
                 amount=Decimal(str(transaction_data.amount)),
@@ -143,6 +171,7 @@ class TransactionService:
         except Exception as e:
             self.logger.exception("Error creating transaction")
             raise DatabaseOperationException("Failed to create transaction") from e
+
 
     # ========================================================================
     # UPDATE Operations

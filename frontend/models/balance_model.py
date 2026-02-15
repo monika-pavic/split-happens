@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .user_model import UserReference
-    from .group_model import GroupReference
 
 
 
@@ -15,8 +14,9 @@ class BalanceBase(BaseModel):
             validate_by_name = True
 
 class BalanceResponse(BalanceBase):
-     user: UserReference
-     group: GroupReference
+    group_id: int
+    user_id: int
+    amount: Decimal
 
 
 class BalanceReference(BalanceResponse):
