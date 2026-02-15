@@ -20,7 +20,7 @@ def CreateGroupView(page: ft.Page):
     # Navigation & other helper methods
     # ----------------------------
 
-    def go_back(e):
+    def go_back(e=None):
         page.go("/home")
 
     def go_group_expense():
@@ -234,7 +234,7 @@ def CreateGroupView(page: ft.Page):
                          )
         
         if result:
-            go_group_expense()
+            go_back()
         else:
             info_text.value = "Failed ot create group."
             page.update()
