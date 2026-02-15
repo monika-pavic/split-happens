@@ -4,7 +4,7 @@ import logging
 from logging import Logger
 from sqlalchemy.orm import Session
 
-from backend.app.services.group_service import GroupService
+from services.group_service import GroupService
 from services.calculation_service import CalculationService
 from db.operations.settlement_operations import SettlementOperations
 from models.settlement_model import SettlementCreate, SettlementResponse
