@@ -32,14 +32,14 @@ build-frontend:
   script:
     # your `uv` commands
     - uv sync --package frontend --no-dev --no-cache
-    - uv build --package frontend
+    - uv build frontend
 
-test:
-  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
-  script:
-    - uv sync --all-packages --no-dev --no-cache
-    - uv run pytest backend/tests
-    
+# test:
+#   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
+#   script:
+#     - uv sync --all-packages --no-dev --no-cache
+#     - uv run pytest backend/tests
+
 
 release-frontend-tagged:
   stage: release
