@@ -16,6 +16,15 @@ def CreateGroupView(page: ft.Page):
     selected_icon = {"value": 0}
     group_members = []  
 
+    # ----------------------------
+    # Navigation & other helper methods
+    # ----------------------------
+
+    def go_back(e):
+        page.go("/home")
+
+    def go_group_expense():
+        page.go("/groupExpense")  
    
     def content_width():
         w = page.width if page.width else 420
@@ -26,11 +35,9 @@ def CreateGroupView(page: ft.Page):
         s = (s or "").strip()
         return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", s))
 
-    def go_back(e):
-        page.go("/home")
-
-    def go_group_expense():
-        page.go("/groupExpense")  
+    # ----------------------------
+    # Input Fields 
+    # ----------------------------
 
     group_title_tf = ft.TextField(
         hint_text="Create Group",
@@ -57,6 +64,10 @@ def CreateGroupView(page: ft.Page):
     wrap=True
 )
     info_text = ft.Text("", size=12, color=DARK)
+
+    # ----------------------------
+    # Member Management Logic
+    # ----------------------------
 
     def rebuild_members():
         members_wrap.controls.clear()
@@ -89,6 +100,7 @@ def CreateGroupView(page: ft.Page):
                 ),
             )
             members_wrap.controls.append(chip)
+
     def add_member(_=None):
         raw = (email_tf.value or "").strip().lower()
         if not raw:
@@ -108,6 +120,11 @@ def CreateGroupView(page: ft.Page):
         info_text.value = ""
         rebuild_members()
         page.update()
+
+    # ----------------------------
+    # Add additional member fields
+    # ----------------------------
+
     email_tf.on_submit = add_member
     type_buttons_row = ft.Column(spacing=14)
     def type_button(label: str):
@@ -126,6 +143,11 @@ def CreateGroupView(page: ft.Page):
             ),
             on_click=lambda e: select_type(label),
         )
+    
+    # ----------------------------
+    # Group Type Selection
+    # ----------------------------   
+
     def select_type(label: str):
         selected_type["value"] = label
         rebuild_type_grid()
@@ -175,6 +197,10 @@ def CreateGroupView(page: ft.Page):
             on_click=lambda e: select_icon(ix),
             content=ft.Icon(icon_name, size=26, color=DARK),
         )
+    # ----------------------------
+    # Icon Selection
+    # ----------------------------
+
     def select_icon(ix: int):
         selected_icon["value"] = ix
         rebuild_icons()
@@ -184,6 +210,10 @@ def CreateGroupView(page: ft.Page):
         icons_row.controls = [icon_circle(i, ic) for i, ic in enumerate(icon_choices)]
 
     rebuild_icons()
+
+    # ----------------------------
+    # DONE CLICK HANDLER
+    # ----------------------------
     
     def done_click(_):
         title = (group_title_tf.value or "").strip()
@@ -209,6 +239,9 @@ def CreateGroupView(page: ft.Page):
             info_text.value = "Failed ot create group."
             page.update()
 
+    # ----------------------------
+    # Header Layout
+    # ----------------------------
 
     header = ft.Container(
         bgcolor=SEA,
@@ -268,6 +301,11 @@ def CreateGroupView(page: ft.Page):
             ],
         ),
     )
+
+    # ----------------------------
+    # Body Layout
+    # ----------------------------
+
     body = ft.Container(
         alignment=ft.alignment.top_center,
         padding=ft.padding.only(top=16, left=20, right=20, bottom=20),

@@ -86,7 +86,7 @@ def addExpenseView(page: ft.Page):
     # Category dropdown
     # ----------------------------
     initial_icon = (
-        ICON_BY_NAME.get(categories[0].name.value, DEFAULT_ICON)
+        ICON_BY_NAME.get(categories[0].name.value, DEFAULT_ICON) # ICON-Mapping
         if categories
         else DEFAULT_ICON
     )
